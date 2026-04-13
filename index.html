@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <script src="scripts.js" defer></script>
+    <title>Estimate Tool</title>
+</head>
+<body>
+    <header>
+        <h1>Estimate Tool</h1>
+    </header>
+    <main>
+        <form id="estimate-form" aria-label="Estimate Form" novalidate>
+            <label for="input1">Input 1:</label>
+            <input type="text" id="input1" name="input1" required aria-required="true">
+            <span class="error-message" aria-live="polite"></span>
+
+            <label for="input2">Input 2:</label>
+            <input type="text" id="input2" name="input2" required aria-required="true">
+            <span class="error-message" aria-live="polite"></span>
+
+            <button type="submit">Submit</button>
+        </form>
+        <div id="output" aria-live="polite"></div>
+    </main>
+    <footer>
+        <p>&copy; 2026 Estimate Tool. All rights reserved.</p>
+    </footer>
+</body>
+</html>
