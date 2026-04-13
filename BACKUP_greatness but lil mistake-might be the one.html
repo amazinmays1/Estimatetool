@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+  <title>ProScope Field</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#edf2f7;--navy:#1f376d;--navy-2:#294a94;--purple:#6d28d9;--purple-soft:#ede9fe;
+      --text:#334155;--muted:#7b8794;--line:#d7dee7;--card:#ffffff;--soft:#f7f9fc;
+      --green:#16a34a;--red:#dc2626;--amber:#b7791f;
+      --shadow:0 8px 24px rgba(31,55,109,.08);--radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:#111827;font-family:'DM Sans',sans-serif;color:var(--text)}
+    .app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;overflow:hidden}
+    .screen{display:none;min-height:100vh;padding-bottom:104px}
+    .screen.active{display:block}
+    .topbar{height:86px;display:flex;align-items:flex-end;justify-content:space-between;padding:18px 18px 16px;background:#f3f6fa;border-bottom:1px solid rgba(0,0,0,.04)}
+    .title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text);margin:0}
+    .sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .icon-btn{width:42px;height:42px;border:none;border-radius:14px;background:#fff;color:var(--text);font-size:20px;cursor:pointer;box-shadow:var(--shadow)}
+    .stack{display:grid;gap:12px;padding:14px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+    .card-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+    .card-head h3{margin:0;font-size:13px;font-family:'Syne',sans-serif}
+    .card-body{padding:14px 16px}
+    .metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .metric{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;min-height:92px}
+    .metric .label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+    .metric .value{font-family:'Syne',sans-serif;font-size:28px;line-height:1.05;color:var(--navy);margin-top:8px}
+    .metric .sub{margin-top:6px;font-size:11px;color:var(--muted)}
+    .metric.highlight{background:linear-gradient(135deg,var(--navy),var(--navy-2));border-color:transparent}
+    .metric.highlight .label,.metric.highlight .sub,.metric.highlight .value{color:#fff}
+    .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .button{border:none;border-radius:16px;padding:14px 16px;font-weight:800;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px}
+    .button.primary{background:var(--navy);color:#fff}
+    .button.secondary{background:#fff;color:var(--text);border:1px solid var(--line)}
+    .button.ghost{background:#f8fafc;color:var(--muted);border:1px solid var(--line)}
+    .button.teal{background:#0d9488;color:#fff}
+    .button.danger{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+    .donut-row{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center}
+    .donut{width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--navy) 0 205deg,#aeb8c9 205deg 305deg,#e8edf3 305deg 360deg);display:grid;place-items:center;margin:auto}
+    .donut-inner{width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-size:11px;font-weight:700;color:var(--navy)}
+    .legend{display:grid;gap:8px}
+    .legend-item{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
+    .sw{width:14px;height:14px;border-radius:5px;flex-shrink:0}
+    .row-list{display:grid}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+    .row:first-child{border-top:none}
+    .left{display:flex;align-items:center;gap:12px;min-width:0}
+    .avatar{width:42px;height:42px;border-radius:14px;background:#ebf1fb;color:var(--navy);display:grid;place-items:center;font-weight:800;flex-shrink:0}
+    .name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .meta{font-size:11px;color:var(--muted);margin-top:3px}
+    .amt{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--navy)}
+    .tag{padding:6px 9px;border-radius:999px;background:#eef2f6;color:#475569;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+    .tag.good{background:#e8f7ef;color:var(--green)}
+    .tag.warn{background:#fff6e5;color:var(--amber)}
+    .bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);background:#f3f6fa;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 86px 1fr 1fr;align-items:center;padding:10px 8px 14px;z-index:50}
+    .nav-btn{background:none;border:none;color:#64748b;display:grid;gap:4px;place-items:center;padding:6px;cursor:pointer;font-size:10px;font-weight:800;text-transform:uppercase}
+    .nav-btn.active{color:var(--navy)}
+    .plus-wrap{display:grid;place-items:center}
+    .plus-btn{width:68px;height:68px;border:none;border-radius:50%;background:var(--navy);color:#fff;font-size:34px;cursor:pointer;box-shadow:0 12px 30px rgba(31,55,109,.22)}
+    /* Wizard */
+    .wizard{position:absolute;inset:0;background:var(--bg);display:none;z-index:60;overflow-y:auto}
+    .wizard.active{display:block}
+    .wizard-header{background:#f3f6fa;padding:16px 16px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+    .wizard-top{display:flex;align-items:center;gap:12px}
+    .close-btn{width:42px;height:42px;border:none;border-radius:14px;background:#fff;font-size:18px;cursor:pointer;color:var(--text)}
+    .wizard-title{font-size:18px;font-weight:800;color:var(--text)}
+    .wizard-sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .progress{height:6px;border-radius:999px;background:#dfe6ef;overflow:hidden;margin-top:12px}
+    .progress-bar{height:100%;width:20%;background:var(--navy);transition:width .2s}
+    .wizard-step{display:none;padding-bottom:104px}
+    .wizard-step.active{display:block}
+    .section-banner{background:var(--navy);color:#fff;padding:16px}
+    .section-banner h2{margin:0;font-size:20px;font-family:'Syne',sans-serif}
+    .section-banner p{margin:4px 0 0;font-size:12px;color:rgba(255,255,255,.7)}
+    .pad{padding:14px 16px}
+    .field{margin-bottom:12px}
+    .field label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:#94a3b8;margin-bottom:6px}
+    .field input,.field textarea,.field select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:#fff;font:inherit;color:var(--text)}
+    .field textarea{min-height:88px;resize:vertical}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .toggle-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .pill{border:1px solid var(--line);background:#fff;border-radius:16px;padding:13px 12px;text-align:center;font-weight:800;color:var(--text);cursor:pointer}
+    .pill.active{border-color:#c7d5f7;background:#edf4ff;color:var(--navy)}
+    /* Services */
+    .service-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+    .service{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;cursor:pointer;transition:.15s;position:relative;text-align:left}
+    .service.active{border-color:#bdd0f6;background:#f4f7fd}
+    .service-icon{width:44px;height:44px;border-radius:14px;background:#edf4ff;display:grid;place-items:center;font-size:21px}
+    .service-name{font-weight:800;margin-top:10px;font-size:13px;color:var(--text)}
+    .service-rate{font-size:11px;color:var(--muted);margin-top:4px}
+    .svc-check{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;font-size:12px}
+    .service.active .svc-check{background:var(--navy);border-color:var(--navy);color:#fff}
+    /* Service tabs */
+    .svc-tabs{display:flex;gap:8px;padding:10px 16px 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .svc-tabs::-webkit-scrollbar{display:none}
+    .svc-tab{padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0}
+    .svc-tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+    /* Area cards */
+    .area-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px}
+    .area-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+    .mini-btn{border:none;border-radius:12px;background:#eef2f6;color:#475569;padding:9px 12px;font-weight:800;cursor:pointer;font-size:13px}
+    .mini-btn.danger{background:#fef2f2;color:#b91c1c}
+    /* Chips */
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#475569;font-size:12px;font-weight:700;cursor:pointer}
+    .chip.active{border-color:#bdd0f6;background:#edf4ff;color:var(--navy)}
+    /* Map banner */
+    .map-banner{background:linear-gradient(135deg,#1f376d,#294a94);border-radius:20px;padding:16px;margin-bottom:12px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;border:none;width:100%;text-align:left}
+    .map-banner-info h3{margin:0;font-family:'Syne',sans-serif;font-size:16px;color:#fff}
+    .map-banner-info p{margin:4px 0 0;font-size:12px;color:rgba(255,255,255,.7)}
+    .map-banner-stat .v{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:#fff;line-height:1;text-align:right}
+    .map-banner-stat .k{font-size:11px;color:rgba(255,255,255,.7);text-align:right;margin-top:2px}
+    /* Map overlay */
+    .map-ov{position:absolute;inset:0;background:#fff;z-index:70;display:none;flex-direction:column}
+    .map-ov.active{display:flex}
+    .map-ov-hdr{background:var(--navy);padding:16px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+    .map-ov-hdr h2{margin:0;font-family:'Syne',sans-serif;font-size:18px;color:#fff;flex:1}
+    .map-ov-tools{display:flex;gap:8px;padding:10px 14px;background:#f3f6fa;border-bottom:1px solid var(--line);flex-shrink:0;flex-wrap:wrap}
+    #mapEl{flex:1;min-height:240px;background:#dce4ef}
+    .map-stats-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px;background:#fff;border-top:1px solid var(--line);flex-shrink:0}
+    .map-stat{background:#f7f9fc;border:1px solid var(--line);border-radius:16px;padding:12px}
+    .map-stat .k{font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--muted)}
+    .map-stat .v{font-family:'Syne',sans-serif;font-size:28px;color:var(--navy);margin-top:6px;line-height:1}
+    .map-rate-row{padding:0 14px 8px;display:flex;align-items:center;gap:10px}
+    .map-rate-row label{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+    .map-rate-row input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:15px;font-weight:700}
+    .map-apply-btn{width:calc(100% - 28px);margin:0 14px 14px;padding:14px;border:none;border-radius:16px;background:var(--green);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+    /* Photo zone */
+    .photo-zone{background:#111827;color:#fff;border-radius:22px;padding:14px;margin-bottom:12px}
+    .photo-toolbar{display:flex;gap:8px;margin-top:10px}
+    .photo-toolbar .button{flex:1;font-size:13px;padding:12px 8px}
+    .photo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+    .photo-thumb{aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;cursor:pointer;border:2px solid transparent;background:#1e293b}
+    .photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .photo-thumb.active-ph{border-color:#0d9488}
+    .ph-del{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(220,38,38,.85);border:none;color:#fff;font-size:10px;cursor:pointer;display:grid;place-items:center;font-weight:800}
+    .ph-ai-badge{position:absolute;bottom:3px;left:3px;background:rgba(13,148,136,.9);color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:6px}
+    .ph-issue-badge{position:absolute;bottom:3px;right:3px;background:rgba(220,38,38,.85);color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:6px}
+    .ph-status-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+    .ph-count-lbl{background:rgba(255,255,255,.12);color:#fff;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700}
+    .analyze-all-btn{background:#0d9488;color:#fff;border:none;border-radius:12px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer}
+    /* Inspector overlay */
+    .insp-ov{position:absolute;inset:0;background:#0f172a;z-index:75;display:none;flex-direction:column}
+    .insp-ov.active{display:flex}
+    .insp-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#111827;flex-shrink:0}
+    .insp-nav{display:flex;align-items:center;gap:10px}
+    .insp-nav-btn{width:36px;height:36px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:transparent;color:#fff;font-size:16px;cursor:pointer;display:grid;place-items:center}
+    .insp-title{color:#fff;font-family:'Syne',sans-serif;font-size:16px;font-weight:800}
+    .insp-sub{color:rgba(255,255,255,.45);font-size:11px}
+    .insp-close{width:38px;height:38px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center}
+    .canvas-wrap{position:relative;background:#000;flex-shrink:0;overflow:hidden}
+    #photoCanvas{display:block;width:100%;cursor:crosshair}
+    .canvas-btns{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+    .cvs-btn{background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}
+    .insp-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px;display:grid;gap:12px}
+    .dark-card{background:#1e293b;border-radius:16px;padding:14px}
+    .dark-card h4{margin:0 0 12px;color:#fff;font-family:'Syne',sans-serif;font-size:15px;display:flex;align-items:center;gap:8px}
+    .draw-tools-row{display:flex;gap:8px;margin-bottom:12px}
+    .draw-tool-btn{flex:1;padding:10px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:transparent;color:rgba(255,255,255,.65);font-size:12px;font-weight:700;cursor:pointer;text-align:center}
+    .draw-tool-btn.on{background:#0d9488;border-color:#0d9488;color:#fff}
+    .defect-pick-row{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+    .defect-pick-row select{flex:1;padding:11px 12px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:#0f172a;color:#fff;font:inherit;font-size:13px;min-width:0}
+    .cost-wrap{display:flex;align-items:center;background:#0f172a;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:0 8px;flex-shrink:0}
+    .cost-wrap span{color:rgba(255,255,255,.5);font-size:13px;font-weight:700}
+    .cost-wrap input{width:68px;background:transparent;border:none;color:#fff;font:inherit;font-size:14px;font-weight:700;padding:10px 6px;text-align:right}
+    .mark-btn{background:#0d9488;color:#fff;border:none;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0}
+    .undo-row{display:flex;gap:8px}
+    .undo-btn{flex:1;background:rgba(220,38,38,.15);color:#fca5a5;border:1px solid rgba(220,38,38,.25);border-radius:12px;padding:9px;font-size:12px;font-weight:800;cursor:pointer}
+    .ai-analyze-btn{width:100%;padding:13px;background:linear-gradient(135deg,#6d28d9,#7c3aed);color:#fff;border:none;border-radius:14px;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:8px}
+    .ai-status{font-size:12px;color:rgba(255,255,255,.45);text-align:center;padding:6px 0}
+    .defect-list{display:grid;gap:8px}
+    .di{background:#0f172a;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer}
+    .di.sel{border-color:#0d9488;background:rgba(13,148,136,.12)}
+    .di-check{width:24px;height:24px;border-radius:7px;border:2px solid rgba(255,255,255,.25);flex-shrink:0;display:grid;place-items:center;font-size:12px;color:transparent}
+    .di.sel .di-check{background:#0d9488;border-color:#0d9488;color:#fff}
+    .di-info{flex:1;min-width:0}
+    .di-name{color:#fff;font-size:13px;font-weight:700}
+    .di-desc{color:rgba(255,255,255,.45);font-size:11px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .di-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+    .conf-badge{font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px}
+    .conf-hi{background:rgba(22,163,74,.2);color:#4ade80}
+    .conf-lo{background:rgba(183,121,31,.2);color:#fbbf24}
+    .di-cost{display:flex;align-items:center;background:rgba(255,255,255,.07);border-radius:8px;padding:3px 7px}
+    .di-cost span{color:rgba(255,255,255,.4);font-size:12px}
+    .di-cost input{width:60px;background:transparent;border:none;color:#fff;font:inherit;font-size:13px;font-weight:700;text-align:right;padding:2px 0}
+    .insp-footer{background:#111827;border-top:1px solid rgba(255,255,255,.1);padding:12px 16px;display:flex;gap:10px;flex-shrink:0}
+    .insp-footer .button{flex:1}
+    /* Issue rows step3 */
+    .issue-row{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+    .issue-row-info{flex:1}
+    .issue-row-name{font-size:13px;font-weight:800;color:var(--text)}
+    .issue-row-meta{font-size:11px;color:var(--muted);margin-top:2px}
+    .issue-row-cost{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--red);white-space:nowrap}
+    .issue-row-del{width:30px;height:30px;border:1px solid #fecaca;border-radius:8px;background:#fef2f2;color:#b91c1c;font-size:14px;cursor:pointer;display:grid;place-items:center}
+    /* Quote */
+    .quote-total{background:var(--navy);color:#fff;border-radius:24px;padding:20px 16px;display:flex;justify-content:space-between;align-items:flex-end;box-shadow:0 12px 32px rgba(31,55,109,.22)}
+    .quote-total strong{font-family:'Syne',sans-serif;font-size:34px;line-height:1}
+    .line-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+    .line-item:first-child{border-top:none}
+    .quote-photo-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+    .q-photo{width:72px;height:72px;border-radius:12px;border:1px solid var(--line);overflow:hidden;flex-shrink:0}
+    .q-photo img{width:100%;height:100%;object-fit:cover}
+    .wizard-footer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 14px 16px;display:flex;gap:10px;z-index:65}
+    .wizard-footer .button{flex:1}
+    .hidden{display:none!important}
+    .settings-section{display:grid;gap:10px}
+    .settings-label{font-size:12px;font-weight:800;letter-spacing:.02em;color:#475569;text-transform:uppercase;padding:0 2px}
+    .settings-panel{background:#fff;border:1px solid var(--line);border-radius:24px;padding:12px;box-shadow:var(--shadow)}
+    .settings-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f4f7fb;border:1px solid #e6ebf2;border-radius:18px;padding:16px 20px;color:var(--text);font-weight:800;font-size:14px;cursor:pointer;width:100%;text-align:left}
+    .settings-item+.settings-item{margin-top:8px}
+
+    /* Settings */
+    .settings-ov{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:85;display:none;align-items:flex-end}
+    .settings-ov.active{display:flex}
+    .settings-sheet{background:#fff;border-radius:28px 28px 0 0;padding:20px 18px 32px;width:100%;max-height:80vh;overflow-y:auto}
+    .settings-sheet h2{margin:0 0 16px;font-family:'Syne',sans-serif;font-size:20px}
+    .key-status{padding:10px 14px;border-radius:12px;font-size:13px;font-weight:700;margin-bottom:12px}
+    .key-status.set{background:#e8f7ef;color:var(--green);border:1px solid #bbf7d0}
+    .key-status.unset{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+    /* Toast */
+    .toast{position:absolute;top:94px;left:50%;transform:translateX(-50%);background:#1f376d;color:#fff;padding:10px 18px;border-radius:14px;font-size:13px;font-weight:700;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:92%;text-overflow:ellipsis;overflow:hidden}
+    .toast.show{opacity:1}
+    /* Drawer */
+    .drawer-ov{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:90;display:none}
+    .drawer-ov.active{display:block}
+    .drawer{position:absolute;left:0;top:0;bottom:0;width:280px;background:#fff;z-index:95;transform:translateX(-100%);transition:transform .3s;overflow-y:auto;padding-bottom:24px}
+    .drawer.open{transform:translateX(0)}
+    .drawer-hdr{background:var(--navy);padding:32px 18px 18px;color:#fff}
+    .drawer-hdr h2{margin:0;font-family:'Syne',sans-serif;font-size:20px}
+    .drawer-hdr p{margin:4px 0 0;font-size:12px;color:rgba(255,255,255,.7)}
+    .drawer-sec{padding:14px 18px 6px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+    .drawer-item{display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font:inherit;font-size:14px;font-weight:700;color:var(--text)}
+    .drawer-item:hover{background:#f7f9fc}
+    .drawer-ico{width:36px;height:36px;border-radius:10px;background:#edf4ff;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+    .drawer-div{height:1px;background:var(--line);margin:6px 0}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="toast" id="toast"></div>
+
+  <!-- HOME -->
+  <div id="homeScreen" class="screen active">
+    <div class="topbar">
+      <button class="icon-btn" onclick="openDrawer()">&#9776;</button>
+      <div style="text-align:center"><h1 class="title">ProScope Field</h1><div class="sub">Contractor dashboard</div></div>
+      <button class="icon-btn">&#128276;</button>
+    </div>
+    <div class="stack">
+      <div class="metric-grid">
+        <div class="metric highlight"><div class="label">YTD Sales</div><div class="value" id="statsRevenue">$0</div><div class="sub">Live total</div></div>
+        <div class="metric"><div class="label">Close Ratio</div><div class="value" id="closeRatio">0%</div><div class="sub">Won vs sent</div></div>
+        <div class="metric"><div class="label">Open Quotes</div><div class="value" id="statsOpen">0</div><div class="sub">Pipeline</div></div>
+        <div class="metric"><div class="label">Avg Ticket</div><div class="value" id="avgTicket">$0</div><div class="sub">Per quote</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Sales By Service</h3><span class="tag">Last 30 Days</span></div>
+        <div class="card-body">
+          <div class="donut-row">
+            <div class="donut"><div class="donut-inner"><div id="dashboardTotal">$0</div><div>Total</div></div></div>
+            <div class="legend">
+              <div class="legend-item"><span class="sw" style="background:#1f376d"></span><span>Fence</span></div>
+              <div class="legend-item"><span class="sw" style="background:#aeb8c9"></span><span>Roof</span></div>
+              <div class="legend-item"><span class="sw" style="background:#e8edf3"></span><span>Concrete</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Leads By Source</h3><span class="tag">Google: 2</span></div>
+        <div class="card-body row-list">
+          <div class="row"><div class="left"><div class="avatar">G</div><div><div class="name">Google Search</div><div class="meta">7 active leads</div></div></div><span class="tag good">Top</span></div>
+          <div class="row"><div class="left"><div class="avatar">R</div><div><div class="name">Referral</div><div class="meta">4 active leads</div></div></div><span class="tag">Warm</span></div>
+          <div class="row"><div class="left"><div class="avatar">P</div><div><div class="name">Past Customer</div><div class="meta">3 opportunities</div></div></div><span class="tag warn">Follow Up</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Lead Hub</h3><span class="tag">Recent</span></div>
+        <div id="recentQuotes" class="card-body row-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUOTES -->
+  <div id="quotesScreen" class="screen">
+    <div class="topbar">
+      <button class="icon-btn" onclick="showScreen('homeScreen')">&#8249;</button>
+      <div style="text-align:center"><h1 class="title">Estimates</h1><div class="sub">All saved quotes</div></div>
+      <button class="icon-btn" onclick="openWizard()">&#43;</button>
+    </div>
+    <div class="stack"><div class="card"><div id="quoteList" class="card-body row-list"></div></div></div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div id="scheduleScreen" class="screen">
+    <div class="topbar">
+      <button class="icon-btn" onclick="showScreen('homeScreen')">&#8249;</button>
+      <div style="text-align:center"><h1 class="title">Schedule</h1><div class="sub">Jobs and site visits</div></div>
+      <button class="icon-btn">&#128197;</button>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="card-head"><h3>Today</h3><span class="tag">3 jobs</span></div><div class="card-body row-list">
+        <div class="row"><div><div class="name">Fence repair &middot; Townsend Residence</div><div class="meta">9:00 AM &middot; North Dallas</div></div><span class="tag good">Confirmed</span></div>
+        <div class="row"><div><div class="name">Roof walkthrough &middot; Legacy Retail</div><div class="meta">1:30 PM &middot; Plano</div></div><span class="tag">Pending</span></div>
+        <div class="row"><div><div class="name">Concrete estimate &middot; Miller Backyard</div><div class="meta">4:00 PM &middot; Frisco</div></div><span class="tag warn">Needs Call</span></div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- CAMERA -->
+  <div id="cameraScreen" class="screen">
+    <div class="topbar">
+      <button class="icon-btn" onclick="showScreen('homeScreen')">&#8249;</button>
+      <div style="text-align:center"><h1 class="title">Quote Cam</h1><div class="sub">Quick site capture</div></div>
+      <button class="icon-btn">&#128247;</button>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><h3>Site Photos</h3><span class="tag" id="camCountBadge">0 photos</span></div>
+        <div class="card-body">
+          <div class="photo-zone">
+            <div style="display:flex;justify-content:space-between;align-items:center;color:#fff">
+              <strong>Capture Area</strong>
+              <span id="camPhotoCount" style="font-size:12px;color:rgba(255,255,255,.6)">0 / 8</span>
+            </div>
+            <div class="photo-toolbar">
+              <button class="button primary" onclick="triggerCamera()">&#128247; Camera</button>
+              <button class="button" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)" onclick="triggerGallery()">&#128193; Gallery</button>
+            </div>
+            <div class="photo-grid" id="cameraGrid"></div>
+          </div>
+          <button class="button primary" style="width:100%;margin-top:12px" onclick="openWizard();setWizardStep(3)">Use Photos In Quote &#8594;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" data-screen="homeScreen" onclick="showScreen('homeScreen')">&#127968;<span>Home</span></button>
+    <button class="nav-btn" data-screen="quotesScreen" onclick="showScreen('quotesScreen')">&#128203;<span>Estimates</span></button>
+    <div class="plus-wrap"><button class="plus-btn" onclick="openWizard()">&#43;</button></div>
+    <button class="nav-btn" data-screen="scheduleScreen" onclick="showScreen('scheduleScreen')">&#128197;<span>Schedule</span></button>
+    <button class="nav-btn" data-screen="cameraScreen" onclick="showScreen('cameraScreen')">&#128247;<span>Quote Cam</span></button>
+  </div>
+
+  <!-- SETTINGS SCREEN -->
+  <div id="settingsScreen" class="screen">
+    <div class="topbar">
+      <button class="icon-btn" onclick="openDrawer()">&#9776;</button>
+      <div style="text-align:center"><h1 class="title">Settings</h1><div class="sub">Setup and customization</div></div>
+      <button class="icon-btn" onclick="showScreen('homeScreen')">&#10005;</button>
+    </div>
+    <div class="stack">
+      <div class="settings-section">
+        <div class="settings-label">AI &amp; API Key</div>
+        <div class="settings-panel">
+          <div id="apiKeyStatusBanner" style="padding:10px 14px;border-radius:12px;font-size:13px;font-weight:700;margin-bottom:10px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca">&#9888; No API key &mdash; AI disabled</div>
+          <div style="margin-bottom:10px"><input type="text" id="settingsApiKeyInput" placeholder="sk-ant-api03-..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" style="width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;font-size:13px;font-family:monospace;background:#fff"></div>
+          <div style="display:flex;gap:10px">
+            <button class="button primary" style="flex:1" onclick="settingsSaveKey()">Save Key</button>
+            <button class="button ghost" onclick="settingsClearKey()">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-label">Company Info</div>
+        <div class="settings-panel">
+          <button class="settings-item"><span>Company Profile</span></button>
+          <button class="settings-item"><span>Payments</span></button>
+          <button class="settings-item"><span>Services</span></button>
+          <button class="settings-item"><span>Service Categories</span></button>
+          <button class="settings-item"><span>Packages</span></button>
+          <button class="settings-item"><span>Hourly Rate Calculator</span></button>
+          <button class="settings-item"><span>Contact Tags</span></button>
+          <button class="settings-item"><span>Import Contacts</span></button>
+          <button class="settings-item"><span>Import Services</span></button>
+          <button class="settings-item"><span>Review Multiplier</span></button>
+          <button class="settings-item"><span>Edit Lead Sources</span></button>
+          <button class="settings-item"><span>Edit Expense Types</span></button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-label">Templates &amp; Customization</div>
+        <div class="settings-panel">
+          <button class="settings-item"><span>Estimate Settings</span></button>
+          <button class="settings-item"><span>Invoice Settings</span></button>
+          <button class="settings-item"><span>Contract / Terms &amp; Conditions</span></button>
+          <button class="settings-item"><span>Estimate Email/SMS Template</span></button>
+          <button class="settings-item"><span>Invoice Email/SMS Template</span></button>
+          <button class="settings-item"><span>Invoice Reminder Email Template</span></button>
+          <button class="settings-item"><span>Invoice Subscription Template</span></button>
+          <button class="settings-item"><span>Inspection Form Email/SMS Template</span></button>
+          <button class="settings-item"><span>Calendar Confirmation Email Template</span></button>
+          <button class="settings-item"><span>Custom PDF Footers</span></button>
+          <button class="settings-item"><span>On The Way Text</span></button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-label">Data</div>
+        <div class="settings-panel">
+          <button class="settings-item"><span>Export Data</span></button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-label">Automation &amp; Integration</div>
+        <div class="settings-panel">
+          <button class="settings-item"><span>API Integrations</span></button>
+          <button class="settings-item"><span>Email Automation Templates</span></button>
+          <button class="settings-item"><span>SMS Automation / Twilio API Settings</span></button>
+          <button class="settings-item"><span>Text &amp; Email Blast Gateways</span></button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-label">Self Service</div>
+        <div class="settings-panel">
+          <button class="settings-item"><span>Quote Setup</span></button>
+          <button class="settings-item"><span>Route Density Zones</span></button>
+          <button class="settings-item"><span>Self Schedule Setup</span></button>
+          <button class="settings-item"><span>Contact Form Setup</span></button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-label">User Management</div>
+        <div class="settings-panel">
+          <button class="settings-item"><span>Users &amp; Permissions</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIZARD -->
+  <div id="wizard" class="wizard">
+    <div class="wizard-header">
+      <div class="wizard-top">
+        <button class="close-btn" onclick="closeWizard()">&#10005;</button>
+        <div><div class="wizard-title">New Quote</div><div class="wizard-sub" id="stepLabel">Step 1 of 5</div></div>
+      </div>
+      <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+    </div>
+
+    <!-- Step 0: Customer -->
+    <div id="step0" class="wizard-step active">
+      <div class="section-banner"><h2>Customer Info</h2><p>Start fast &#8212; no setup required.</p></div>
+      <div class="pad">
+        <div class="grid-2">
+          <div class="field"><label>Name</label><input id="customerName" placeholder="Jane Smith"></div>
+          <div class="field"><label>Phone</label><input id="customerPhone" placeholder="(555) 555-5555" type="tel"></div>
+        </div>
+        <div class="field"><label>Email</label><input id="customerEmail" placeholder="jane@email.com" type="email"></div>
+        <div class="field"><label>Property Address</label><input id="customerAddress" placeholder="123 Main St, Little Elm TX" oninput="onAddrInput(this.value)"></div>
+        <div class="field"><label>Job Notes</label><textarea id="jobNotes" placeholder="Scope, urgency, access conditions..."></textarea></div>
+        <div class="field"><label>Property Type</label><div class="toggle-row">
+          <button class="pill active" id="propRes" onclick="setPropType('Residential')">Residential</button>
+          <button class="pill" id="propCom" onclick="setPropType('Commercial')">Commercial</button>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- Step 1: Services -->
+    <div id="step1" class="wizard-step">
+      <div class="section-banner"><h2>Select Services</h2><p>Pick one or many &#8212; each gets its own build page.</p></div>
+      <div class="service-grid" id="serviceGrid"></div>
+    </div>
+
+    <!-- Step 2: Sections, Type & Map -->
+    <div id="step2" class="wizard-step">
+      <div class="section-banner"><h2>Sections, Type &amp; Map</h2><p>Select materials and sections, then open map to measure.</p></div>
+      <div class="svc-tabs" id="svcTabs2"></div>
+      <div class="pad" id="svcDetailPanel">
+        <div class="field"><label>Material / Type (select all that apply)</label><div class="chips" id="materialChips"></div></div>
+        <div class="field"><label>Sections</label><div class="chips" id="sectionChips"></div></div>
+        <button class="map-banner" onclick="openMapOv()">
+          <div class="map-banner-info"><h3>&#128205; Open Map &amp; Measure</h3><p>Full-screen satellite map + LF calculator</p></div>
+          <div class="map-banner-stat"><div class="v" id="mapBannerFt">0</div><div class="k" id="mapBannerUnit">LF measured</div></div>
+        </button>
+        <div class="card" style="margin:0 0 12px">
+          <div class="card-head"><h3>Scope / Line Items</h3><span class="tag">Estimate-first</span></div>
+          <div class="card-body" id="detailBlocks"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Photos & AI -->
+    <div id="step3" class="wizard-step">
+      <div class="section-banner"><h2>Photos &amp; AI Inspection</h2><p>Up to 8 photos per service. AI finds defects at 85%+ confidence.</p></div>
+      <div class="svc-tabs" id="svcTabs3"></div>
+      <div class="pad">
+        <div class="photo-zone">
+          <div style="display:flex;justify-content:space-between;align-items:center;color:#fff">
+            <strong>Photo Inspection</strong>
+            <span id="photoCount" style="font-size:12px;color:rgba(255,255,255,.6)">0 / 8</span>
+          </div>
+          <div class="photo-toolbar">
+            <button class="button primary" onclick="triggerCamera()">&#128247; Camera</button>
+            <button class="button" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)" onclick="triggerGallery()">&#128193; Upload</button>
+          </div>
+          <div class="photo-grid" id="photoGrid"></div>
+          <div class="ph-status-row">
+            <span class="ph-count-lbl" id="phStatusTxt">Add photos to inspect</span>
+            <button class="analyze-all-btn" id="analyzeAllBtn" style="display:none" onclick="runAIAll()">&#129302; Analyze All</button>
+          </div>
+        </div>
+        <div class="card" style="margin:0">
+          <div class="card-head"><h3>Issues Found</h3><span id="issueCount" class="tag">0 defects</span></div>
+          <div class="card-body" id="issueList"><div class="meta">Take photos and tap Analyze to find defects.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4: Quote -->
+    <div id="step4" class="wizard-step">
+      <div class="section-banner"><h2>Quote Summary</h2><p>Review, adjust, and send to customer.</p></div>
+      <div class="stack" style="padding-top:14px">
+        <div class="card"><div class="card-head"><h3>Pricing</h3></div><div class="card-body">
+          <div class="line-item"><span>Base scope</span><strong id="baseScope">$0</strong></div>
+          <div class="line-item"><span>Issues / repairs</span><strong id="issueScope">$0</strong></div>
+          <div class="line-item"><span>Markup (15%)</span><strong id="markupScope">$0</strong></div>
+          <div class="line-item"><span>Tax (8.25%)</span><strong id="taxScope">$0</strong></div>
+        </div></div>
+        <div class="quote-total">
+          <div>
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.65)">Grand Total</div>
+            <div style="font-size:12px;color:rgba(255,255,255,.65)" id="quoteMeta">Deposit $0 &middot; Balance $0</div>
+          </div>
+          <strong id="grandTotal">$0</strong>
+        </div>
+        <div class="card"><div class="card-head"><h3>Quote Images</h3></div><div class="card-body"><div class="quote-photo-strip" id="quotePhotoStrip"><div class="meta">No photos added.</div></div></div></div>
+        <div class="card"><div class="card-head"><h3>Customer Preview</h3></div><div class="card-body" id="customerPreview"></div></div>
+        <button class="button teal" style="width:100%;padding:16px;font-size:15px;margin:0 0 14px" onclick="sendQuoteEmail()">&#128231; Send Email Quote</button>
+      </div>
+    </div>
+
+    <div class="wizard-footer">
+      <button id="backBtn" class="button secondary hidden" onclick="prevStep()">Back</button>
+      <button id="nextBtn" class="button primary" onclick="nextStep()">Next &#8594;</button>
+    </div>
+  </div>
+
+  <!-- MAP OVERLAY -->
+  <div id="mapOv" class="map-ov">
+    <div class="map-ov-hdr">
+      <button class="close-btn" style="background:rgba(255,255,255,.15);color:#fff" onclick="closeMapOv()">&#10005;</button>
+      <div style="flex:1;min-width:0">
+        <h2 id="mapOvTitle" style="margin:0;font-family:'Syne',sans-serif;font-size:16px;color:#fff">Measure</h2>
+        <div id="mapAddrDisplay" style="font-size:11px;color:rgba(255,255,255,.55);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No address entered</div>
+      </div>
+      <button class="button teal" style="padding:10px 14px;font-size:13px;flex-shrink:0" onclick="applyMeasure()">&#10003; Apply</button>
+    </div>
+    <div style="display:flex;gap:8px;padding:8px 14px;background:#f3f6fa;border-bottom:1px solid var(--line)">
+      <input id="mapAddrInput" type="text" placeholder="Enter address to locate on map"
+        style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:13px;background:#fff"
+        oninput="syncMapAddr(this.value)"
+        onkeydown="if(event.key==='Enter'){geocodeMapAddr();event.preventDefault()}">
+      <button class="button primary" style="padding:10px 14px;font-size:13px;flex-shrink:0" onclick="geocodeMapAddr()">Go</button>
+    </div>
+    <div class="map-ov-tools">
+      <button class="button primary" id="mapDrawBtn" onclick="setMapMode('draw')" style="padding:11px 14px">&#9998; Draw</button>
+      <button class="button secondary" id="mapPanBtn" onclick="setMapMode('pan')" style="padding:11px 14px">&#9995; Pan</button>
+      <button class="button danger" onclick="clearMap()" style="padding:11px 14px">&#128465; Clear</button>
+    </div>
+    <div id="mapEl" style="flex:1;min-height:240px;background:#dce4ef;display:flex;align-items:center;justify-content:center">
+      <div id="mapLoading" style="color:#64748b;font-size:14px;font-weight:700">Loading satellite map&#8230;</div>
+    </div>
+    <div style="padding:8px 14px 4px;font-size:12px;color:var(--muted);font-style:italic" id="mapHint">Tap Draw then click along fence/area to measure. Each click adds a segment.</div>
+    <div class="map-rate-row">
+      <label>Rate / <span id="mapRateUnit">LF</span> ($)</label>
+      <input type="number" id="mapRateInput" value="45" min="1" oninput="refreshMapCalc()">
+    </div>
+    <div class="map-stats-bar">
+      <div class="map-stat"><div class="k" id="mapStatLbl">Linear Feet</div><div class="v" id="measuredFeet">0</div></div>
+      <div class="map-stat"><div class="k">Est. Cost</div><div class="v" id="mapDollars">$0</div></div>
+    </div>
+    <button class="map-apply-btn" onclick="applyMeasure()">Apply Measurement to Quote &#10003;</button>
+  </div>
+
+  <!-- PHOTO INSPECTOR OVERLAY -->
+  <div id="inspOv" class="insp-ov">
+    <div class="insp-hdr">
+      <div class="insp-nav">
+        <button class="insp-nav-btn" onclick="inspPrev()">&#8249;</button>
+        <div>
+          <div class="insp-title" id="inspTitle">Photo 1</div>
+          <div class="insp-sub" id="inspSub">Tap canvas to annotate</div>
+        </div>
+        <button class="insp-nav-btn" onclick="inspNext()">&#8250;</button>
+      </div>
+      <button class="insp-close" onclick="closeInsp()">&#10005;</button>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="photoCanvas"></canvas>
+      <div class="canvas-btns">
+        <button class="cvs-btn" onclick="triggerCamera()">&#128247;</button>
+      </div>
+    </div>
+    <div class="insp-body">
+      <div class="dark-card">
+        <h4><span style="color:#ef4444">&#9679;</span> Mark Defects</h4>
+        <div class="draw-tools-row">
+          <button class="draw-tool-btn on" id="toolCircle" onclick="setDrawTool('circle')">&#9675; Circle</button>
+          <button class="draw-tool-btn" id="toolArrow" onclick="setDrawTool('arrow')">&#8599; Arrow</button>
+          <button class="draw-tool-btn" id="toolBox" onclick="setDrawTool('box')">&#9633; Box</button>
+        </div>
+        <div class="defect-pick-row">
+          <select id="defectPicker" onchange="onPickerChange()">
+            <option value="">&#10003; &mdash; Defect type &mdash;</option>
+          </select>
+          <div class="cost-wrap"><span>$</span><input type="number" id="defectCost" value="0" min="0"></div>
+          <button class="mark-btn" onclick="startMark()">Mark</button>
+        </div>
+        <div class="undo-row">
+          <button class="undo-btn" onclick="undoMark()">&#8617; Undo</button>
+          <button class="undo-btn" onclick="clearMarks()">&#10005; Clear All</button>
+        </div>
+      </div>
+      <div class="dark-card">
+        <h4>&#129302; AI Analysis</h4>
+        <button class="ai-analyze-btn" onclick="analyzePhoto()">Analyze This Photo with AI</button>
+        <div class="ai-status" id="aiStatus">AI defects appear here (85%+ confidence only)</div>
+        <div class="defect-list" id="aiDefectList"></div>
+      </div>
+      <div class="dark-card" id="manMarkCard" style="display:none">
+        <h4>&#128204; Manual Marks</h4>
+        <div class="defect-list" id="manualMarkList"></div>
+      </div>
+    </div>
+    <div class="insp-footer">
+      <button class="button" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)" onclick="closeInsp()">Done</button>
+      <button class="button teal" onclick="acceptChecked()">&#10003; Accept Checked</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="settingsOv" class="settings-ov" onclick="onSettingsOvClick(event)">
+    <div class="settings-sheet">
+      <h2>&#9881; Settings</h2>
+      <div id="keyStatus" class="key-status unset">&#9888; No API key &mdash; AI disabled</div>
+      <div class="field">
+        <label>Anthropic API Key (always opens empty &#8212; safe to paste on iOS)</label>
+        <input type="text" id="apiKeyInput" placeholder="sk-ant-api03-..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:16px">
+        <button class="button primary" style="flex:1" onclick="saveApiKey()">Save Key</button>
+        <button class="button ghost" style="flex:0;padding:14px 12px" onclick="clearApiKey()">Clear</button>
+      </div>
+      <div class="field"><label>Company Name</label><input type="text" id="companyNameInp" value="ProScope Contractors"></div>
+      <div class="field"><label>Your Name</label><input type="text" id="contractorNameInp" value="Andrew Mays"></div>
+      <button class="button secondary" style="width:100%" onclick="closeSettings()">Close</button>
+    </div>
+  </div>
+
+  <!-- DRAWER -->
+  <div id="drawerOv" class="drawer-ov" onclick="closeDrawer()"></div>
+  <div id="drawer" class="drawer">
+    <div class="drawer-hdr"><h2>ProScope Field</h2><p id="drawerName">Andrew Mays &middot; Contractor</p></div>
+    <div class="drawer-sec">Quotes &amp; Jobs</div>
+    <button class="drawer-item" onclick="closeDrawer();openWizard()"><div class="drawer-ico">&#43;</div>New Quote</button>
+    <button class="drawer-item" onclick="closeDrawer();showScreen('quotesScreen')"><div class="drawer-ico">&#128203;</div>Estimates</button>
+    <button class="drawer-item" onclick="closeDrawer();showScreen('scheduleScreen')"><div class="drawer-ico">&#128197;</div>Schedule</button>
+    <div class="drawer-div"></div>
+    <div class="drawer-sec">Analytics &amp; CRM</div>
+    <button class="drawer-item" onclick="closeDrawer();showScreen('homeScreen')"><div class="drawer-ico">&#128200;</div>Dashboard</button>
+    <button class="drawer-item"><div class="drawer-ico">&#128101;</div>Contacts</button>
+    <button class="drawer-item"><div class="drawer-ico">&#128202;</div>Analytics</button>
+    <div class="drawer-div"></div>
+    <div class="drawer-sec">Tools &amp; Integrations</div>
+    <button class="drawer-item"><div class="drawer-ico">&#128179;</div>Stripe Payments</button>
+    <button class="drawer-item"><div class="drawer-ico">&#127807;</div>Acorn Finance</button>
+    <button class="drawer-item"><div class="drawer-ico">&#128101;</div>Employees</button>
+    <div class="drawer-div"></div>
+    <div class="drawer-sec">Account</div>
+    <button class="drawer-item" id="openSettingsFromDrawer" onclick="closeDrawer();showScreen('settingsScreen');updateApiKeyBanner()"><div class="drawer-ico">&#9881;</div>Settings</button>
+    <button class="drawer-item"><div class="drawer-ico">&#128179;</div>Payments</button>
+    <button class="drawer-item"><div class="drawer-ico">&#10067;</div>Support</button>
+  </div>
+
+  <!-- FILE INPUTS -->
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFiles(event)">
+  <input type="file" id="galleryInput" accept="image/*" multiple style="display:none" onchange="handleFiles(event)">
+</div>
+
+<script>
+'use strict';
+
+// ─── CONFIG ────────────────────────────────────────
+const GMAP_KEY = 'AIzaSyDv7qvvjkVxLy9etCXVVWyMm8dkKsXi5uk';
+const AI_MODEL = 'claude-sonnet-4-6';
+const MAX_PHOTOS = 8;
+const AI_THRESH = 0.85;
+
+// ─── 15 SERVICES ────────────────────────────────────
+const SVC_CATALOG = [
+  { id:'fence',   name:'Fence, Gates & Walls',  icon:'🪵', unit:'LF', rate:45,  hasMap:true,
+    materials:['Wood Privacy','Wood Picket','Chain Link','Vinyl Privacy','Wrought Iron','Aluminum','Split Rail','Composite','Stone/Masonry'],
+    sections:['Front Yard','Back Yard','Left Side','Right Side','Gate Area','Corner'],
+    defects:[
+      {name:'Broken/Rotted Board',cost:280},{name:'Leaning Post',cost:320},{name:'Gate Misalignment',cost:195},
+      {name:'Rust/Corrosion',cost:180},{name:'Missing Boards/Blocks',cost:150},{name:'Post/Footing Failure',cost:420},
+      {name:'Loose Hardware',cost:80},{name:'Impact Damage',cost:280},{name:'Storm Damage',cost:380},
+      {name:'Rot/Decay',cost:220},{name:'Paint/Finish Failure',cost:95},{name:'Sagging Gate',cost:185}
+    ]},
+  { id:'roofing', name:'Roofing',                icon:'🏠', unit:'SQ', rate:180, hasMap:true,
+    materials:['Asphalt 3-Tab','Architectural Shingles','Metal Standing Seam','Metal R-Panel','Clay/Concrete Tile','TPO/Flat','EPDM','Cedar Shake','Slate'],
+    sections:['Front Slope','Rear Slope','Left Side','Right Side','Valley','Ridge','Garage','Porch'],
+    defects:[
+      {name:'Missing Shingles',cost:350},{name:'Hail Damage',cost:680},{name:'Active Leak',cost:450},
+      {name:'Flashing Failure',cost:280},{name:'Granule Loss',cost:220},{name:'Sagging/Structural',cost:850},
+      {name:'Gutter Damage',cost:180},{name:'Ridge Cap Damage',cost:195},{name:'Ventilation Issue',cost:320},
+      {name:'Moss/Algae',cost:150},{name:'Underlayment Failure',cost:380},{name:'Fascia/Soffit Damage',cost:240}
+    ]},
+  { id:'pool',    name:'Pool',                   icon:'🏊', unit:'SF', rate:85,  hasMap:false,
+    materials:['Plaster','Pebble Tec','Tile','Gunite','Fiberglass','Vinyl Liner'],
+    sections:['Shell/Plaster','Tile Line','Coping','Pool Deck','Equipment','Plumbing'],
+    defects:[
+      {name:'Crack in Shell',cost:650},{name:'Plaster Delamination',cost:420},{name:'Tile Damage',cost:280},
+      {name:'Equipment Failure',cost:850},{name:'Coping Damage',cost:220},{name:'Staining',cost:180},
+      {name:'Deck Crack',cost:320},{name:'Drain/Fitting Failure',cost:290}
+    ]},
+  { id:'deck',    name:'Deck',                   icon:'🏗️', unit:'SF', rate:22,  hasMap:true,
+    materials:['Pressure Treated','Cedar','Composite/Trex','Ipe/Hardwood','Vinyl/PVC','Aluminum'],
+    sections:['Main Deck','Steps/Stairs','Railing','Pergola','Ledger Board','Footings'],
+    defects:[
+      {name:'Rot/Decay',cost:220},{name:'Rust/Corrosion',cost:180},{name:'Impact Damage',cost:280},
+      {name:'Storm Damage',cost:380},{name:'Leaning/Bowed',cost:320},{name:'Loose Hardware',cost:80},
+      {name:'Missing Boards',cost:150},{name:'Post/Footing Failure',cost:420},{name:'Railing Failure',cost:260}
+    ]},
+  { id:'concrete',name:'Driveways & Concrete',   icon:'🧱', unit:'SF', rate:8,   hasMap:true,
+    materials:['Broom Finish','Stamped Concrete','Exposed Aggregate','Asphalt','Pavers','Gravel'],
+    sections:['Driveway','Sidewalk','Patio','Pool Deck','Apron','Steps','Curb'],
+    defects:[
+      {name:'Crack Repair',cost:180},{name:'Heaving/Settlement',cost:420},{name:'Spalling Surface',cost:280},
+      {name:'Joint Failure',cost:150},{name:'Edge Damage',cost:120},{name:'Drainage Issue',cost:380},
+      {name:'Staining',cost:95},{name:'Surface Scaling',cost:220},{name:'Pothole',cost:250}
+    ]},
+  { id:'landscape',name:'Landscaping',           icon:'🌿', unit:'SF', rate:3.5, hasMap:true,
+    materials:['Sod','Seeding','Mulch Beds','Rock/Gravel','Irrigation','Lighting','Retaining Wall'],
+    sections:['Front Lawn','Back Lawn','Beds/Borders','Trees/Shrubs','Irrigation'],
+    defects:[
+      {name:'Dead/Diseased Plants',cost:185},{name:'Irrigation Failure',cost:280},{name:'Erosion Damage',cost:420},
+      {name:'Root Damage to Hardscape',cost:380},{name:'Overgrowth',cost:150},{name:'Drainage Problem',cost:320}
+    ]},
+  { id:'windows', name:'Windows',                icon:'🪟', unit:'EA', rate:450, hasMap:false,
+    materials:['Vinyl Double Pane','Aluminum','Wood','Fiberglass','Impact Resistant','Sliding Glass'],
+    sections:['Front','Rear','Left Side','Right Side','Master Bedroom','Kitchen','Bathrooms'],
+    defects:[
+      {name:'Broken Glass',cost:320},{name:'Failed Seal/Fogging',cost:280},{name:'Frame Damage',cost:220},
+      {name:'Hardware Failure',cost:95},{name:'Water Infiltration',cost:380},{name:'Operational Failure',cost:150},
+      {name:'Weatherstrip Failure',cost:80},{name:'Screen Damage',cost:65}
+    ]},
+  { id:'doors',   name:'Doors & Garage',         icon:'🚪', unit:'EA', rate:850, hasMap:false,
+    materials:['Steel Entry','Fiberglass Entry','Wood Entry','Sliding Glass','Steel Garage Door','Wood Garage Door'],
+    sections:['Front Entry','Back Door','Side Entry','Garage Main','Garage Side','Sliding/Patio'],
+    defects:[
+      {name:'Damaged Door Panel',cost:380},{name:'Frame Damage',cost:280},{name:'Hardware/Lock Failure',cost:150},
+      {name:'Spring Failure',cost:320},{name:'Opener Malfunction',cost:280},{name:'Track Damage',cost:220},
+      {name:'Weatherstrip',cost:95},{name:'Water Infiltration',cost:350}
+    ]},
+  { id:'floors',  name:'Floors & Stairs',        icon:'🪵', unit:'SF', rate:7,   hasMap:false,
+    materials:['Hardwood','LVP/Laminate','Ceramic/Porcelain Tile','Carpet','Epoxy Coating','Stone/Marble'],
+    sections:['Living Room','Kitchen','Master Bedroom','Hallway','Stairs','Bathrooms','Garage'],
+    defects:[
+      {name:'Water Damage/Staining',cost:380},{name:'Warping/Buckling',cost:280},{name:'Cracked Tile',cost:180},
+      {name:'Squeaking/Loose',cost:150},{name:'Subfloor Damage',cost:420},{name:'Grout Failure',cost:120}
+    ]},
+  { id:'painting',name:'Painting',               icon:'🎨', unit:'SF', rate:4,   hasMap:false,
+    materials:['Interior Flat','Interior Eggshell','Interior Satin','Exterior Flat','Exterior Satin','Cabinet Grade'],
+    sections:['Living Areas','Bedrooms','Kitchen','Bathrooms','Exterior Front','Exterior Rear','Trim & Doors'],
+    defects:[
+      {name:'Peeling/Flaking',cost:180},{name:'Mold/Mildew',cost:280},{name:'Water Staining',cost:220},
+      {name:'Cracks/Holes',cost:150},{name:'Surface Prep Needed',cost:120},{name:'Chalking/Oxidation',cost:160}
+    ]},
+  { id:'outdoor', name:'Outdoor Structures',     icon:'⛺', unit:'SF', rate:35,  hasMap:false,
+    materials:['Wood Pergola','Aluminum Pergola','Vinyl Pergola','Steel Carport','Canvas Shade'],
+    sections:['Pergola/Arbor','Carport','Gazebo','Storage Shed','Outdoor Kitchen','Fire Pit'],
+    defects:[
+      {name:'Structural Damage',cost:580},{name:'Rot/Decay',cost:320},{name:'Rust/Corrosion',cost:220},
+      {name:'Fastener Failure',cost:95},{name:'Storm Damage',cost:450},{name:'Foundation Issue',cost:380}
+    ]},
+  { id:'moving',  name:'Moving Services',        icon:'📦', unit:'HR', rate:150, hasMap:false,
+    materials:['Local Move','Long Distance','Packing Service','Specialty Items','Storage'],
+    sections:['Living Room','Bedrooms','Kitchen','Garage','Specialty/Heavy Items'],
+    defects:[
+      {name:'Furniture Damage',cost:280},{name:'Floor/Wall Scuffs',cost:180},{name:'Specialty Item Risk',cost:150}
+    ]},
+  { id:'plumbing',name:'Plumbing',               icon:'🔧', unit:'EA', rate:350, hasMap:false,
+    materials:['PVC/CPVC','Copper','PEX','Cast Iron','Water Heater','Sewer Line'],
+    sections:['Kitchen','Master Bath','Bathrooms','Laundry','Exterior','Water Heater','Main Line'],
+    defects:[
+      {name:'Active Leak',cost:380},{name:'Pipe Corrosion',cost:520},{name:'Drain Blockage',cost:220},
+      {name:'Water Heater Failure',cost:850},{name:'Fixture Damage',cost:280},{name:'Sewer Line Issue',cost:1200},
+      {name:'Low Pressure',cost:180}
+    ]},
+  { id:'hvac',    name:'HVAC',                   icon:'❄️', unit:'EA', rate:2800,hasMap:false,
+    materials:['Split System A/C','Package Unit','Mini-Split','Heat Pump','Ductwork','Furnace'],
+    sections:['Main Unit','Air Handler','Ductwork','Thermostat','Registers','Filter System'],
+    defects:[
+      {name:'Not Cooling/Heating',cost:480},{name:'Refrigerant Leak',cost:380},{name:'Ductwork Damage',cost:520},
+      {name:'Compressor Failure',cost:1200},{name:'Thermostat Failure',cost:280},{name:'Drain Line Block',cost:150},
+      {name:'Capacitor Failure',cost:220}
+    ]},
+  { id:'maint',   name:'Maintenance',            icon:'🧹', unit:'HR', rate:95,  hasMap:false,
+    materials:['Pressure Washing','Gutter Cleaning','Window Cleaning','Landscaping Trim','General Repairs'],
+    sections:['Exterior','Interior','Gutters','Driveways/Walks','Roof Line','Deck/Fence'],
+    defects:[
+      {name:'Deferred Maintenance',cost:180},{name:'Debris Accumulation',cost:95},{name:'Minor Repairs',cost:150},
+      {name:'Clogged Gutters',cost:220},{name:'Surface Staining',cost:120}
+    ]}
+];
+
+// ─── APP STATE ──────────────────────────────────────
+const S = {
+  propType: 'Residential',
+  selSvcIds: [],
+  activeSvcId: null,
+  svcData: {},       // { [id]: { areas:[], photos:[], issues:[], mats:[], secs:[], measFt:0 } }
+  inspPhotoIdx: 0,
+  aiResults: {},     // { [photoId]: [defects] }
+  marks: {},         // { [photoId]: [{type,x1,y1,x2,y2,label,cost}] }
+  drawTool: 'circle',
+  isMarking: false,
+  drawStart: null,
+  mapGoogle: null,
+  mapDrawMgr: null,
+  mapPolylines: [],
+  mapTotalFt: 0,
+  quotes: [
+    {customer:'Townsend Residence',total:2480,date:'Apr 9',status:'draft',svcs:['Fence']},
+    {customer:'Legacy Retail Pad',total:6120,date:'Apr 8',status:'sent',svcs:['Roof']},
+    {customer:'Miller Backyard',total:1890,date:'Apr 7',status:'won',svcs:['Fence','Concrete']}
+  ]
+};
+
+function getSvcData(id) {
+  if (!S.svcData[id]) {
+    const s = SVC_CATALOG.find(x => x.id === id);
+    S.svcData[id] = { areas:[{id:uid(),name:s.name+' Scope',qty:1,rate:s.rate,note:''}], photos:[], issues:[], mats:[], secs:[], measFt:0 };
+  }
+  return S.svcData[id];
+}
+function curSvc() { return SVC_CATALOG.find(x => x.id === S.activeSvcId) || null; }
+function curData() { return S.activeSvcId ? getSvcData(S.activeSvcId) : null; }
+function uid() { return 'id_' + Math.random().toString(36).slice(2) + Date.now().toString(36); }
+function money(n) { return '$' + Number(n||0).toLocaleString(undefined,{maximumFractionDigits:0}); }
+function getApiKey() { return localStorage.getItem('ps_api_key') || ''; }
+function $id(id) { return document.getElementById(id); }
+
+// ─── NAV & SCREENS ──────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = $id(id); if (el) el.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const nb = document.querySelector(`.nav-btn[data-screen="${id}"]`);
+  if (nb) nb.classList.add('active');
+  if (id === 'cameraScreen') renderCameraGrid();
+}
+
+function toast(msg, dur=2500) {
+  const t = $id('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+function openDrawer() {
+  $id('drawerOv').classList.add('active'); $id('drawer').classList.add('open');
+}
+function closeDrawer() {
+  $id('drawerOv').classList.remove('active'); $id('drawer').classList.remove('open');
+}
+
+// ─── SETTINGS ───────────────────────────────────────
+function openSettings() {
+  const k = getApiKey();
+  $id('apiKeyInput').value = '';
+  const st = $id('keyStatus');
+  st.className = 'key-status ' + (k ? 'set' : 'unset');
+  st.textContent = k ? '✓ API key set — AI enabled' : '⚠ No API key — AI disabled';
+  $id('settingsOv').classList.add('active');
+}
+function closeSettings() { $id('settingsOv').classList.remove('active'); }
+function onSettingsOvClick(e) { if (e.target === $id('settingsOv')) closeSettings(); }
+function saveApiKey() {
+  const raw = $id('apiKeyInput').value.replace(/\s/g,'');
+  if (!raw) { toast('Paste your key first'); return; }
+  localStorage.setItem('ps_api_key', raw);
+  $id('apiKeyInput').value = '';
+  toast('API key saved ✓'); openSettings();
+}
+function clearApiKey() {
+  localStorage.removeItem('ps_api_key');
+  $id('apiKeyInput').value = '';
+  toast('API key removed'); openSettings();
+}
+
+// ─── WIZARD ─────────────────────────────────────────
+let wizStep = 0;
+function openWizard() {
+  $id('wizard').classList.add('active');
+  wizStep = 0; syncWiz();
+}
+function closeWizard() { $id('wizard').classList.remove('active'); }
+function setWizardStep(n) {
+  const w = $id('wizard');
+  if (!w.classList.contains('active')) w.classList.add('active');
+  wizStep = n; syncWiz();
+}
+function syncWiz() {
+  document.querySelectorAll('.wizard-step').forEach((el,i) => el.classList.toggle('active', i === wizStep));
+  $id('stepLabel').textContent = `Step ${wizStep+1} of 5`;
+  $id('progressBar').style.width = `${((wizStep+1)/5)*100}%`;
+  $id('backBtn').classList.toggle('hidden', wizStep === 0);
+  $id('nextBtn').textContent = wizStep === 4 ? 'Save Quote' : 'Next →';
+  renderServiceGrid();
+  if (wizStep === 2) { buildSvcTabs('svcTabs2'); renderSvcPanel(); }
+  if (wizStep === 3) { buildSvcTabs('svcTabs3'); renderPhotoGrid(); renderIssueList(); }
+  if (wizStep === 4) renderSummary();
+}
+function nextStep() {
+  if (wizStep === 1 && !S.selSvcIds.length) { toast('Select at least one service'); return; }
+  if (wizStep < 4) { wizStep++; syncWiz(); }
+  else saveQuote();
+}
+function prevStep() { if (wizStep > 0) { wizStep--; syncWiz(); } }
+function setPropType(t) {
+  S.propType = t;
+  $id('propRes').classList.toggle('active', t === 'Residential');
+  $id('propCom').classList.toggle('active', t === 'Commercial');
+}
+
+// ─── SERVICE GRID ────────────────────────────────────
+function renderServiceGrid() {
+  const el = $id('serviceGrid'); if (!el) return;
+  el.innerHTML = SVC_CATALOG.map(s => `
+    <button class="service${S.selSvcIds.includes(s.id) ? ' active' : ''}" onclick="toggleSvc('${s.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="service-icon">${s.icon}</div>
+        <div class="svc-check">${S.selSvcIds.includes(s.id) ? '✓' : ''}</div>
+      </div>
+      <div class="service-name">${s.name}</div>
+      <div class="service-rate">${money(s.rate)} / ${s.unit}</div>
+    </button>`).join('');
+}
+function toggleSvc(id) {
+  if (S.selSvcIds.includes(id)) {
+    S.selSvcIds = S.selSvcIds.filter(x => x !== id);
+    if (S.activeSvcId === id) S.activeSvcId = S.selSvcIds[0] || null;
+  } else {
+    S.selSvcIds.push(id);
+    if (!S.activeSvcId) S.activeSvcId = id;
+    getSvcData(id);
+  }
+  renderServiceGrid();
+}
+
+// ─── SERVICE TABS ────────────────────────────────────
+function buildSvcTabs(elId) {
+  const el = $id(elId); if (!el) return;
+  if (S.selSvcIds.length <= 1) { el.innerHTML = ''; return; }
+  el.innerHTML = S.selSvcIds.map(id => {
+    const s = SVC_CATALOG.find(x => x.id === id);
+    return `<button class="svc-tab${S.activeSvcId === id ? ' active' : ''}" onclick="setActiveSvc('${id}','${elId}')">${s.icon} ${s.name}</button>`;
+  }).join('');
+}
+function setActiveSvc(id, tabsId) {
+  S.activeSvcId = id;
+  buildSvcTabs(tabsId);
+  if (tabsId === 'svcTabs2') renderSvcPanel();
+  if (tabsId === 'svcTabs3') { renderPhotoGrid(); renderIssueList(); }
+}
+
+// ─── STEP 2: SECTIONS & DETAIL ───────────────────────
+function renderSvcPanel() {
+  const svc = curSvc(); const data = curData();
+  if (!svc || !data) { $id('svcDetailPanel').innerHTML = '<div class="pad meta">Select a service first.</div>'; return; }
+  // Map banner
+  $id('mapBannerFt').textContent = data.measFt || 0;
+  $id('mapBannerUnit').textContent = (data.measFt||0) + ' ' + svc.unit + ' measured';
+  $id('mapOvTitle').textContent = 'Measure — ' + svc.name;
+  $id('mapRateUnit').textContent = svc.unit;
+  $id('mapRateInput').value = svc.rate;
+  $id('mapStatLbl').textContent = svc.unit === 'LF' ? 'Linear Feet' : svc.unit === 'SF' ? 'Sq Ft' : svc.unit === 'SQ' ? 'Squares' : svc.unit;
+  // Materials
+  const mc = $id('materialChips'); if (mc) mc.innerHTML = svc.materials.map(m =>
+    `<button class="chip${data.mats.includes(m) ? ' active' : ''}" onclick="toggleMat(${JSON.stringify(m)})">${m}</button>`
+  ).join('');
+  // Sections
+  const sc = $id('sectionChips'); if (sc) sc.innerHTML = svc.sections.map(s =>
+    `<button class="chip${data.secs.includes(s) ? ' active' : ''}" onclick="toggleSec(${JSON.stringify(s)})">${s}</button>`
+  ).join('');
+  renderDetailBlocks();
+}
+function toggleMat(m) {
+  const d = curData(); if (!d) return;
+  d.mats.includes(m) ? d.mats.splice(d.mats.indexOf(m),1) : d.mats.push(m);
+  renderSvcPanel();
+}
+function toggleSec(s) {
+  const d = curData(); if (!d) return;
+  d.secs.includes(s) ? d.secs.splice(d.secs.indexOf(s),1) : d.secs.push(s);
+  renderSvcPanel();
+}
+function renderDetailBlocks() {
+  const wrap = $id('detailBlocks'); if (!wrap) return;
+  const svc = curSvc(); const data = curData();
+  if (!svc || !data) { wrap.innerHTML = '<div class="meta">Select a service.</div>'; return; }
+  wrap.innerHTML = data.areas.map(a => `
+    <div class="area-card">
+      <div class="area-top">
+        <div><div class="name">${svc.name}</div><div class="meta">${money(a.rate)} / ${svc.unit}</div></div>
+        <button class="mini-btn danger" onclick="delArea('${a.id}')">Remove</button>
+      </div>
+      <div class="field"><label>Scope Name</label><input value="${a.name}" oninput="updArea('${a.id}','name',this.value)"></div>
+      <div class="grid-2">
+        <div class="field"><label>Qty (${svc.unit})</label><input type="number" value="${a.qty}" oninput="updArea('${a.id}','qty',this.value)"></div>
+        <div class="field"><label>Rate $</label><input type="number" value="${a.rate}" oninput="updArea('${a.id}','rate',this.value)"></div>
+      </div>
+      <div class="field"><label>Notes</label><textarea oninput="updArea('${a.id}','note',this.value)">${a.note||''}</textarea></div>
+    </div>`).join('') + '<button class="button secondary" style="width:100%;margin-top:4px" onclick="addArea()">＋ Add Scope Line</button>';
+}
+function addArea() {
+  const svc = curSvc(); const d = curData(); if (!svc||!d) return;
+  d.areas.push({id:uid(),name:svc.name+' Scope',qty:1,rate:svc.rate,note:''});
+  renderDetailBlocks();
+}
+function updArea(id, key, val) {
+  const d = curData(); if (!d) return;
+  const a = d.areas.find(x => x.id===id); if (!a) return;
+  a[key] = (key==='qty'||key==='rate') ? Number(val||0) : val;
+  renderSummary();
+}
+function delArea(id) {
+  const d = curData(); if (!d) return;
+  d.areas = d.areas.filter(a => a.id !== id);
+  renderDetailBlocks(); renderSummary();
+}
+
+// ─── GOOGLE MAPS ─────────────────────────────────────
+function openMapOv() {
+  if (!S.activeSvcId) { toast('Select a service first'); return; }
+  $id('mapOv').classList.add('active');
+  renderSvcPanel();
+  const addr = $id('customerAddress')?.value || '';
+  const d = $id('mapAddrDisplay'); if (d) d.textContent = addr || 'No address entered';
+  const i = $id('mapAddrInput'); if (i) i.value = addr;
+  if (!S.mapGoogle) loadGoogleMaps();
+  else {
+    setTimeout(() => {
+      google.maps.event.trigger(S.mapGoogle,'resize');
+      if (addr) geocodeMapAddr();
+    }, 200);
+  }
+}
+function closeMapOv() { $id('mapOv').classList.remove('active'); }
+
+function loadGoogleMaps() {
+  if ($id('gmapsScript')) return;
+  $id('mapLoading').textContent = 'Loading satellite map…';
+  const s = document.createElement('script');
+  s.id = 'gmapsScript';
+  s.src = `https://maps.googleapis.com/maps/api/js?key=${GMAP_KEY}&libraries=drawing,geometry&callback=initGMap`;
+  s.async = true; s.defer = true;
+  document.head.appendChild(s);
+}
+
+window.initGMap = function() {
+  const mapEl = $id('mapEl');
+  mapEl.innerHTML = '';
+  const defaultCenter = {lat:33.1694,lng:-97.0923}; // Little Elm TX
+
+  const initWithCenter = (center) => {
+    const map = new google.maps.Map(mapEl, {
+      center, zoom:19,
+      mapTypeId: google.maps.MapTypeId.SATELLITE,
+      disableDefaultUI: false, zoomControl: true,
+      mapTypeControl: false, streetViewControl: false, fullscreenControl: false
+    });
+    S.mapGoogle = map;
+    const dm = new google.maps.drawing.DrawingManager({
+      drawingMode: google.maps.drawing.OverlayType.POLYLINE,
+      drawingControl: false,
+      polylineOptions: {strokeColor:'#00e5ff',strokeWeight:3,clickable:false}
+    });
+    dm.setMap(map);
+    S.mapDrawMgr = dm;
+    google.maps.event.addListener(dm,'polylinecomplete', poly => {
+      S.mapPolylines.push(poly);
+      recalcMap();
+      dm.setDrawingMode(null);
+    });
+  };
+
+  const addr = $id('customerAddress')?.value;
+  if (addr) {
+    const gc = new google.maps.Geocoder();
+    gc.geocode({address:addr}, (res,st) => {
+      if (st==='OK') initWithCenter(res[0].geometry.location);
+      else initWithCenter(defaultCenter);
+    });
+  } else initWithCenter(defaultCenter);
+};
+
+function setMapMode(mode) {
+  const dm = S.mapDrawMgr; if (!dm) return;
+  dm.setDrawingMode(mode==='draw' ? google.maps.drawing.OverlayType.POLYLINE : null);
+  $id('mapDrawBtn').classList.toggle('active', mode==='draw');
+  $id('mapPanBtn').classList.toggle('active', mode==='pan');
+}
+function clearMap() {
+  S.mapPolylines.forEach(p => p.setMap(null));
+  S.mapPolylines = []; S.mapTotalFt = 0;
+  $id('measuredFeet').textContent = '0'; $id('mapDollars').textContent = '$0';
+}
+function goToAddr() {
+  const addr = $id('customerAddress')?.value;
+  if (!addr || !S.mapGoogle || !window.google) return;
+  new google.maps.Geocoder().geocode({address:addr}, (res,st) => {
+    if (st==='OK') { S.mapGoogle.setCenter(res[0].geometry.location); S.mapGoogle.setZoom(19); }
+  });
+}
+function recalcMap() {
+  if (!window.google) return;
+  let totalM = 0;
+  S.mapPolylines.forEach(poly => {
+    const path = poly.getPath();
+    for (let i=0; i<path.getLength()-1; i++)
+      totalM += google.maps.geometry.spherical.computeDistanceBetween(path.getAt(i),path.getAt(i+1));
+  });
+  const svc = curSvc();
+  let val = 0;
+  if (svc) {
+    if (svc.unit==='LF') val = Math.round(totalM*3.28084);
+    else if (svc.unit==='SF') val = Math.round(totalM*totalM/10);
+    else if (svc.unit==='SQ') val = Math.round(totalM*totalM/929);
+    else val = Math.round(totalM*3.28084);
+  }
+  S.mapTotalFt = val;
+  $id('measuredFeet').textContent = val.toLocaleString();
+  refreshMapCalc();
+}
+function refreshMapCalc() {
+  const rate = Number($id('mapRateInput')?.value) || 45;
+  $id('mapDollars').textContent = money(S.mapTotalFt * rate);
+}
+function applyMeasure() {
+  const d = curData(); if (!d) { closeMapOv(); return; }
+  d.measFt = S.mapTotalFt;
+  if (d.areas.length) d.areas[0].qty = S.mapTotalFt;
+  const svc = curSvc();
+  if (svc) { $id('mapBannerFt').textContent = S.mapTotalFt; $id('mapBannerUnit').textContent = S.mapTotalFt + ' ' + svc.unit + ' measured'; }
+  renderDetailBlocks(); renderSummary();
+  closeMapOv();
+  toast('Measurement applied ✓');
+}
+
+// ─── PHOTOS / FILE UPLOAD ────────────────────────────
+function triggerCamera() { const inp=$id('cameraInput'); inp.value=''; inp.click(); }
+function triggerGallery() { const inp=$id('galleryInput'); inp.value=''; inp.click(); }
+function handleFiles(event) {
+  const files = Array.from(event.target.files);
+  if (!files.length) return;
+  let d = curData();
+  if (!d) {
+    if (S.selSvcIds.length) d = getSvcData(S.selSvcIds[0]);
+    else { toast('Start a quote first'); return; }
+  }
+  const rem = MAX_PHOTOS - d.photos.length;
+  if (rem <= 0) { toast('Max ' + MAX_PHOTOS + ' photos per service'); event.target.value=''; return; }
+  const toAdd = files.slice(0, rem);
+  let done = 0;
+  toAdd.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      d.photos.push({id:uid(), dataUrl:e.target.result, issues:[], analyzed:false});
+      done++;
+      if (done === toAdd.length) { renderPhotoGrid(); renderCameraGrid(); if (toAdd.length < files.length) toast('Added '+toAdd.length+' (max '+MAX_PHOTOS+')'); }
+    };
+    reader.readAsDataURL(file);
+  });
+  event.target.value = '';
+}
+function renderPhotoGrid() {
+  const grid = $id('photoGrid'); const cnt = $id('photoCount');
+  const st = $id('phStatusTxt'); const aab = $id('analyzeAllBtn');
+  if (!grid) return;
+  const d = curData(); const photos = d ? d.photos : [];
+  if (cnt) cnt.textContent = photos.length + ' / ' + MAX_PHOTOS;
+  if (st) st.textContent = photos.length ? photos.length + ' photo' + (photos.length>1?'s':'') : 'Add photos to inspect';
+  if (aab) aab.style.display = photos.length ? 'block' : 'none';
+  grid.innerHTML = photos.map((p,i) => {
+    const issCnt = (p.issues||[]).filter(x=>x.accepted).length;
+    return `<div class="photo-thumb${i===S.inspPhotoIdx?' active-ph':''}" onclick="openInsp(${i})">
+      <img src="${p.dataUrl}" loading="lazy">
+      ${p.analyzed ? '<div class="ph-ai-badge">AI ✓</div>' : ''}
+      ${issCnt ? `<div class="ph-issue-badge">${issCnt}</div>` : ''}
+      <button class="ph-del" onclick="event.stopPropagation();delPhoto(${i})">✕</button>
+    </div>`;
+  }).join('');
+  renderQuotePhotoStrip();
+}
+function delPhoto(idx) {
+  const d = curData(); if (!d) return;
+  d.photos.splice(idx,1);
+  renderPhotoGrid(); renderIssueList();
+}
+function renderCameraGrid() {
+  const g = $id('cameraGrid'); const cnt = $id('camPhotoCount'); const badge = $id('camCountBadge');
+  if (!g) return;
+  const photos = S.selSvcIds.length ? getSvcData(S.selSvcIds[0]).photos : [];
+  if (cnt) cnt.textContent = photos.length + ' / ' + MAX_PHOTOS;
+  if (badge) badge.textContent = photos.length + ' photo' + (photos.length!==1?'s':'');
+  g.innerHTML = photos.length ? photos.map((p,i) => `
+    <div class="photo-thumb" onclick="openInsp(${i})">
+      <img src="${p.dataUrl}" loading="lazy">
+      ${p.analyzed?'<div class="ph-ai-badge">AI</div>':''}
+    </div>`).join('') : '<div class="meta" style="color:rgba(255,255,255,.5);grid-column:1/-1">No photos yet.</div>';
+}
+
+// ─── PHOTO INSPECTOR ─────────────────────────────────
+function openInsp(idx) {
+  const d = curData(); if (!d || !d.photos[idx]) return;
+  S.inspPhotoIdx = idx;
+  $id('inspOv').classList.add('active');
+  loadInspPhoto(idx);
+  buildDefectPicker();
+  renderAIDefects(idx);
+  renderManualMarks(idx);
+}
+function closeInsp() {
+  $id('inspOv').classList.remove('active');
+  S.isMarking = false; S.drawStart = null;
+  renderPhotoGrid(); renderIssueList();
+}
+function inspPrev() {
+  const d = curData(); if (!d) return;
+  if (S.inspPhotoIdx > 0) openInsp(S.inspPhotoIdx - 1);
+}
+function inspNext() {
+  const d = curData(); if (!d) return;
+  if (S.inspPhotoIdx < d.photos.length - 1) openInsp(S.inspPhotoIdx + 1);
+}
+
+let cvCtx = null, cvSnapshot = null;
+function loadInspPhoto(idx) {
+  const d = curData(); if (!d || !d.photos[idx]) return;
+  const photo = d.photos[idx];
+  const canvas = $id('photoCanvas');
+  const wrap = $id('canvasWrap');
+  $id('inspTitle').textContent = `Photo ${idx+1} of ${d.photos.length}`;
+  $id('inspSub').textContent = photo.analyzed ? 'AI analyzed · tap to annotate' : 'Tap canvas to annotate';
+
+  const img = new Image();
+  img.onload = () => {
+    const maxW = Math.min(wrap.clientWidth || 390, 390);
+    const scale = maxW / img.naturalWidth;
+    const h = Math.min(img.naturalHeight * scale, 260);
+    canvas.width = img.naturalWidth * scale;
+    canvas.height = h;
+    canvas.style.height = h + 'px';
+    cvCtx = canvas.getContext('2d');
+    cvCtx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    // Redraw existing marks
+    (S.marks[photo.id] || []).forEach(m => drawMark(cvCtx, m, canvas.width, canvas.height));
+    setupCanvasEvents(canvas, photo.id);
+  };
+  img.src = photo.dataUrl;
+}
+function setupCanvasEvents(canvas, photoId) {
+  const c = canvas.cloneNode(true); // remove old listeners
+  canvas.parentNode.replaceChild(c, canvas);
+  cvCtx = c.getContext('2d');
+  // Redraw after clone
+  const d = curData(); if (!d) return;
+  const photo = d.photos[S.inspPhotoIdx]; if (!photo) return;
+  const img = new Image();
+  img.onload = () => {
+    c.width = c.width; // clear
+    cvCtx.drawImage(img, 0, 0, c.width, c.height);
+    (S.marks[photo.id] || []).forEach(m => drawMark(cvCtx, m, c.width, c.height));
+  };
+  img.src = photo.dataUrl;
+
+  const getPos = e => {
+    const r = c.getBoundingClientRect();
+    const cl = e.touches ? e.touches[0].clientX : e.clientX;
+    const ct = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x:(cl-r.left)*(c.width/r.width), y:(ct-r.top)*(c.height/r.height) };
+  };
+  c.addEventListener('mousedown', e => { e.preventDefault(); if (!S.isMarking) return; S.drawStart = getPos(e); cvSnapshot = cvCtx.getImageData(0,0,c.width,c.height); }, {passive:false});
+  c.addEventListener('touchstart', e => { e.preventDefault(); if (!S.isMarking) return; S.drawStart = getPos(e); cvSnapshot = cvCtx.getImageData(0,0,c.width,c.height); }, {passive:false});
+  c.addEventListener('mousemove', e => {
+    e.preventDefault(); if (!S.isMarking || !S.drawStart) return;
+    const pos = getPos(e);
+    cvCtx.putImageData(cvSnapshot, 0, 0);
+    previewMark(cvCtx, S.drawTool, S.drawStart.x, S.drawStart.y, pos.x, pos.y);
+  }, {passive:false});
+  c.addEventListener('touchmove', e => {
+    e.preventDefault(); if (!S.isMarking || !S.drawStart) return;
+    const pos = getPos(e);
+    cvCtx.putImageData(cvSnapshot, 0, 0);
+    previewMark(cvCtx, S.drawTool, S.drawStart.x, S.drawStart.y, pos.x, pos.y);
+  }, {passive:false});
+  const endDraw = e => {
+    e.preventDefault(); if (!S.isMarking || !S.drawStart) return;
+    const cl = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+    const ct = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
+    const r = c.getBoundingClientRect();
+    const ex = (cl-r.left)*(c.width/r.width), ey = (ct-r.top)*(c.height/r.height);
+    const label = $id('defectPicker').value || 'Issue';
+    const cost = Number($id('defectCost').value) || 0;
+    const mark = {id:uid(), type:S.drawTool, x1:S.drawStart.x, y1:S.drawStart.y, x2:ex, y2:ey, label, cost};
+    if (!S.marks[photoId]) S.marks[photoId] = [];
+    S.marks[photoId].push(mark);
+    drawMark(cvCtx, mark, c.width, c.height);
+    // Add to manual issues
+    const photo2 = d.photos.find(p => p.id===photoId); if (!photo2) return;
+    if (!photo2.issues) photo2.issues = [];
+    photo2.issues.push({id:mark.id, name:label, cost, manual:true, accepted:true});
+    S.isMarking = false; S.drawStart = null;
+    renderManualMarks(S.inspPhotoIdx);
+    renderIssueList(); renderSummary();
+  };
+  c.addEventListener('mouseup', endDraw, {passive:false});
+  c.addEventListener('touchend', endDraw, {passive:false});
+}
+function previewMark(ctx, type, x1, y1, x2, y2) {
+  ctx.save(); ctx.strokeStyle='#ef4444'; ctx.lineWidth=2.5; ctx.setLineDash([5,3]);
+  ctx.beginPath();
+  if (type==='circle') {
+    const rx=Math.abs(x2-x1)/2, ry=Math.abs(y2-y1)/2;
+    ctx.ellipse((x1+x2)/2,(y1+y2)/2, rx||4, ry||4, 0, 0, Math.PI*2);
+  } else if (type==='box') {
+    ctx.rect(x1,y1,x2-x1,y2-y1);
+  } else { // arrow
+    ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+    const ang=Math.atan2(y2-y1,x2-x1), L=12;
+    ctx.lineTo(x2-L*Math.cos(ang-.4),y2-L*Math.sin(ang-.4));
+    ctx.moveTo(x2,y2);
+    ctx.lineTo(x2-L*Math.cos(ang+.4),y2-L*Math.sin(ang+.4));
+  }
+  ctx.stroke(); ctx.restore(); ctx.setLineDash([]);
+}
+function drawMark(ctx, m, w, h) {
+  ctx.save(); ctx.strokeStyle='#ef4444'; ctx.lineWidth=2.5; ctx.setLineDash([]);
+  ctx.beginPath();
+  if (m.type==='circle') {
+    const rx=Math.abs(m.x2-m.x1)/2, ry=Math.abs(m.y2-m.y1)/2;
+    ctx.ellipse((m.x1+m.x2)/2,(m.y1+m.y2)/2, rx||4, ry||4, 0, 0, Math.PI*2);
+  } else if (m.type==='box') {
+    ctx.rect(m.x1,m.y1,m.x2-m.x1,m.y2-m.y1);
+  } else {
+    ctx.moveTo(m.x1,m.y1); ctx.lineTo(m.x2,m.y2);
+    const ang=Math.atan2(m.y2-m.y1,m.x2-m.x1), L=12;
+    ctx.lineTo(m.x2-L*Math.cos(ang-.4),m.y2-L*Math.sin(ang-.4));
+    ctx.moveTo(m.x2,m.y2);
+    ctx.lineTo(m.x2-L*Math.cos(ang+.4),m.y2-L*Math.sin(ang+.4));
+  }
+  ctx.stroke();
+  if (m.label) {
+    const txt = m.label.substring(0,20);
+    ctx.font='bold 11px sans-serif';
+    const tw = ctx.measureText(txt).width;
+    ctx.fillStyle='rgba(239,68,68,.9)'; ctx.fillRect(m.x1-2,m.y1-18,tw+10,18);
+    ctx.fillStyle='#fff'; ctx.fillText(txt,m.x1+3,m.y1-4);
+  }
+  ctx.restore();
+}
+function setDrawTool(tool) {
+  S.drawTool = tool;
+  ['Circle','Arrow','Box'].forEach(t => $id('tool'+t)?.classList.remove('on'));
+  $id('tool'+tool.charAt(0).toUpperCase()+tool.slice(1))?.classList.add('on');
+}
+function startMark() {
+  const picker = $id('defectPicker');
+  if (!picker.value) { toast('Select a defect type first'); return; }
+  S.isMarking = true;
+  toast('Tap & drag on photo to mark', 2000);
+}
+function undoMark() {
+  const d = curData(); if (!d) return;
+  const photo = d.photos[S.inspPhotoIdx]; if (!photo) return;
+  const marks = S.marks[photo.id] || [];
+  if (!marks.length) return;
+  const rem = marks.pop();
+  photo.issues = (photo.issues||[]).filter(i => i.id !== rem.id);
+  loadInspPhoto(S.inspPhotoIdx);
+  renderManualMarks(S.inspPhotoIdx); renderIssueList();
+}
+function clearMarks() {
+  const d = curData(); if (!d) return;
+  const photo = d.photos[S.inspPhotoIdx]; if (!photo) return;
+  S.marks[photo.id] = [];
+  photo.issues = (photo.issues||[]).filter(i => !i.manual);
+  loadInspPhoto(S.inspPhotoIdx);
+  renderManualMarks(S.inspPhotoIdx); renderIssueList();
+}
+function buildDefectPicker() {
+  const sel = $id('defectPicker'); const svc = curSvc();
+  if (!sel || !svc) return;
+  sel.innerHTML = '<option value="">✓ — Defect type —</option>' +
+    svc.defects.map(d => `<option value="${d.name}" data-cost="${d.cost}">${d.name} — ${money(d.cost)}</option>`).join('');
+}
+function onPickerChange() {
+  const sel=$id('defectPicker'); const costInp=$id('defectCost');
+  const opt = sel.options[sel.selectedIndex];
+  if (opt && costInp) costInp.value = opt.dataset.cost || 0;
+}
+function renderManualMarks(idx) {
+  const d = curData(); if (!d) return;
+  const photo = d.photos[idx]; if (!photo) return;
+  const card = $id('manMarkCard'); const list = $id('manualMarkList');
+  const manuals = (photo.issues||[]).filter(i => i.manual);
+  if (card) card.style.display = manuals.length ? 'block' : 'none';
+  if (list) list.innerHTML = manuals.map(i => `
+    <div class="di sel">
+      <div class="di-check">✓</div>
+      <div class="di-info"><div class="di-name">${i.name}</div><div class="di-desc">Manual mark</div></div>
+      <div class="di-cost"><span>$</span><input type="number" value="${i.cost}" onclick="event.stopPropagation()" oninput="updManualCost('${photo.id}','${i.id}',this.value)"></div>
+    </div>`).join('');
+}
+function updManualCost(photoId, issueId, val) {
+  const d = curData(); if (!d) return;
+  const photo = d.photos.find(p => p.id===photoId); if (!photo) return;
+  const issue = (photo.issues||[]).find(i => i.id===issueId); if (!issue) return;
+  issue.cost = Number(val||0); renderSummary();
+}
+
+// ─── REAL AI — ANTHROPIC ─────────────────────────────
+async function analyzePhoto() {
+  const key = getApiKey();
+  if (!key) { toast('Add API key in Settings ⚙'); openSettings(); return; }
+  const d = curData(); const svc = curSvc();
+  if (!d || !svc || !d.photos.length) { toast('Add a photo first'); return; }
+  const photo = d.photos[S.inspPhotoIdx]; if (!photo) return;
+  const statusEl = $id('aiStatus'); const listEl = $id('aiDefectList');
+  if (statusEl) statusEl.textContent = '🤖 Analyzing… this takes a few seconds';
+  if (listEl) listEl.innerHTML = '<div style="color:#a78bfa;text-align:center;padding:12px">Analyzing with AI…</div>';
+
+  try {
+    const b64 = photo.dataUrl.split(',')[1];
+    const mime = photo.dataUrl.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
+    const prompt = `You are an expert contractor inspector for ${svc.name}. Analyze this site photo.
+
+Return ONLY valid JSON with this exact structure (no markdown, no extra text):
+{
+  "defects": [
+    {"name":"Short defect name","description":"One sentence what you see","confidence":0.92,"cost":280}
+  ],
+  "summary":"One sentence overall condition"
+}
+
+Rules:
+- confidence is 0.0 to 1.0
+- cost is USD repair estimate  
+- Include only clearly visible defects
+- Be specific to ${svc.name} work`;
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: AI_MODEL,
+        max_tokens: 1024,
+        messages: [{
+          role: 'user',
+          content: [
+            {type:'image', source:{type:'base64', media_type:mime, data:b64}},
+            {type:'text', text:prompt}
+          ]
+        }]
+      })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(()=>({}));
+      throw new Error(err.error?.message || `API ${resp.status}`);
+    }
+    const result = await resp.json();
+    let text = (result.content[0]?.text || '').replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
+    const parsed = JSON.parse(text);
+    const all = parsed.defects || [];
+    // Store results
+    S.aiResults[photo.id] = all.map(d => ({...d, accepted: d.confidence >= AI_THRESH}));
+    photo.analyzed = true;
+    const high = all.filter(d => d.confidence >= AI_THRESH);
+    if (statusEl) statusEl.textContent = `Found ${high.length} issues at 85%+ confidence${parsed.summary ? ' · ' + parsed.summary : ''}`;
+    renderAIDefects(S.inspPhotoIdx);
+    renderPhotoGrid();
+  } catch(e) {
+    console.error('AI error:', e);
+    if (statusEl) statusEl.textContent = '⚠ Error: ' + (e.message||'Check API key');
+    if (listEl) listEl.innerHTML = `<div style="color:#fca5a5;font-size:12px;padding:8px">${e.message||'Check key in Settings'}</div>`;
+  }
+}
+
+async function runAIAll() {
+  const key = getApiKey();
+  if (!key) { toast('Add API key in Settings ⚙'); openSettings(); return; }
+  const d = curData(); const svc = curSvc();
+  if (!d || !svc || !d.photos.length) return;
+  toast(`Analyzing ${d.photos.length} photos…`, 3000);
+  for (let i=0; i<d.photos.length; i++) {
+    const photo = d.photos[i]; if (photo.analyzed) continue;
+    try {
+      const b64 = photo.dataUrl.split(',')[1];
+      const mime = photo.dataUrl.startsWith('data:image/png')?'image/png':'image/jpeg';
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+        body: JSON.stringify({model:AI_MODEL,max_tokens:512,messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:mime,data:b64}},
+          {type:'text',text:`Analyze this ${svc.name} photo. Return ONLY JSON: {"defects":[{"name":"Issue","description":"What you see","confidence":0.92,"cost":250}],"summary":"Brief assessment"}`}
+        ]}]})
+      });
+      if (!resp.ok) continue;
+      const result = await resp.json();
+      let text = (result.content[0]?.text||'').replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
+      const parsed = JSON.parse(text);
+      S.aiResults[photo.id] = (parsed.defects||[]).map(d => ({...d, accepted:d.confidence>=AI_THRESH}));
+      photo.analyzed = true;
+      // Auto-add high-confidence defects
+      ;(parsed.defects||[]).filter(d=>d.confidence>=AI_THRESH).forEach(df => {
+        if (!photo.issues) photo.issues=[];
+        if (!photo.issues.find(i=>i.name===df.name))
+          photo.issues.push({id:uid(),name:df.name,cost:df.cost,accepted:true,confidence:df.confidence});
+      });
+    } catch(e) { console.warn('Photo',i,'failed:',e); }
+  }
+  toast('AI analysis complete ✓');
+  renderPhotoGrid(); renderIssueList(); renderSummary();
+}
+
+function renderAIDefects(idx) {
+  const listEl = $id('aiDefectList'); if (!listEl) return;
+  const d = curData(); if (!d || !d.photos[idx]) return;
+  const photo = d.photos[idx];
+  const results = S.aiResults[photo.id] || [];
+  if (!results.length) { listEl.innerHTML = ''; return; }
+  listEl.innerHTML = results.map((r,i) => {
+    const hi = r.confidence >= AI_THRESH;
+    return `<div class="di${r.accepted?' sel':''}" onclick="toggleAIDef('${photo.id}',${i})">
+      <div class="di-check">${r.accepted?'✓':''}</div>
+      <div class="di-info">
+        <div class="di-name">${r.name}</div>
+        <div class="di-desc">${r.description||''}</div>
+      </div>
+      <div class="di-right">
+        <span class="conf-badge ${hi?'conf-hi':'conf-lo'}">${Math.round(r.confidence*100)}%</span>
+        <div class="di-cost"><span>$</span><input type="number" value="${r.cost}" onclick="event.stopPropagation()" oninput="updAICost('${photo.id}',${i},this.value)"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleAIDef(photoId, idx) {
+  const results = S.aiResults[photoId]; if (!results||!results[idx]) return;
+  const def = results[idx];
+  if (def.confidence < AI_THRESH) return;
+  def.accepted = !def.accepted;
+  const d = curData(); if (!d) return;
+  const photo = d.photos.find(p=>p.id===photoId); if (!photo) return;
+  if (!photo.issues) photo.issues=[];
+  if (def.accepted) {
+    if (!photo.issues.find(i=>i.name===def.name))
+      photo.issues.push({id:uid(),name:def.name,cost:def.cost,accepted:true,confidence:def.confidence});
+  } else {
+    photo.issues = photo.issues.filter(i=>i.name!==def.name);
+  }
+  renderAIDefects(S.inspPhotoIdx); renderIssueList(); renderSummary();
+}
+function updAICost(photoId, idx, val) {
+  const results = S.aiResults[photoId]; if (!results||!results[idx]) return;
+  results[idx].cost = Number(val||0);
+  const d = curData(); if (!d) return;
+  const photo = d.photos.find(p=>p.id===photoId); if (!photo) return;
+  const issue = (photo.issues||[]).find(i=>i.name===results[idx].name);
+  if (issue) issue.cost = Number(val||0);
+  renderSummary();
+}
+function acceptChecked() {
+  const d = curData(); if (!d) return;
+  const photo = d.photos[S.inspPhotoIdx]; if (!photo) return;
+  const results = S.aiResults[photo.id] || [];
+  results.filter(r=>r.confidence>=AI_THRESH&&r.accepted).forEach(r => {
+    if (!photo.issues) photo.issues=[];
+    if (!photo.issues.find(i=>i.name===r.name))
+      photo.issues.push({id:uid(),name:r.name,cost:r.cost,accepted:true,confidence:r.confidence});
+  });
+  renderAIDefects(S.inspPhotoIdx); renderIssueList(); renderSummary();
+  closeInsp();
+  toast(results.filter(r=>r.confidence>=AI_THRESH&&r.accepted).length + ' defects accepted ✓');
+}
+
+// ─── ISSUE LIST ─────────────────────────────────────
+function renderIssueList() {
+  const wrap = $id('issueList'); const cnt = $id('issueCount');
+  if (!wrap) return;
+  const all = [];
+  S.selSvcIds.forEach(id => {
+    const d = getSvcData(id);
+    d.photos.forEach((p,pi) => {
+      (p.issues||[]).filter(i=>i.accepted).forEach(i => all.push({...i, photoLbl:`Photo ${pi+1}`}));
+    });
+  });
+  const total = all.reduce((s,i)=>s+Number(i.cost||0),0);
+  if (cnt) cnt.textContent = all.length + ' defect' + (all.length!==1?'s':'') + ' · ' + money(total);
+  if (!all.length) { wrap.innerHTML = '<div class="meta">No defects yet. Take photos and tap Analyze.</div>'; return; }
+  wrap.innerHTML = all.map(i => `
+    <div class="issue-row">
+      <div class="issue-row-info">
+        <div class="issue-row-name">${i.name}</div>
+        <div class="issue-row-meta">${i.photoLbl}${i.confidence ? ' · '+Math.round(i.confidence*100)+'% AI':' · Manual'}</div>
+      </div>
+      <input type="number" value="${i.cost}" style="width:72px;padding:8px;border:1px solid var(--line);border-radius:10px;font-weight:700;font-size:14px;text-align:right" oninput="updIssueCostByName('${i.id}',this.value)">
+      <button class="issue-row-del" onclick="removeIssueById('${i.id}')">✕</button>
+    </div>`).join('');
+}
+function updIssueCostByName(issueId, val) {
+  S.selSvcIds.forEach(id => {
+    getSvcData(id).photos.forEach(p => {
+      const iss = (p.issues||[]).find(i=>i.id===issueId);
+      if (iss) iss.cost = Number(val||0);
+    });
+  });
+  renderSummary();
+}
+function removeIssueById(issueId) {
+  S.selSvcIds.forEach(id => {
+    getSvcData(id).photos.forEach(p => { p.issues = (p.issues||[]).filter(i=>i.id!==issueId); });
+  });
+  renderIssueList(); renderSummary();
+}
+
+// ─── TOTALS & SUMMARY ───────────────────────────────
+function getTotals() {
+  let base=0, issues=0;
+  S.selSvcIds.forEach(id => {
+    const d = getSvcData(id);
+    d.areas.forEach(a => base += Number(a.qty||0)*Number(a.rate||0));
+    d.photos.forEach(p => (p.issues||[]).filter(i=>i.accepted).forEach(i => issues += Number(i.cost||0)));
+  });
+  const sub=base+issues, mk=sub*.15, tax=(sub+mk)*.0825, tot=sub+mk+tax;
+  return {base,issues,mk,tax,tot};
+}
+function renderSummary() {
+  const t = getTotals();
+  const s=(id,v)=>{const el=$id(id);if(el)el.textContent=v;};
+  s('baseScope',money(t.base)); s('issueScope',money(t.issues));
+  s('markupScope',money(t.mk)); s('taxScope',money(t.tax));
+  s('grandTotal',money(t.tot));
+  s('quoteMeta',`Deposit ${money(t.tot*.3)} · Balance ${money(t.tot*.7)}`);
+  const name=$id('customerName')?.value||'New Customer';
+  const addr=$id('customerAddress')?.value||'No address';
+  const prev=$id('customerPreview');
+  if (prev) {
+    const svcs=S.selSvcIds.map(id=>SVC_CATALOG.find(s=>s.id===id)?.name||id).join(', ');
+    prev.innerHTML=`<div style="font-weight:800;font-size:16px">${name}</div><div class="meta" style="margin-top:6px">${addr}</div><div class="meta" style="margin-top:12px;font-weight:700">${svcs||'No service'}</div><div class="meta" style="margin-top:8px">Total: <strong>${money(t.tot)}</strong></div>`;
+  }
+  renderDashboard();
+}
+function renderQuotePhotoStrip() {
+  const strip=$id('quotePhotoStrip'); if(!strip)return;
+  const all=[];
+  S.selSvcIds.forEach(id=>getSvcData(id).photos.forEach(p=>all.push(p)));
+  strip.innerHTML=all.length ? all.map(p=>`<div class="q-photo"><img src="${p.dataUrl}"></div>`).join('') : '<div class="meta">No photos added.</div>';
+}
+
+// ─── SAVE / EMAIL ────────────────────────────────────
+function saveQuote() {
+  const t=getTotals();
+  const name=$id('customerName')?.value||'Untitled';
+  const svcs=S.selSvcIds.map(id=>SVC_CATALOG.find(s=>s.id===id)?.name||id);
+  S.quotes.unshift({customer:name,total:Math.round(t.tot),date:'Today',status:'draft',svcs});
+  renderDashboard(); closeWizard(); showScreen('quotesScreen'); toast('Quote saved ✓');
+}
+function sendQuoteEmail() {
+  const t=getTotals();
+  const name=$id('customerName')?.value||'Customer';
+  const email=$id('customerEmail')?.value||'';
+  const co=$id('companyNameInp')?.value||'ProScope Contractors';
+  const me=$id('contractorNameInp')?.value||'Andrew Mays';
+  const svcs=S.selSvcIds.map(id=>{
+    const s=SVC_CATALOG.find(x=>x.id===id); const d=getSvcData(id);
+    const base=d.areas.reduce((s,a)=>s+a.qty*a.rate,0);
+    const iss=d.photos.reduce((s,p)=>s+(p.issues||[]).filter(i=>i.accepted).reduce((s2,i)=>s2+i.cost,0),0);
+    return `  ${s.name}: ${money(base+iss)}`;
+  }).join('\n');
+  const body=`Dear ${name},\n\nThank you for the opportunity. Here is your estimate:\n\n${svcs}\n\nGrand Total: ${money(t.tot)}\nDeposit (30%): ${money(t.tot*.3)}\nBalance Due: ${money(t.tot*.7)}\n\nValid 30 days.\n\n${me}\n${co}`;
+  if(email) window.open(`mailto:${email}?subject=Your ProScope Estimate&body=${encodeURIComponent(body)}`,'_blank');
+  saveQuote();
+}
+
+// ─── DASHBOARD ──────────────────────────────────────
+function renderDashboard() {
+  const rq=$id('recentQuotes'), ql=$id('quoteList');
+  if(rq)rq.innerHTML=''; if(ql)ql.innerHTML='';
+  S.quotes.slice(0,6).forEach(q=>{
+    const sc=q.status==='won'?' good':q.status==='sent'?'':' warn';
+    const row=`<div class="row"><div class="left"><div class="avatar">${q.customer.charAt(0)}</div><div><div class="name">${q.customer}</div><div class="meta">${q.date}${q.svcs?.length?' · '+q.svcs.slice(0,2).join(', '):''}</div></div></div><div style="display:flex;align-items:center;gap:8px"><span class="tag${sc}">${q.status}</span><span class="amt">${money(q.total)}</span></div></div>`;
+    if(rq)rq.insertAdjacentHTML('beforeend',row);
+    if(ql)ql.insertAdjacentHTML('beforeend',row);
+  });
+  const rev=S.quotes.reduce((a,b)=>a+b.total,0);
+  const sent=S.quotes.filter(q=>q.status==='sent'||q.status==='won').length;
+  const won=S.quotes.filter(q=>q.status==='won').length;
+  $id('statsRevenue').textContent=money(rev);
+  $id('dashboardTotal').textContent=money(rev);
+  $id('statsOpen').textContent=S.quotes.filter(q=>q.status!=='won').length;
+  $id('avgTicket').textContent=money(S.quotes.length?rev/S.quotes.length:0);
+  $id('closeRatio').textContent=sent?Math.round(won/sent*100)+'%':'0%';
+}
+
+// ─── INIT ────────────────────────────────────────────
+renderDashboard();
+renderServiceGrid();
+renderCameraGrid();
+
+// ── Address → Map sync ──
+function onAddrInput(val) {
+  const d=$id('mapAddrDisplay'); if(d) d.textContent=val||'No address entered';
+  const i=$id('mapAddrInput'); if(i&&i.value!==val) i.value=val;
+}
+function syncMapAddr(val) {
+  const d=$id('mapAddrDisplay'); if(d) d.textContent=val||'No address entered';
+}
+function geocodeMapAddr() {
+  const addr=($id('mapAddrInput')?.value||$id('customerAddress')?.value||'').trim();
+  if(!addr){toast('Enter an address first');return;}
+  const d=$id('mapAddrDisplay'); if(d) d.textContent=addr;
+  if(!S.mapGoogle||!window.google){toast('Map loading\u2026 try again');return;}
+  new google.maps.Geocoder().geocode({address:addr},(res,st)=>{
+    if(st==='OK'){
+      S.mapGoogle.setCenter(res[0].geometry.location);
+      S.mapGoogle.setZoom(19);
+      if(S._am)S._am.setMap(null);
+      S._am=new google.maps.Marker({
+        position:res[0].geometry.location,map:S.mapGoogle,title:addr,
+        icon:{path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:'#1f376d',fillOpacity:1,strokeColor:'#fff',strokeWeight:2}
+      });
+    } else toast('Address not found \u2014 try again');
+  });
+}
+
+// Settings screen key functions
+function settingsSaveKey() {
+  const raw = $id('settingsApiKeyInput')?.value?.replace(/\s/g,'');
+  if (!raw) { toast('Paste your API key first'); return; }
+  localStorage.setItem('ps_api_key', raw);
+  $id('settingsApiKeyInput').value = '';
+  updateApiKeyBanner();
+  toast('API key saved \u2713');
+}
+function settingsClearKey() {
+  localStorage.removeItem('ps_api_key');
+  const inp = $id('settingsApiKeyInput'); if (inp) inp.value = '';
+  updateApiKeyBanner();
+  toast('API key removed');
+}
+function updateApiKeyBanner() {
+  const el = $id('apiKeyStatusBanner'); if (!el) return;
+  const k = localStorage.getItem('ps_api_key');
+  if (k) {
+    el.style.background='#e8f7ef'; el.style.color='#16a34a'; el.style.borderColor='#bbf7d0';
+    el.textContent='\u2713 API key set \u2014 AI enabled';
+  } else {
+    el.style.background='#fef2f2'; el.style.color='#b91c1c'; el.style.borderColor='#fecaca';
+    el.textContent='\u26a0 No API key \u2014 AI disabled';
+  }
+}
+</script>
+</body>
+</html>
