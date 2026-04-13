@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>ProScope Field</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.css" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --a:#00d4aa;--a2:#00b894;--ag:rgba(0,212,170,.2);
+  --bg:#0a0a0f;--bg2:#0f0f17;--bg3:#13131c;--card:#1a1a26;--card2:#1e1e2c;
+  --border:#242434;--border2:#2e2e42;
+  --tx:#f0eff8;--tx2:#9998b4;--tx3:#5a5875;
+  --red:#f87171;--amber:#fbbf24;--grn:#34d399;
+  --sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);
+}
+html{height:100%;background:#111}
+body{
+  margin:0 auto;
+  width:100%;max-width:390px;
+  height:100%;height:100dvh;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  background:var(--bg);
+  font-family:'DM Sans',sans-serif;color:var(--tx);
+  box-shadow:0 0 60px rgba(0,0,0,.8);
+}
+
+/* ── LOGIN ── */
+#loginWrap{
+  position:fixed;inset:0;z-index:9999;
+  background:radial-gradient(ellipse 120% 80% at 50% -10%,rgba(0,212,170,.18),var(--bg) 65%);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  max-width:390px;margin:auto;
+}
+.l-box{width:100%}
+.l-logo{text-align:center;margin-bottom:28px}
+.l-mark{
+  width:62px;height:62px;border-radius:18px;
+  background:linear-gradient(135deg,var(--a),#00a8ff);
+  display:inline-grid;place-items:center;
+  font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:#000;
+  box-shadow:0 8px 28px var(--ag);margin-bottom:12px;
+}
+.l-brand{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;color:var(--tx)}
+.l-sub{font-size:13px;color:var(--tx3);margin-top:2px}
+.l-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px}
+.l-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;margin-bottom:16px}
+.lf{margin-bottom:12px}
+.lf label{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--tx3);margin-bottom:5px}
+.lf input{width:100%;background:var(--bg3);border:1.5px solid var(--border2);border-radius:10px;padding:12px;font-size:15px;color:var(--tx);outline:none;font-family:'DM Sans',sans-serif;transition:.15s}
+.lf input:focus{border-color:var(--a)}
+.api-row{display:flex;gap:8px;align-items:flex-end}
+.api-row input{flex:1}
+.api-save-btn{padding:12px 14px;border-radius:10px;border:1px solid var(--border2);background:var(--bg3);color:var(--a);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.l-btn{width:100%;padding:14px;border-radius:11px;border:none;background:var(--a);color:#000;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;cursor:pointer;margin-top:4px;box-shadow:0 4px 18px var(--ag)}
+.l-err{color:var(--red);font-size:13px;text-align:center;margin-top:8px;display:none}
+.l-demo{text-align:center;margin-top:12px;font-size:12px;color:var(--tx3)}
+.api-hint{font-size:11px;color:var(--tx3);margin-top:6px;margin-bottom:10px}
+
+/* ── SHELL ── */
+#shell{display:flex;flex-direction:column;height:100%;height:100dvh;overflow:hidden}
+.topbar{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:10px 14px;padding-top:calc(10px + var(--st));
+  display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.tb-back{
+  width:34px;height:34px;border-radius:8px;
+  border:1px solid var(--border2);background:var(--bg3);
+  display:grid;place-items:center;cursor:pointer;font-size:17px;color:var(--tx2);flex-shrink:0;
+}
+.tb-logo{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--a),#00a8ff);display:grid;place-items:center;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;color:#000;flex-shrink:0}
+.tb-brand{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--tx)}
+.tb-title{flex:1;font-size:13px;font-weight:700;color:var(--tx2);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-right{margin-left:auto;display:flex;gap:7px}
+.icon-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);display:grid;place-items:center;cursor:pointer;font-size:15px;flex-shrink:0}
+
+.pgbar{height:3px;background:var(--border);flex-shrink:0}
+.pgfill{height:100%;background:var(--a);transition:width .3s ease}
+
+/* ── SCREENS ── */
+.content{flex:1;overflow:hidden;position:relative}
+.screen{
+  position:absolute;inset:0;
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  padding:14px 14px calc(var(--sb) + 80px);
+  background:var(--bg);
+  transition:transform .27s cubic-bezier(.4,0,.2,1);
+}
+.screen.active{transform:translateX(0)}
+.screen.off-r{transform:translateX(100%)}
+.screen.off-l{transform:translateX(-100%)}
+
+/* ── BOTTOM NAV ── */
+.botnav{
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:10px 14px;padding-bottom:calc(10px + var(--sb));
+  display:flex;gap:10px;flex-shrink:0;
+}
+.btn-bk{padding:12px 14px;border-radius:10px;border:1.5px solid var(--border2);background:var(--bg3);font-size:13px;font-weight:700;color:var(--tx2);cursor:pointer;flex-shrink:0}
+.btn-nx{flex:1;padding:14px;border-radius:10px;border:none;background:var(--a);font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;color:#000;cursor:pointer;box-shadow:0 4px 14px var(--ag);transition:.13s}
+.btn-nx.dim{background:var(--card2);color:var(--tx3);box-shadow:none;border:1.5px solid var(--border2)}
+.btn-nx:active,.btn-bk:active{opacity:.75}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px;margin-bottom:11px}
+.ct{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--tx);margin-bottom:11px;letter-spacing:.03em;display:flex;align-items:center;gap:8px}
+.ct .ci{font-size:18px}
+
+/* ── FIELDS ── */
+.f{margin-bottom:11px}
+.f label{display:block;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--tx3);margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;background:var(--bg3);border:1.5px solid var(--border2);border-radius:9px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--tx);outline:none;transition:.15s}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--a)}
+.f textarea{resize:none;min-height:64px}
+.f select option{background:var(--bg3)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+/* ── TOGGLE (Res/Com) ── */
+.tog-row{display:flex;background:var(--bg3);border-radius:9px;padding:3px;gap:3px;margin-bottom:12px}
+.tog{flex:1;padding:8px;border-radius:7px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:var(--tx2);background:transparent;transition:.13s}
+.tog.on{background:var(--a);color:#000}
+
+/* ── ADDRESS SUGGESTIONS ── */
+.addr-wrap{position:relative}
+.addr-drop{display:none;position:absolute;top:100%;left:0;right:0;z-index:50;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;margin-top:3px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.addr-item{padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--border)}
+.addr-item:last-child{border-bottom:none}
+.addr-item:hover{background:var(--card2)}
+.addr-main{font-size:13px;font-weight:600}
+.addr-full{font-size:11px;color:var(--tx3);margin-top:2px}
+
+/* ── SERVICE TILES ── */
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.svc-tile{background:var(--bg3);border:1.5px solid var(--border2);border-radius:12px;padding:12px;display:flex;align-items:center;gap:9px;cursor:pointer;transition:.13s}
+.svc-tile:active{transform:scale(.96)}
+.svc-tile.on{border-color:var(--a);background:rgba(0,212,170,.06)}
+.svc-ico{font-size:22px;flex-shrink:0}
+.svc-nm{font-size:11px;font-weight:700;color:var(--tx);line-height:1.3}
+.svc-ck{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border2);background:var(--bg);display:grid;place-items:center;font-size:10px;flex-shrink:0;color:#000;transition:.13s}
+.svc-tile.on .svc-ck{background:var(--a);border-color:var(--a)}
+
+/* ── SERVICE PAGE HEADER ── */
+.svc-pg-hdr{
+  background:linear-gradient(135deg,var(--card2),var(--bg3));
+  border:1px solid var(--border);border-radius:13px;
+  padding:14px;margin-bottom:12px;
+  display:flex;align-items:center;gap:12px;
+}
+.sph-ico{font-size:36px}
+.sph-name{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--tx)}
+.sph-sub{font-size:11px;color:var(--tx3);margin-top:2px}
+.sph-pg{margin-left:auto;font-size:11px;font-weight:800;color:var(--a);text-align:right}
+
+/* ── PILLS ── */
+.pill-row{display:flex;flex-wrap:wrap;gap:6px}
+.pill{padding:6px 12px;border:1.5px solid var(--border2);border-radius:99px;font-size:12px;font-weight:700;color:var(--tx2);cursor:pointer;background:var(--bg3);transition:.12s;user-select:none}
+.pill.on{border-color:var(--a);color:var(--a);background:rgba(0,212,170,.08)}
+
+/* ── MAP ── */
+.map-wrap{border-radius:12px;overflow:hidden;position:relative;margin-bottom:9px}
+#mapEl{width:100%;height:240px;background:var(--bg3)}
+.map-tbar{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:5px;z-index:10}
+.map-tb{width:34px;height:34px;border-radius:8px;background:rgba(10,10,15,.85);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center;cursor:pointer;font-size:14px;color:var(--tx2);transition:.13s}
+.map-tb.on{background:var(--a);color:#000}
+.map-clear{position:absolute;top:8px;right:8px;padding:6px 10px;border-radius:7px;background:rgba(239,68,68,.85);border:none;color:#fff;font-size:11px;font-weight:700;cursor:pointer;z-index:10}
+.meas-row{display:flex;align-items:center;justify-content:space-between;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;padding:10px 12px;margin-bottom:8px}
+.meas-num{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:800;color:var(--a)}
+.meas-unit{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);margin-top:3px}
+.meas-manual{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tx3)}
+.meas-manual input{width:72px;background:var(--bg);border:1.5px solid var(--border2);border-radius:7px;padding:6px 8px;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:var(--a);outline:none;text-align:right}
+.meas-manual input:focus{border-color:var(--a)}
+
+/* ── PHOTO ── */
+.photo-zone{border:2px dashed var(--border2);border-radius:12px;padding:24px;text-align:center;cursor:pointer;background:var(--bg3);position:relative;transition:.13s;margin-bottom:9px}
+.photo-zone:hover{border-color:var(--a)}
+.photo-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.pz-ico{font-size:32px;margin-bottom:6px}
+.pz-ttl{font-size:13px;font-weight:700;margin-bottom:3px}
+.pz-sub{font-size:11px;color:var(--tx3)}
+#cvWrap{display:none;position:relative;margin-bottom:9px}
+#cvWrap canvas{width:100%;display:block;border-radius:11px;touch-action:none}
+.cv-acts{position:absolute;top:7px;right:7px;display:flex;flex-direction:column;gap:5px}
+.cva{width:32px;height:32px;border-radius:7px;border:none;cursor:pointer;display:grid;place-items:center;font-size:13px}
+.cva.swap{background:rgba(0,0,0,.7);color:#fff}
+.cva.del{background:rgba(239,68,68,.85);color:#fff}
+
+/* ── ANNOTATION BAR ── */
+.anno-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:9px}
+.anno-t{padding:8px 10px;border-radius:8px;border:1.5px solid var(--border2);background:var(--bg3);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;font-weight:800;color:var(--tx2);transition:.12s;min-width:48px}
+.anno-t.on{border-color:var(--a);background:rgba(0,212,170,.08);color:var(--a)}
+.place-btn{padding:8px 14px;border-radius:8px;border:none;background:var(--a);color:#000;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:.12s}
+.place-btn.active{background:var(--amber);color:#000}
+.place-hint{display:none;text-align:center;padding:7px;background:rgba(0,212,170,.08);border:1px solid rgba(0,212,170,.2);border-radius:8px;font-size:11px;font-weight:700;color:var(--a);margin-bottom:8px}
+.undo-row{display:flex;gap:6px;margin-bottom:9px}
+.sm-btn{padding:6px 11px;border-radius:7px;border:1px solid var(--border2);background:var(--bg3);font-size:11px;font-weight:700;color:var(--tx2);cursor:pointer}
+.sm-btn.danger{color:var(--red);border-color:rgba(248,113,113,.3)}
+
+/* ── DEFECT PICKER ── */
+.def-pick-row{display:flex;gap:7px;margin-bottom:9px}
+.def-pick-row select{flex:1;background:var(--bg3);border:1.5px solid var(--border2);border-radius:9px;padding:9px 11px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--tx);outline:none}
+.def-pick-row select:focus{border-color:var(--a)}
+.cost-inp{display:flex;align-items:center;gap:3px;background:var(--bg3);border:1.5px solid var(--border2);border-radius:9px;padding:9px 10px;flex-shrink:0}
+.cost-inp span{font-size:13px;font-weight:800;color:var(--a)}
+.cost-inp input{width:68px;background:transparent;border:none;font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--a);outline:none;text-align:right}
+
+/* ── AI BAR ── */
+.ai-bar{border-radius:10px;padding:10px 12px;margin-bottom:9px;display:flex;align-items:center;gap:9px;font-size:12px}
+.ai-bar.idle{background:var(--bg3);border:1px solid var(--border2);color:var(--tx2)}
+.ai-bar.run{background:rgba(0,212,170,.07);border:1px solid rgba(0,212,170,.25);color:var(--a)}
+.ai-bar.ok{background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.25);color:var(--grn)}
+.ai-bar.err{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.25);color:var(--red)}
+.ai-btn{margin-left:auto;padding:6px 12px;border-radius:7px;border:none;background:var(--a);color:#000;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{display:inline-block;animation:spin 1s linear infinite}
+
+/* ── CONFIDENCE BADGE ── */
+.cbadge{padding:2px 7px;border-radius:99px;font-size:9px;font-weight:800;flex-shrink:0}
+.chi{background:rgba(52,211,153,.2);color:var(--grn)}
+.cmd{background:rgba(251,191,36,.2);color:var(--amber)}
+.clo{background:rgba(248,113,113,.2);color:var(--red)}
+
+/* ── DEFECT LIST ── */
+.def-item{display:flex;align-items:center;gap:8px;padding:9px;background:var(--bg3);border-radius:9px;margin-bottom:6px;border:1px solid var(--border)}
+.di-e{font-size:18px;flex-shrink:0}
+.di-inf{flex:1;min-width:0}
+.di-nm{font-size:12px;font-weight:700;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.di-mt{font-size:10px;color:var(--tx3);margin-top:2px}
+.di-ci{width:62px;background:var(--bg);border:1px solid var(--border2);border-radius:6px;padding:4px 6px;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--a);outline:none;text-align:right;flex-shrink:0}
+.di-ci:focus{border-color:var(--a)}
+.di-del{background:none;border:none;color:var(--tx3);cursor:pointer;font-size:15px;padding:3px;flex-shrink:0}
+.di-del:hover{color:var(--red)}
+.def-total{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:rgba(0,212,170,.06);border:1px solid rgba(0,212,170,.2);border-radius:9px;margin-top:7px}
+.dt-l{font-size:11px;font-weight:700;color:var(--tx2)}
+.dt-v{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:800;color:var(--a)}
+.empty-defs{font-size:12px;color:var(--tx3);text-align:center;padding:14px}
+
+/* ── ESTIMATE ── */
+.est-blk{margin-bottom:10px}
+.est-hdr{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;background:var(--card);border:1px solid var(--border);border-radius:11px 11px 0 0}
+.est-nm{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--tx)}
+.est-tot{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:800;color:var(--a)}
+.est-body{background:var(--bg3);border:1px solid var(--border);border-top:none;border-radius:0 0 11px 11px;padding:9px}
+.est-li{display:flex;justify-content:space-between;padding:6px 3px;border-bottom:1px solid var(--border);font-size:12px}
+.est-li:last-child{border-bottom:none}
+.est-li-n{color:var(--tx2)}
+.est-li-v{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--tx)}
+.adj-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px;margin-bottom:11px}
+.adj-row{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.adj-row:last-child{margin-bottom:0}
+.adj-row label{font-size:11px;font-weight:700;color:var(--tx2);min-width:90px;flex-shrink:0}
+.adj-row input{flex:1;background:var(--bg3);border:1.5px solid var(--border2);border-radius:8px;padding:8px 10px;font-size:14px;color:var(--tx);outline:none;font-family:'DM Sans',sans-serif}
+.adj-row input:focus{border-color:var(--a)}
+.grand-box{display:flex;justify-content:space-between;align-items:center;padding:15px;background:rgba(0,212,170,.07);border:1.5px solid rgba(0,212,170,.25);border-radius:12px;margin-top:10px}
+.grand-l{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--tx)}
+.grand-v{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:800;color:var(--a)}
+
+/* ── STATUS BUTTONS ── */
+.status-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.stat-btn{padding:7px 12px;border-radius:8px;border:1.5px solid var(--border2);font-size:11px;font-weight:800;cursor:pointer;background:var(--bg3);color:var(--tx2);transition:.12s}
+.stat-btn.on{border-color:var(--a);background:rgba(0,212,170,.1);color:var(--a)}
+
+/* ── QUOTE DOC ── */
+.quote-doc{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:12px;box-shadow:0 6px 32px rgba(0,0,0,.5)}
+.qd-hdr{padding:20px 22px;background:linear-gradient(135deg,#0a0a0f,#1a0a2e);color:#fff}
+.qd-co{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;letter-spacing:.04em}
+.qd-ci{font-size:11px;opacity:.5;margin-top:3px}
+.qd-accent{height:3px;background:linear-gradient(90deg,#00d4aa,#7c3aed)}
+.qd-meta{padding:12px 22px;background:#f8f7ff;border-bottom:1px solid #e8e6f8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.qd-code{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;letter-spacing:.1em;color:#9895aa;text-transform:uppercase}
+.qd-date{font-size:10px;color:#9895aa;margin-top:2px}
+.qd-cln{font-size:14px;font-weight:700;color:#0f0e1a;text-align:right}
+.qd-cli{font-size:11px;color:#9895aa;margin-top:2px;text-align:right}
+.qd-body{padding:18px 22px;color:#0f0e1a}
+.qd-sl{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9895aa;margin-bottom:9px;padding-bottom:5px;border-bottom:1px solid #e8e6f8}
+.qd-sb{margin-bottom:11px;border:1px solid #e8e6f8;border-radius:9px;overflow:hidden}
+.qd-sh{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#f8f7ff}
+.qd-sn{font-weight:800;font-size:13px;color:#0f0e1a}
+.qd-sa{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;color:#6d28d9}
+.qd-sd{padding:9px 12px;font-size:11px;color:#6b6880;border-top:1px solid #e8e6f8;line-height:1.8}
+.qd-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.qd-chip{padding:2px 8px;background:#fff;border:1px solid #e8e6f8;border-radius:99px;font-size:10px;color:#6b6880}
+.qd-tots{border-top:2px solid #e8e6f8;padding-top:11px;margin-top:3px}
+.qd-tr{display:flex;justify-content:space-between;font-size:12px;color:#6b6880;margin-bottom:5px}
+.qd-tr .v{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:#0f0e1a}
+.qd-grand{display:flex;justify-content:space-between;align-items:center;padding:12px;background:linear-gradient(135deg,#f0eeff,#e8e4ff);border-radius:9px;margin-top:9px}
+.qd-gl{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;letter-spacing:.06em;color:#6d28d9}
+.qd-gv{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;color:#6d28d9}
+.qd-dep{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:#f0fdf4;border-radius:7px;margin-top:7px}
+.qd-dl{font-size:11px;font-weight:700;color:#15803d}
+.qd-dv{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;color:#15803d}
+.qd-ft{padding:14px 22px;background:#f8f7ff;font-size:10px;color:#9895aa;line-height:1.7;border-top:1px solid #e8e6f8}
+.send-btns{display:flex;flex-direction:column;gap:8px}
+.send-btn{padding:13px;border-radius:11px;border:none;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;letter-spacing:.03em;display:flex;align-items:center;justify-content:center;gap:7px;transition:.12s}
+.send-btn.pri{background:var(--a);color:#000;box-shadow:0 4px 14px var(--ag)}
+.send-btn.sec{background:var(--card2);color:var(--tx);border:1.5px solid var(--border2)}
+.send-btn:active{opacity:.8}
+.send-res{margin-top:9px;padding:9px 12px;border-radius:8px;font-size:12px;font-weight:700;display:none}
+.send-res.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);color:var(--grn)}
+.send-res.err{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:var(--red)}
+
+/* ── MISC ── */
+.slbl{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin-bottom:7px}
+.divider{height:1px;background:var(--border);margin:11px 0}
+@keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.fi{animation:fadein .2s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="loginWrap">
+  <div class="l-box">
+    <div class="l-logo">
+      <div class="l-mark" id="lMark">PS</div>
+      <div class="l-brand" id="lBrand">ProScope</div>
+      <div class="l-sub">Field App</div>
+    </div>
+    <div class="l-card">
+      <div class="l-title">Sign In</div>
+      <div class="lf"><label>Email</label><input id="lgE" type="email" value="demo@proscope.com"/></div>
+      <div class="lf"><label>Password</label><input id="lgP" type="password" value="demo123"/></div>
+      <div class="lf">
+        <label>Anthropic API Key (for AI detection)</label>
+        <div class="api-row">
+          <input id="lgApi" type="password" placeholder="sk-ant-api03-…"/>
+          <button class="api-save-btn" onclick="saveApiKey()">Save</button>
+        </div>
+        <div class="api-hint">Required for AI photo scanning. Saved on this device only.</div>
+      </div>
+      <button class="l-btn" onclick="doLogin()">Sign In</button>
+      <div class="l-err" id="lgErr">Invalid email or password</div>
+    </div>
+    <div class="l-demo">demo@proscope.com / demo123</div>
+  </div>
+</div>
+
+<!-- ═══ APP SHELL ═══ -->
+<div id="shell" style="display:none">
+  <div class="topbar">
+    <div class="tb-back" id="topBack" onclick="navBack()" style="display:none">←</div>
+    <div class="tb-logo" id="tbLogo">PS</div>
+    <span class="tb-brand" id="tbBrand">ProScope</span>
+    <span class="tb-title" id="tbTitle"></span>
+    <div class="tb-right">
+      <div class="icon-btn" onclick="showApiPrompt()" title="API Key">🔑</div>
+      <div class="icon-btn" onclick="doLogout()" title="Logout">👤</div>
+    </div>
+  </div>
+  <div class="pgbar"><div class="pgfill" id="pgFill" style="width:0%"></div></div>
+
+  <div class="content">
+    <!-- SCREEN: Customer Info -->
+    <div class="screen active" id="scrCustomer">
+      <div class="card">
+        <div class="tog-row">
+          <button class="tog on" id="togRes" onclick="setJobType('res')">🏠 Residential</button>
+          <button class="tog" id="togCom" onclick="setJobType('com')">🏢 Commercial</button>
+        </div>
+        <div class="ct"><span class="ci">👤</span>Customer Info</div>
+        <div class="grid2">
+          <div class="f"><label>First Name *</label><input id="cFn" placeholder="Jane"/></div>
+          <div class="f"><label>Last Name</label><input id="cLn" placeholder="Smith"/></div>
+        </div>
+        <div class="f"><label>Phone *</label><input id="cPh" type="tel" placeholder="(555) 000-0000" oninput="fmtPh(this)"/></div>
+        <div class="f"><label>Email</label><input id="cEm" type="email" placeholder="jane@email.com"/></div>
+        <div class="f addr-wrap">
+          <label>Property Address *</label>
+          <input id="cAd" placeholder="Start typing address…" autocomplete="off" oninput="addrLookup(this.value)"/>
+          <div class="addr-drop" id="addrDrop"></div>
+        </div>
+        <div class="f" id="coF" style="display:none"><label>Company</label><input id="cCo" placeholder="Acme Corp"/></div>
+        <div class="f"><label>Notes</label><textarea id="cNo" placeholder="Gate code, HOA, access notes…"></textarea></div>
+      </div>
+    </div>
+
+    <!-- SCREEN: Service Selection -->
+    <div class="screen off-r" id="scrServices">
+      <div class="card" style="margin-bottom:10px">
+        <div class="ct" style="margin-bottom:4px"><span class="ci">🛠</span>Select Services</div>
+        <div style="font-size:11px;color:var(--tx3)">Each gets its own page — select all needed</div>
+      </div>
+      <div class="svc-grid" id="svcGrid"></div>
+    </div>
+
+    <!-- SCREEN: Service Page (dynamic) -->
+    <div class="screen off-r" id="scrService">
+      <div id="svcContent"></div>
+    </div>
+
+    <!-- SCREEN: Estimate -->
+    <div class="screen off-r" id="scrEstimate">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;margin-bottom:12px">📊 Estimate</div>
+      <div id="estLines"></div>
+      <div class="adj-card">
+        <div class="ct" style="font-size:14px;margin-bottom:11px"><span class="ci" style="font-size:16px">⚙️</span>Adjust</div>
+        <div class="adj-row"><label>Markup %</label><input type="number" id="aM" value="20" oninput="recalc()"/></div>
+        <div class="adj-row"><label>Tax %</label><input type="number" id="aT" value="0" oninput="recalc()"/></div>
+        <div class="adj-row"><label>Discount $</label><input type="number" id="aD" value="0" oninput="recalc()"/></div>
+        <div class="adj-row"><label>Deposit %</label><input type="number" id="aDep" value="50" oninput="recalc()"/></div>
+      </div>
+      <div class="grand-box"><div class="grand-l">TOTAL ESTIMATE</div><div class="grand-v" id="grandV">$0</div></div>
+    </div>
+
+    <!-- SCREEN: Quote -->
+    <div class="screen off-r" id="scrQuote">
+      <div class="card" style="margin-bottom:10px">
+        <div class="ct" style="font-size:14px;margin-bottom:10px"><span class="ci">📋</span>Job Status</div>
+        <div class="status-row" id="statusRow"></div>
+      </div>
+      <div id="quoteDoc"></div>
+      <div class="card">
+        <div class="ct" style="font-size:14px;margin-bottom:10px"><span class="ci">📤</span>Send</div>
+        <div class="send-btns">
+          <button class="send-btn pri" onclick="sendQ('sms')">💬 Send by Text</button>
+          <button class="send-btn pri" onclick="sendQ('email')">📧 Send by Email</button>
+          <button class="send-btn sec" onclick="window.print()">🖨️ Print / PDF</button>
+          <button class="send-btn sec" onclick="newJob()">＋ New Job</button>
+        </div>
+        <div class="send-res" id="sendRes"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="botnav">
+    <button class="btn-bk" id="btnBk" onclick="navBack()" style="display:none">← Back</button>
+    <button class="btn-nx dim" id="btnNx" onclick="navNext()"><span id="nxLbl">Fill in customer info</span></button>
+  </div>
+</div>
+
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.js"></script>
+<script>
+'use strict';
+/* ═══════════════════════════════════════════════
+   PROSCOPE FIELD APP — FULL REBUILD FROM SCRATCH
+   Author: Claude | No patches ever
+═══════════════════════════════════════════════ */
+
+const MB = 'pk.eyJ1IjoiYW5kcmV3bWF5czg3IiwiYSI6ImNtYW40bDlkbTBobW0ya3MzNHN0M3Z0bnAifQ.Zl5o8kQFkMjsT_xfILGnuA';
+if(typeof mapboxgl !== 'undefined') mapboxgl.accessToken = MB;
+
+/* ─ DB ─ */
+const DB = {
+  users(){ try{return JSON.parse(localStorage.getItem('ps_users')||'null')||[{id:'u1',name:'Demo User',email:'demo@proscope.com',pass:'demo123',role:'tech'}];}catch{return[];} },
+  company(){ try{return JSON.parse(localStorage.getItem('ps_company')||'null')||{name:'ProScope',phone:'(972) 801-7000',email:'andrewmays87@gmail.com',color:'#00d4aa'};}catch{return{name:'ProScope',color:'#00d4aa'};} },
+  jobs(){ try{return JSON.parse(localStorage.getItem('ps_jobs')||'[]');}catch{return[];} },
+  saveJobs(j){ localStorage.setItem('ps_jobs',JSON.stringify(j)); },
+  session(){ try{return JSON.parse(sessionStorage.getItem('ps_s')||'null');}catch{return null;} },
+  setSession(s){ sessionStorage.setItem('ps_s',JSON.stringify(s)); },
+  clearSession(){ sessionStorage.removeItem('ps_s'); },
+  apiKey(){ return localStorage.getItem('ps_api_key')||''; },
+  saveApiKey(k){ localStorage.setItem('ps_api_key',k); }
+};
+
+/* ─ Services Config ─ */
+const SVCS = {
+  fence:{id:'fence',name:'Fence, Gates & Walls',icon:'🚧',needsMap:true,unit:'Lin Ft',rate:26,
+    subcats:['Fence','Wall','Both'],
+    fenceTypes:['Iron / Steel','Wood — Privacy','Wood — Picket','Wood — Ranch','Vinyl','Chain Link','Aluminum','Split Rail','Bamboo'],
+    wallTypes:['Block / CMU','Stone','Brick','Stucco / EIFS','Concrete','Retaining Wall — Wood','Retaining Wall — Block','Retaining Wall — Stone'],
+    heights:["4'","5'","6'","7'","8'",'Custom'],
+    gates:['No Gate','Single Gate','Double Gate','Driveway Gate','Multiple Gates'],
+    jobTypes:['New Install','Repair','Replace','Add Gate','Extension','Remove Only'],
+    defects:[{e:'🦀',n:'Rust / Corrosion',c:180},{e:'🪵',n:'Rot / Decay',c:220},{e:'💥',n:'Impact Damage',c:280},{e:'🌪️',n:'Storm Damage',c:380},{e:'📐',n:'Leaning / Bowed',c:320},{e:'🔩',n:'Loose Hardware',c:80},{e:'🕳️',n:'Missing Boards/Blocks',c:150},{e:'⚡',n:'Post / Footing Failure',c:420},{e:'🚪',n:'Gate Misaligned',c:175},{e:'✏️',n:'Custom',c:0}]},
+  roofing:{id:'roofing',name:'Roofing',icon:'🏚️',needsMap:true,unit:'Sq Ft',rate:5,
+    types:['Asphalt — 3 Tab','Asphalt — Architectural','Metal — Standing Seam','Metal — Corrugated','Clay Tile','Concrete Tile','Flat / TPO','Flat / EPDM','Slate','Wood Shake','Modified Bitumen'],
+    jobTypes:['Full Replacement','Partial Repair','Storm Damage Claim','New Construction','Inspection Only'],
+    defects:[{e:'💧',n:'Active Leak',c:450},{e:'🪨',n:'Hail Damage',c:680},{e:'🌿',n:'Moss / Algae',c:180},{e:'🕳️',n:'Missing Shingles',c:380},{e:'🔧',n:'Flashing Damage',c:290},{e:'💨',n:'Wind Lift',c:320},{e:'🌊',n:'Water Ponding',c:250},{e:'🪣',n:'Gutter Damage',c:180},{e:'🪵',n:'Deck / Sheathing Rot',c:520},{e:'✏️',n:'Custom',c:0}]},
+  pool:{id:'pool',name:'Pool',icon:'🏊',needsMap:true,unit:'Sq Ft',rate:90,
+    types:['Gunite / Concrete','Fiberglass','Vinyl Liner','Above Ground','Infinity / Negative Edge','Lap Pool','Plunge Pool'],
+    jobTypes:['New Construction','Resurface','Repair','Equipment Upgrade','Full Renovation','Inspection'],
+    defects:[{e:'🔱',n:'Shell Crack',c:1200},{e:'💧',n:'Active Leak',c:850},{e:'🦠',n:'Surface Staining',c:380},{e:'⚙️',n:'Equipment Failure',c:650},{e:'🪟',n:'Tile Damage',c:320},{e:'🌿',n:'Algae Buildup',c:180},{e:'💡',n:'Light Damage',c:280},{e:'🔩',n:'Fitting / Plumbing Leak',c:220},{e:'🏚️',n:'Plaster Wear',c:480},{e:'✏️',n:'Custom',c:0}]},
+  deck:{id:'deck',name:'Deck',icon:'🏗️',needsMap:true,unit:'Sq Ft',rate:22,
+    types:['Pressure Treated Wood','Cedar','Redwood','Composite / Trex','PVC Decking','Aluminum','Concrete Patio','Tile on Concrete'],
+    jobTypes:['New Build','Repair','Replace Boards','Stain & Seal','Expansion','Demo & Replace','Resurface'],
+    defects:[{e:'🪵',n:'Rot / Decay',c:280},{e:'💥',n:'Split Boards',c:160},{e:'🔩',n:'Loose Fasteners',c:120},{e:'🌿',n:'Mold / Mildew',c:180},{e:'📐',n:'Warping / Cupping',c:200},{e:'⚡',n:'Structural / Joist Issue',c:580},{e:'🔧',n:'Rail / Baluster Damage',c:240},{e:'🌊',n:'Water Damage',c:320},{e:'✏️',n:'Custom',c:0}]},
+  windows:{id:'windows',name:'Windows',icon:'🪟',needsMap:false,unit:'Units',rate:450,
+    types:['Single Hung','Double Hung','Casement','Bay / Bow','Picture / Fixed','Sliding','Awning','Skylight','Storm Window','Garden Window'],
+    jobTypes:['Full Replacement','Repair Only','New Install','Glass Only','Tint / Film','Hardware Only'],
+    defects:[{e:'💥',n:'Broken Glass',c:280},{e:'💧',n:'Failed Seal / Fog',c:180},{e:'🔧',n:'Frame Damage',c:220},{e:'🌬️',n:'Draft / Air Gap',c:90},{e:'🔩',n:'Hardware Failure',c:120},{e:'🌿',n:'Mold in Frame',c:150},{e:'✏️',n:'Custom',c:0}]},
+  doors:{id:'doors',name:'Doors',icon:'🚪',needsMap:false,unit:'Units',rate:800,
+    subcats:['Front / Entry','Interior','Garage','Sliding / Patio','Storm / Screen','Barn / Sliding'],
+    frontTypes:['Single Entry — Steel','Single Entry — Fiberglass','Single Entry — Wood','French Doors','Double Entry','Storm Door Add-on'],
+    interiorTypes:['Hollow Core','Solid Core','Bifold','Pocket Door','Barn / Sliding Interior','Closet'],
+    garageTypes:['Single Car (8x7)','Double Car (16x7)','Double Car (18x8)','Roll-Up','Carriage Style','Custom Size'],
+    slidingTypes:['Standard Sliding Glass','French Sliding','Multi-Panel Slider','Folding / NanaWall'],
+    stormTypes:['Full View Storm','Ventilating Storm','Security Screen','Retractable Screen'],
+    barnTypes:['Barn Door — Wood','Barn Door — Metal','Bypass Barn Doors'],
+    jobTypes:['Full Replacement','Repair','New Install','Hardware / Lock Only','Frame Repair','Weather Strip Only'],
+    defects:[{e:'🔒',n:'Security Issue',c:350},{e:'🔧',n:'Frame Damage',c:280},{e:'💥',n:'Physical Damage',c:320},{e:'🌬️',n:'Weather Seal Gap',c:85},{e:'🔩',n:'Hardware Failure',c:120},{e:'💧',n:'Water Intrusion',c:280},{e:'📐',n:'Misaligned / Sticking',c:150},{e:'✏️',n:'Custom',c:0}]},
+  concrete:{id:'concrete',name:'Concrete',icon:'🪨',needsMap:false,unit:'Sq Ft',rate:8,
+    types:['Standard Driveway','Stamped Concrete','Exposed Aggregate','Stained / Colored','Epoxy Coated','Paver Installation','Retaining Wall','Sidewalk / Walkway','Patio Slab','Steps / Stairs'],
+    jobTypes:['New Pour','Repair / Patch','Remove & Replace','Seal / Coat','Leveling / Mudjacking','Demo Only'],
+    defects:[{e:'🔱',n:'Major Crack',c:380},{e:'💧',n:'Water Damage / Erosion',c:280},{e:'📐',n:'Settling / Uneven',c:450},{e:'🕳️',n:'Spalling / Pitting',c:220},{e:'🌿',n:'Staining',c:150},{e:'⚡',n:'Structural Heave',c:580},{e:'✏️',n:'Custom',c:0}]},
+  flooring:{id:'flooring',name:'Floors & Stairs',icon:'🪵',needsMap:false,unit:'Sq Ft',rate:7,
+    types:['Hardwood — Solid','Hardwood — Engineered','LVP / LVT','Tile — Ceramic','Tile — Porcelain','Natural Stone / Travertine','Carpet','Laminate','Epoxy Floor','Cork','Bamboo','Stair Treads Only'],
+    jobTypes:['New Install','Replace','Repair / Patch','Refinish / Sand','Stain & Seal','Stairs Only','Demo & Install'],
+    defects:[{e:'💧',n:'Water Damage',c:380},{e:'🔩',n:'Loose / Squeaky',c:120},{e:'💥',n:'Damaged Section',c:200},{e:'🌿',n:'Mold Under Floor',c:480},{e:'📐',n:'Uneven / Buckled',c:280},{e:'🎨',n:'Finish Worn',c:150},{e:'✏️',n:'Custom',c:0}]},
+  painting:{id:'painting',name:'Painting',icon:'🎨',needsMap:false,unit:'Sq Ft',rate:3,
+    types:['Interior — Walls','Interior — Ceilings','Interior — Trim & Doors','Exterior — Full House','Exterior — Trim Only','Cabinet Painting','Deck / Fence Stain','Epoxy Floor Coating','Texture / Knockdown'],
+    jobTypes:['Full Paint','Touch Up','Prime & Paint','Stain Only','Epoxy Coat','Re-Texture'],
+    defects:[{e:'🌿',n:'Mold / Mildew',c:280},{e:'💧',n:'Water Stain',c:180},{e:'💥',n:'Peeling / Bubbling',c:150},{e:'🔩',n:'Surface Damage / Holes',c:120},{e:'🎨',n:'Fading / Chalking',c:130},{e:'✏️',n:'Custom',c:0}]},
+  outdoor:{id:'outdoor',name:'Outdoor Structures',icon:'⛺',needsMap:false,unit:'Sq Ft',rate:35,
+    types:['Pergola','Gazebo','Carport','Storage Shed','Arbor / Trellis','Screen Room / Enclosure','Outdoor Kitchen','Fire Pit / Fireplace Area','Greenhouse','Chicken Coop'],
+    jobTypes:['New Build','Repair','Kit Assembly','Custom Build','Expand Existing','Demo & Replace'],
+    defects:[{e:'🪵',n:'Rot / Decay',c:320},{e:'💥',n:'Structural Damage',c:580},{e:'🔩',n:'Fastener Failure',c:180},{e:'🌿',n:'Mold / Mildew',c:220},{e:'🌪️',n:'Storm Damage',c:450},{e:'✏️',n:'Custom',c:0}]},
+  maintenance:{id:'maintenance',name:'Maintenance',icon:'🧹',needsMap:false,unit:'Services',rate:150,
+    serviceItems:['Pressure Wash — Full Property','Pressure Wash — Driveway Only','Pressure Wash — Fence','Soft Wash — Roof','Soft Wash — Siding','Gutter Clean','Gutter Guard Install','Fence Stain & Seal','Deck Stain & Seal','Window Cleaning — Exterior','Window Cleaning — Interior + Exterior','Pool Service — One-Time','Pool Service — Weekly Plan','Pool Service — Monthly Plan','Roof Inspection','Roof Inspection + Report','Touch-Up Paint','Annual Property Inspection','Pest Spray Treatment','Landscape Cleanup'],
+    planTypes:['One-Time Service','Monthly Plan','Quarterly Plan','Semi-Annual Plan','Annual Contract','Emergency Call'],
+    defects:[{e:'🌿',n:'Algae / Mold Growth',c:150},{e:'🪵',n:'Weathering / Deterioration',c:180},{e:'💧',n:'Water Intrusion',c:220},{e:'🔩',n:'Hardware Wear',c:90},{e:'✏️',n:'Custom',c:0}]}
+};
+const SVCIDS=['fence','roofing','pool','deck','windows','doors','concrete','flooring','painting','outdoor','maintenance'];
+const CLR={circle:'#ef4444',arrow:'#fbbf24',box:'#60a5fa'};
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Math.round(n||0).toLocaleString('en-US');
+const esc=s=>(s||'').replace(/'/g,"\\'");
+
+/* ─ State ─ */
+let job={};
+let queue=[];
+let qIdx=0;
+let svcSt={};
+let curScr='customer';
+let mbMap=null, drawPts=[], drawMkrs=[], mapDraw=true, mapSat=true;
+let canvas=null, ctx=null, bgImg=null, annos=[], tool='circle', placing=false, drag=false, ds=null;
+let curSvcId=null;
+
+/* ─ Auth ─ */
+function saveApiKey(){
+  const k=$('lgApi').value.trim();
+  if(!k){ alert('Paste your API key first'); return; }
+  DB.saveApiKey(k);
+  alert('✅ API key saved');
+}
+function showApiPrompt(){
+  const cur=DB.apiKey();
+  const k=prompt('Enter Anthropic API key (sk-ant-api03-…):',cur||'');
+  if(k!==null){ DB.saveApiKey(k.trim()); alert('✅ Saved'); }
+}
+function doLogin(){
+  const e=$('lgE').value.trim().toLowerCase(), p=$('lgP').value;
+  // Save API key if entered
+  const apiVal=$('lgApi').value.trim();
+  if(apiVal) DB.saveApiKey(apiVal);
+  const u=DB.users().find(x=>x.email.toLowerCase()===e&&x.pass===p);
+  if(!u){ $('lgErr').style.display='block'; return; }
+  DB.setSession({userId:u.id,name:u.name,role:u.role,t:Date.now()});
+  $('loginWrap').style.display='none';
+  $('shell').style.display='flex';
+  // Pre-fill API key field from storage
+  const stored=DB.apiKey();if(stored)$('lgApi').value=stored;
+  boot();
+}
+function doLogout(){ if(!confirm('Sign out?'))return; DB.clearSession(); location.reload(); }
+
+function boot(){
+  const s=DB.session(); if(!s){ location.reload(); return; }
+  const co=DB.company();
+  $('lBrand').textContent=co.name; $('tbBrand').textContent=co.name;
+  $('tbLogo').textContent=(co.name||'PS').slice(0,2).toUpperCase();
+  buildGrid(); showScr('customer');
+}
+
+/* ─ Screen Nav ─ */
+function showScr(id, dir){
+  dir=dir||'fwd';
+  document.querySelectorAll('.screen').forEach(s=>{ s.classList.remove('active','off-r','off-l'); s.classList.add(dir==='fwd'?'off-l':'off-r'); });
+  const el=$('scr'+id.charAt(0).toUpperCase()+id.slice(1));
+  if(!el) return;
+  el.classList.remove('off-l','off-r'); void el.offsetWidth; el.classList.add('active');
+  curScr=id;
+  $('topBack').style.display=id==='customer'?'none':'flex';
+  $('btnBk').style.display=id==='customer'?'none':'block';
+  const nb=$('btnNx'), nl=$('nxLbl');
+  const pct={customer:8,services:22,service:55,estimate:78,quote:100};
+  $('pgFill').style.width=(pct[id]||0)+'%';
+  const titles={customer:'New Job',services:'Select Services',estimate:'Estimate',quote:'Quote'};
+  $('tbTitle').textContent=titles[id]||SVCS[curSvcId]?.name||'';
+  if(id==='customer'){ nb.className='btn-nx'; nl.textContent='Next: Pick Services →'; }
+  if(id==='services'){ updateSvcBtn(); }
+  if(id==='estimate'){ nb.className='btn-nx'; nl.textContent='Generate Quote →'; }
+  if(id==='quote'){    nb.className='btn-nx'; nl.textContent='Send Quote ✓'; }
+}
+
+function navNext(){
+  if(curScr==='customer'){ if(!valCust())return; saveCust(); showScr('services'); }
+  else if(curScr==='services'){ const s=getSelSvcs(); if(!s.length){shk();return;} queue=s; qIdx=0; s.forEach(id=>{if(!svcSt[id])svcSt[id]={totalFt:0,defects:[],annos:[],imgB64:'',imgMime:'image/jpeg',imgLoaded:false,opts:{subcat:'',type:'',job:'',notes:''}};}); renderSvc(queue[0]); showScr('service'); }
+  else if(curScr==='service'){ saveSvc(queue[qIdx]); if(qIdx<queue.length-1){qIdx++;renderSvc(queue[qIdx]);}else{buildEst();showScr('estimate');} }
+  else if(curScr==='estimate'){ buildQuote(); showScr('quote'); }
+  else if(curScr==='quote'){ sendQ('email'); }
+}
+
+function navBack(){
+  if(curScr==='services'){ showScr('customer','bk'); return; }
+  if(curScr==='service'){ saveSvc(queue[qIdx]); if(qIdx>0){qIdx--;renderSvc(queue[qIdx]);}else{showScr('services','bk');} return; }
+  if(curScr==='estimate'){ qIdx=queue.length-1; renderSvc(queue[qIdx]); showScr('service','bk'); return; }
+  if(curScr==='quote'){ showScr('estimate','bk'); return; }
+}
+
+function shk(){ const b=$('btnNx'); b.style.animation='shake .3s'; setTimeout(()=>b.style.animation='',350); }
+
+/* ─ Customer ─ */
+function setJobType(t){ job.type=t; $('togRes').className='tog'+(t==='res'?' on':''); $('togCom').className='tog'+(t==='com'?' on':''); $('coF').style.display=t==='com'?'block':'none'; }
+function fmtPh(inp){ let v=inp.value.replace(/\D/g,''); if(v.length>=6)v='('+v.slice(0,3)+') '+v.slice(3,6)+'-'+v.slice(6,10); else if(v.length>=3)v='('+v.slice(0,3)+') '+v.slice(3); inp.value=v; }
+function valCust(){ const r=['cFn','cPh','cAd']; let ok=true; r.forEach(id=>{const e=$(id);if(!e.value.trim()){e.style.borderColor='var(--red)';ok=false;}else e.style.borderColor='';}); return ok; }
+function saveCust(){ job.first=$('cFn').value.trim(); job.last=$('cLn').value.trim(); job.phone=$('cPh').value.trim(); job.email=$('cEm').value.trim(); job.addr=$('cAd').value.trim(); job.company=$('cCo')?.value?.trim()||''; job.notes=$('cNo').value.trim(); job.type=job.type||'res'; }
+
+async function addrLookup(q){
+  const dr=$('addrDrop'); if(!dr) return;
+  if(q.length<3){ dr.style.display='none'; return; }
+  try{
+    const r=await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(q)}.json?access_token=${MB}&country=us&types=address&limit=5`);
+    const d=await r.json(); const f=d.features||[];
+    if(!f.length){ dr.style.display='none'; return; }
+    dr.style.display='block';
+    dr.innerHTML=f.map(ft=>`<div class="addr-item" onclick="pickAddr('${esc(ft.place_name)}',${ft.geometry.coordinates[1]},${ft.geometry.coordinates[0]})"><div class="addr-main">${ft.text}</div><div class="addr-full">${ft.place_name}</div></div>`).join('');
+  }catch{ dr.style.display='none'; }
+}
+function pickAddr(a,lat,lng){ $('cAd').value=a; $('addrDrop').style.display='none'; job.lat=lat; job.lng=lng; }
+document.addEventListener('click',e=>{ if(!e.target.closest('#cAd')&&!e.target.closest('#addrDrop')){ const d=$('addrDrop'); if(d) d.style.display='none'; } });
+
+/* ─ Service Grid ─ */
+function buildGrid(){
+  const g=$('svcGrid'); if(!g) return;
+  g.innerHTML=SVCIDS.map(id=>{ const s=SVCS[id]; return`<div class="svc-tile" id="sv-${id}" onclick="togSvc('${id}')"><span class="svc-ico">${s.icon}</span><div class="svc-nm">${s.name}</div><span class="svc-ck" id="sc-${id}"></span></div>`; }).join('');
+}
+function togSvc(id){ const e=$('sv-'+id),c=$('sc-'+id); const on=e.classList.toggle('on'); c.innerHTML=on?'✓':''; updateSvcBtn(); }
+function getSelSvcs(){ return SVCIDS.filter(id=>$('sv-'+id)?.classList.contains('on')); }
+function updateSvcBtn(){ const s=getSelSvcs(); const nb=$('btnNx'),nl=$('nxLbl'); if(s.length){nb.className='btn-nx';nl.textContent=`Start: ${SVCS[s[0]].name} →`;}else{nb.className='btn-nx dim';nl.textContent='Select at least one';} }
+
+/* ─ Service Page Renderer ─ */
+function renderSvc(id){
+  curSvcId=id;
+  const svc=SVCS[id];
+  const st=svcSt[id]||(svcSt[id]={totalFt:0,defects:[],annos:[],imgB64:'',imgMime:'image/jpeg',imgLoaded:false,opts:{subcat:'',type:'',job:'',notes:''}});
+  const idx=queue.indexOf(id), isLast=idx>=queue.length-1;
+  canvas=null; ctx=null; bgImg=null; annos=[...(st.annos||[])]; tool='circle'; placing=false;
+  $('tbTitle').textContent=svc.name;
+  $('btnNx').className='btn-nx';
+  $('nxLbl').textContent=isLast?'Build Estimate →':'Next: '+SVCS[queue[idx+1]].name+' →';
+
+  let h=`<div class="svc-pg-hdr"><span class="sph-ico">${svc.icon}</span><div><div class="sph-name">${svc.name}</div><div class="sph-sub">Service ${idx+1} of ${queue.length}</div></div><div class="sph-pg">${idx+1}/${queue.length}</div></div>`;
+
+  /* ─ Options Card ─ */
+  h+=`<div class="card"><div class="ct"><span class="ci">⚙️</span>Job Details</div>`;
+
+  // Sub-category for fence and doors
+  if(id==='fence'){
+    h+=`<div class="f"><label>Category</label><div class="pill-row" id="pr-sub">${svc.subcats.map(t=>`<div class="pill${st.opts.subcat===t||(!st.opts.subcat&&t==='Fence')?' on':''}" onclick="setPill(this,'subcat','${esc(t)}');updateFenceTypes('${id}')">${t}</div>`).join('')}</div></div>`;
+    if(!st.opts.subcat) st.opts.subcat='Fence';
+    const types=st.opts.subcat==='Wall'?svc.wallTypes:svc.fenceTypes;
+    h+=`<div class="f"><label>Type / Material</label><select id="selType" onchange="svcSt['${id}'].opts.type=this.value">${types.map(t=>`<option${st.opts.type===t?' selected':''}>${t}</option>`).join('')}</select></div>`;
+    h+=`<div class="f"><label>Height</label><div class="pill-row" id="pr-h">${svc.heights.map(t=>`<div class="pill${st.opts.height===t?' on':''}" onclick="setPill(this,'height','${esc(t)}')">${t}</div>`).join('')}</div></div>`;
+    h+=`<div class="f"><label>Gates</label><div class="pill-row" id="pr-g">${svc.gates.map(t=>`<div class="pill${st.opts.gates===t?' on':''}" onclick="setPill(this,'gates','${esc(t)}')">${t}</div>`).join('')}</div></div>`;
+    if(!st.opts.height) st.opts.height=svc.heights[2];
+    if(!st.opts.gates) st.opts.gates=svc.gates[0];
+  } else if(id==='doors'){
+    h+=`<div class="f"><label>Door Category</label><div class="pill-row" id="pr-sub">${svc.subcats.map(t=>`<div class="pill${st.opts.subcat===t||(!st.opts.subcat&&t==='Front / Entry')?' on':''}" onclick="setPill(this,'subcat','${esc(t)}');updateDoorTypes('${id}')">${t}</div>`).join('')}</div></div>`;
+    if(!st.opts.subcat) st.opts.subcat='Front / Entry';
+    const dt=getDoorTypes(st.opts.subcat,svc);
+    h+=`<div class="f"><label>Type</label><select id="selType" onchange="svcSt['${id}'].opts.type=this.value">${dt.map(t=>`<option${st.opts.type===t?' selected':''}>${t}</option>`).join('')}</select></div>`;
+  } else if(id==='maintenance'){
+    h+=`<div class="f"><label>Service Type</label><select id="selType" onchange="svcSt['${id}'].opts.type=this.value"><option value="">— Select service —</option>${svc.serviceItems.map(t=>`<option${st.opts.type===t?' selected':''}>${t}</option>`).join('')}</select></div>`;
+    h+=`<div class="f"><label>Plan / Frequency</label><select id="selPlan" onchange="svcSt['${id}'].opts.plan=this.value">${svc.planTypes.map(t=>`<option${st.opts.plan===t?' selected':''}>${t}</option>`).join('')}</select></div>`;
+    h+=`<div class="grid2"><div class="f"><label>Qty / Units</label><input type="number" id="mQty" value="${st.opts.qty||1}" min="1" oninput="svcSt['${id}'].opts.qty=this.value"/></div><div class="f"><label>Price Override $</label><input type="number" id="mPrice" value="${st.opts.price||''}" placeholder="${svc.rate}" oninput="svcSt['${id}'].opts.price=this.value"/></div></div>`;
+    if(!st.opts.plan) st.opts.plan=svc.planTypes[0];
+  } else {
+    h+=`<div class="f"><label>Type / Material</label><select id="selType" onchange="svcSt['${id}'].opts.type=this.value">${svc.types.map(t=>`<option${st.opts.type===t?' selected':''}>${t}</option>`).join('')}</select></div>`;
+    if(!st.opts.type) st.opts.type=svc.types[0];
+    if(id==='windows'){
+      h+=`<div class="f"><label>Quantity</label><input type="number" id="winQty" value="${st.opts.qty||1}" min="1" oninput="svcSt['${id}'].opts.qty=parseInt(this.value)||1"/></div>`;
+    }
+    if(id==='concrete'||id==='flooring'||id==='painting'){
+      h+=`<div class="f"><label>Square Footage</label><input type="number" id="sqFt" value="${st.totalFt||''}" placeholder="0" oninput="svcSt['${id}'].totalFt=parseInt(this.value)||0"/></div>`;
+    }
+  }
+
+  // Job type pills (not for maintenance)
+  if(id!=='maintenance'){
+    h+=`<div class="f"><label>Job Type</label><div class="pill-row" id="pr-j">${svc.jobTypes.map((t,i)=>`<div class="pill${st.opts.job===t||(!st.opts.job&&i===0)?' on':''}" onclick="setPill(this,'job','${esc(t)}')">${t}</div>`).join('')}</div></div>`;
+    if(!st.opts.job) st.opts.job=svc.jobTypes[0];
+  }
+  h+=`<div class="f"><label>Notes</label><textarea id="svcNotes" oninput="svcSt['${id}'].opts.notes=this.value">${st.opts.notes||''}</textarea></div>`;
+  h+=`</div>`;
+
+  /* ─ Map Card (only for map services) ─ */
+  if(svc.needsMap){
+    h+=`<div class="card"><div class="ct"><span class="ci">🗺</span>Measure on Map</div><div class="card" style="background:var(--bg3);font-size:11px;color:var(--tx3);padding:8px 11px;margin-bottom:9px">Tap to add points · Double-tap to finish</div>
+    <div class="map-wrap">
+      <div id="mapEl" style="height:240px"></div>
+      <div class="map-tbar">
+        <div class="map-tb on" id="mbDraw" onclick="setMapMode(true)" title="Draw">✏️</div>
+        <div class="map-tb" id="mbPan" onclick="setMapMode(false)" title="Pan">✋</div>
+        <div class="map-tb" id="mbSat" onclick="toggleSat()" title="Satellite">🛰</div>
+      </div>
+      <button class="map-clear" onclick="clearMap('${id}')">🗑 Clear</button>
+    </div>
+    <div class="meas-row">
+      <div><div class="meas-num" id="measN">${st.totalFt||0}</div><div class="meas-unit">${svc.unit}</div></div>
+      <div class="meas-manual"><span>Manual:</span><input type="number" id="measM" value="${st.totalFt||''}" placeholder="0" oninput="manualFt(this.value,'${id}')"/><span style="font-size:10px">${svc.unit.toLowerCase()}</span></div>
+    </div>
+    </div>`;
+  }
+
+  /* ─ Photo Card ─ */
+  h+=`<div class="card"><div class="ct"><span class="ci">📷</span>Photo Inspection</div>
+  <div class="ai-bar idle" id="aiBar">
+    <span style="font-size:16px">🤖</span>
+    <span id="aiStat">${st.imgLoaded?'Photo ready — tap Analyze':'Upload photo to enable AI'}</span>
+    <button class="ai-btn" id="aiBtn" onclick="runAI('${id}')" style="${st.imgLoaded?'':'display:none'}">Analyze</button>
+  </div>
+  <div class="photo-zone" id="pzone" style="${st.imgLoaded?'display:none':''}">
+    <input type="file" accept="image/*" capture="environment" onchange="loadPh(this.files[0],'${id}')"/>
+    <div class="pz-ico">📷</div>
+    <div class="pz-ttl">Tap to take or upload photo</div>
+    <div class="pz-sub">AI scans for defects automatically</div>
+  </div>
+  <div id="cvWrap" style="${st.imgLoaded?'display:block':'display:none'}">
+    <canvas id="mainCv"></canvas>
+    <div class="cv-acts">
+      <div class="cva swap" onclick="document.getElementById('swapF').click()">📷</div>
+      <div class="cva del" onclick="clearPh('${id}')">✕</div>
+    </div>
+  </div>
+  <input type="file" id="swapF" accept="image/*" style="display:none" onchange="loadPh(this.files[0],'${id}')"/>
+  </div>`;
+
+  /* ─ Annotations Card ─ */
+  h+=`<div class="card"><div class="ct"><span class="ci">🔴</span>Mark Defects</div>
+  <div class="anno-bar">
+    <div class="anno-t on" id="atC" onclick="setTool('circle')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><circle cx="12" cy="12" r="9"/></svg>Circle</div>
+    <div class="anno-t" id="atA" onclick="setTool('arrow')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="9,5 19,5 19,15"/></svg>Arrow</div>
+    <div class="anno-t" id="atB" onclick="setTool('box')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>Box</div>
+    <button class="place-btn" id="plBtn" onclick="startPlace()">📌 Mark</button>
+  </div>
+  <div class="def-pick-row">
+    <select id="defSel" onchange="autoFC(this)">
+      <option value="">— Defect type —</option>
+      ${svc.defects.map(d=>`<option value="${d.c}">${d.e} ${d.n}${d.c?' — $'+d.c:''}</option>`).join('')}
+    </select>
+    <div class="cost-inp"><span>$</span><input type="number" id="defC" placeholder="0"/></div>
+  </div>
+  <div class="place-hint" id="plHint">Tap &amp; drag on photo to place marker</div>
+  <div class="undo-row">
+    <button class="sm-btn" onclick="undoA()">↩ Undo</button>
+    <button class="sm-btn danger" onclick="clearA('${id}')">✕ Clear All</button>
+  </div>
+  <div class="slbl">Defects Found</div>
+  <div id="defList"></div>
+  </div>`;
+
+  $('svcContent').innerHTML=h;
+
+  if(svc.needsMap) setTimeout(()=>initMap(id),250);
+  if(st.imgLoaded&&st.imgB64) restorePh(id);
+  renderDefs(id);
+}
+
+/* ─ Sub-cat helpers ─ */
+function getDoorTypes(sub, svc){
+  const m={'Front / Entry':svc.frontTypes,'Interior':svc.interiorTypes,'Garage':svc.garageTypes,'Sliding / Patio':svc.slidingTypes,'Storm / Screen':svc.stormTypes,'Barn / Sliding':svc.barnTypes};
+  return m[sub]||svc.frontTypes;
+}
+function updateFenceTypes(id){
+  const sub=svcSt[id]?.opts?.subcat||'Fence';
+  const svc=SVCS[id];
+  const sel=$('selType'); if(!sel) return;
+  const types=sub==='Wall'?svc.wallTypes:svc.fenceTypes;
+  sel.innerHTML=types.map(t=>`<option>${t}</option>`).join('');
+  svcSt[id].opts.type=types[0];
+}
+function updateDoorTypes(id){
+  const sub=svcSt[id]?.opts?.subcat||'Front / Entry';
+  const svc=SVCS[id]; const sel=$('selType'); if(!sel) return;
+  const types=getDoorTypes(sub,svc);
+  sel.innerHTML=types.map(t=>`<option>${t}</option>`).join('');
+  svcSt[id].opts.type=types[0];
+}
+function setPill(el,group,val){
+  el.closest('.pill-row').querySelectorAll('.pill').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  const id=queue[qIdx]; if(svcSt[id]) svcSt[id].opts[group]=val;
+}
+
+/* ─ MAP ─ */
+function initMap(id){
+  if(mbMap){ try{ mbMap.remove(); }catch(e){} mbMap=null; }
+  drawPts=[]; drawMkrs=[];
+  const el=$('mapEl'); if(!el||typeof mapboxgl==='undefined') return;
+  mbMap=new mapboxgl.Map({container:'mapEl',style:'mapbox://styles/mapbox/satellite-streets-v12',center:job.lng?[job.lng,job.lat]:[-97.3,32.8],zoom:job.lng?18:13,doubleClickZoom:false});
+  mbMap.addControl(new mapboxgl.NavigationControl({showCompass:false}),'bottom-right');
+  mbMap.on('load',()=>{ if(job.lng) mbMap.flyTo({center:[job.lng,job.lat],zoom:18,duration:1100,essential:true}); });
+  mbMap.on('click',e=>onMbClick(e,id));
+  mbMap.on('dblclick',e=>e.preventDefault());
+  mbMap.dragPan.disable();
+  mapDraw=true; mapSat=true;
+  const st=svcSt[id]; if(st?.totalFt>0){ const mn=$('measN'); if(mn) mn.textContent=st.totalFt; }
+}
+function onMbClick(e,id){
+  if(!mapDraw||!mbMap) return;
+  const c=[e.lngLat.lng,e.lngLat.lat]; drawPts.push(c);
+  const el=document.createElement('div'); el.style.cssText='width:10px;height:10px;border-radius:50%;background:#00d4aa;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5)';
+  drawMkrs.push(new mapboxgl.Marker({element:el}).setLngLat(e.lngLat).addTo(mbMap));
+  if(drawPts.length>=2){
+    if(mbMap.getLayer('dl'))mbMap.removeLayer('dl'); if(mbMap.getSource('ds'))mbMap.removeSource('ds');
+    mbMap.addSource('ds',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:drawPts}}});
+    mbMap.addLayer({id:'dl',type:'line',source:'ds',paint:{'line-color':'#00d4aa','line-width':3,'line-opacity':.9}});
+    let ft=0;
+    for(let i=1;i<drawPts.length;i++){
+      const[lo1,la1]=drawPts[i-1],[lo2,la2]=drawPts[i];
+      const R=6371000,dLa=(la2-la1)*Math.PI/180,dLo=(lo2-lo1)*Math.PI/180;
+      const a=Math.sin(dLa/2)**2+Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin(dLo/2)**2;
+      ft+=Math.round(2*R*Math.asin(Math.sqrt(a))*3.28084);
+    }
+    svcSt[id].totalFt=ft;
+    const mn=$('measN'),mm=$('measM'); if(mn)mn.textContent=ft; if(mm)mm.value=ft;
+  }
+}
+function setMapMode(draw){
+  mapDraw=draw;
+  $('mbDraw').className='map-tb'+(draw?' on':''); $('mbPan').className='map-tb'+(!draw?' on':'');
+  if(mbMap){ if(draw)mbMap.dragPan.disable(); else mbMap.dragPan.enable(); }
+}
+function toggleSat(){
+  mapSat=!mapSat;
+  if(mbMap) mbMap.setStyle(mapSat?'mapbox://styles/mapbox/satellite-streets-v12':'mapbox://styles/mapbox/streets-v12');
+}
+function clearMap(id){
+  if(mbMap){ drawMkrs.forEach(m=>m.remove()); drawMkrs=[]; drawPts=[]; if(mbMap.getLayer('dl'))mbMap.removeLayer('dl'); if(mbMap.getSource('ds'))mbMap.removeSource('ds'); }
+  svcSt[id].totalFt=0; const mn=$('measN'),mm=$('measM'); if(mn)mn.textContent='0'; if(mm)mm.value='';
+}
+function manualFt(v,id){ const ft=parseInt(v)||0; svcSt[id].totalFt=ft; const mn=$('measN'); if(mn)mn.textContent=ft; }
+
+/* ─ Photo ─ */
+function loadPh(file,id){
+  if(!file) return;
+  const rd=new FileReader();
+  rd.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      canvas=$('mainCv'); if(!canvas) return;
+      ctx=canvas.getContext('2d');
+      const sc=Math.min(1,700/img.naturalWidth);
+      canvas.width=Math.round(img.naturalWidth*sc); canvas.height=Math.round(img.naturalHeight*sc);
+      bgImg=img; svcSt[id].imgLoaded=true; svcSt[id].imgMime=file.type; svcSt[id].imgB64=e.target.result.split(',')[1];
+      annos=[]; svcSt[id].annos=[];
+      redraw(); $('pzone').style.display='none'; $('cvWrap').style.display='block';
+      setupCvEv();
+      const ab=$('aiBar'),as=$('aiStat'),btn=$('aiBtn');
+      if(ab)ab.className='ai-bar idle'; if(as)as.textContent='Photo loaded — tap Analyze'; if(btn)btn.style.display='block';
+    };
+    img.src=e.target.result;
+  };
+  rd.readAsDataURL(file);
+}
+function restorePh(id){
+  const st=svcSt[id]; if(!st?.imgLoaded||!st.imgB64) return;
+  const img=new Image();
+  img.onload=()=>{
+    canvas=$('mainCv'); if(!canvas) return;
+    ctx=canvas.getContext('2d');
+    const sc=Math.min(1,700/img.naturalWidth);
+    canvas.width=Math.round(img.naturalWidth*sc); canvas.height=Math.round(img.naturalHeight*sc);
+    bgImg=img; annos=[...(st.annos||[])]; redraw(); $('pzone').style.display='none'; $('cvWrap').style.display='block'; setupCvEv();
+  };
+  img.src='data:'+st.imgMime+';base64,'+st.imgB64;
+}
+function clearPh(id){ svcSt[id].imgLoaded=false; svcSt[id].imgB64=''; svcSt[id].annos=[]; annos=[]; bgImg=null; if(canvas)ctx.clearRect(0,0,canvas.width,canvas.height); $('pzone').style.display='flex'; $('cvWrap').style.display='none'; }
+
+function setupCvEv(){
+  if(!canvas) return;
+  canvas.onmousedown=e=>{ if(!placing) return; drag=true; ds=gcp(e); };
+  canvas.onmousemove=e=>{ if(!drag||!ds) return; redraw(); drawPrev(ds,gcp(e)); };
+  canvas.onmouseup=e=>{ if(!drag) return; drag=false; commitA(ds,gcp(e)); ds=null; endPlace(); };
+  canvas.addEventListener('touchstart',e=>{ e.preventDefault(); if(!placing)return; drag=true; ds=gcp(e.touches[0]); },{passive:false});
+  canvas.addEventListener('touchmove',e=>{ e.preventDefault(); if(!drag||!ds)return; redraw(); drawPrev(ds,gcp(e.touches[0])); },{passive:false});
+  canvas.addEventListener('touchend',e=>{ e.preventDefault(); if(!drag)return; drag=false; const p=gcp(e.changedTouches[0]); commitA(ds,p); ds=null; endPlace(); },{passive:false});
+}
+function gcp(e){ if(!canvas)return{x:0,y:0}; const r=canvas.getBoundingClientRect(); return{x:(e.clientX-r.left)*(canvas.width/r.width),y:(e.clientY-r.top)*(canvas.height/r.height)}; }
+function setTool(t){ tool=t; ['C','A','B'].forEach(n=>{ const b=$('at'+n); if(b)b.className='anno-t'+({C:'circle',A:'arrow',B:'box'}[n]===t?' on':''); }); }
+function startPlace(){ if(!canvas||!bgImg){ alert('Upload a photo first'); return; } placing=true; const b=$('plBtn'); if(b){b.textContent='📌 Drawing…';b.classList.add('active');} const h=$('plHint'); if(h)h.style.display='block'; }
+function endPlace(){ placing=false; const b=$('plBtn'); if(b){b.textContent='📌 Mark';b.classList.remove('active');} const h=$('plHint'); if(h)h.style.display='none'; }
+function drawPrev(a,b){ if(!ctx)return; const cl=CLR[tool]; ctx.strokeStyle=cl; ctx.lineWidth=2.5; ctx.setLineDash([4,3]);
+  if(tool==='circle'){ const r=Math.hypot(b.x-a.x,b.y-a.y); ctx.beginPath(); ctx.arc(a.x,a.y,r,0,Math.PI*2); ctx.stroke(); }
+  else if(tool==='arrow'){ ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); const ag=Math.atan2(b.y-a.y,b.x-a.x); ctx.setLineDash([]); ctx.fillStyle=cl; ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(b.x-11*Math.cos(ag-.4),b.y-11*Math.sin(ag-.4)); ctx.lineTo(b.x-11*Math.cos(ag+.4),b.y-11*Math.sin(ag+.4)); ctx.closePath(); ctx.fill(); }
+  else{ ctx.beginPath(); ctx.rect(a.x,a.y,b.x-a.x,b.y-a.y); ctx.stroke(); }
+  ctx.setLineDash([]);
+}
+function commitA(a,b){
+  const id=queue[qIdx]; const sel=$('defSel'); const cost=parseFloat($('defC')?.value)||0;
+  let emoji='🔴', label='Defect';
+  if(sel&&sel.selectedIndex>0){ const txt=sel.options[sel.selectedIndex].text; const m=txt.match(/^(\S+)\s+(.*?)(?:\s—|$)/); if(m){emoji=m[1];label=m[2];} }
+  const anno={type:tool,clr:CLR[tool],sx:a.x,sy:a.y,ex:b.x,ey:b.y,emoji,label,cost};
+  annos.push(anno); svcSt[id].annos=[...annos];
+  if(cost>0||sel.selectedIndex>0){ svcSt[id].defects.push({id:Date.now()+Math.random(),emoji,name:label,cost,src:'manual',conf:null}); renderDefs(id); }
+  redraw();
+}
+function redraw(){
+  if(!canvas||!ctx) return;
+  ctx.clearRect(0,0,canvas.width,canvas.height); if(bgImg)ctx.drawImage(bgImg,0,0,canvas.width,canvas.height);
+  annos.forEach(a=>{
+    ctx.strokeStyle=a.clr; ctx.fillStyle=a.clr; ctx.lineWidth=2.5; ctx.setLineDash([]);
+    if(a.type==='circle'){ const r=Math.hypot(a.ex-a.sx,a.ey-a.sy); ctx.beginPath(); ctx.arc(a.sx,a.sy,r,0,Math.PI*2); ctx.stroke(); }
+    else if(a.type==='arrow'){ ctx.beginPath(); ctx.moveTo(a.sx,a.sy); ctx.lineTo(a.ex,a.ey); ctx.stroke(); const ag=Math.atan2(a.ey-a.sy,a.ex-a.sx); ctx.beginPath(); ctx.moveTo(a.ex,a.ey); ctx.lineTo(a.ex-11*Math.cos(ag-.4),a.ey-11*Math.sin(ag-.4)); ctx.lineTo(a.ex-11*Math.cos(ag+.4),a.ey-11*Math.sin(ag+.4)); ctx.closePath(); ctx.fill(); }
+    else{ ctx.strokeRect(a.sx,a.sy,a.ex-a.sx,a.ey-a.sy); }
+    if(a.label){ const txt=`${a.emoji} ${a.label}`; ctx.font='bold 11px DM Sans,sans-serif'; const tw=ctx.measureText(txt).width; ctx.fillStyle='rgba(0,0,0,.75)'; ctx.fillRect(a.sx-2,a.sy-18,tw+10,17); ctx.fillStyle='#fff'; ctx.fillText(txt,a.sx+3,a.sy-4); }
+  });
+}
+function autoFC(sel){ const v=parseInt(sel.value)||0; const c=$('defC'); if(c)c.value=v||''; }
+function undoA(){ if(!annos.length)return; annos.pop(); const id=queue[qIdx]; svcSt[id].annos=[...annos]; if(svcSt[id].defects.length)svcSt[id].defects.pop(); redraw(); renderDefs(id); }
+function clearA(id){ annos=[]; svcSt[id].annos=[]; svcSt[id].defects=[]; redraw(); renderDefs(id); }
+
+/* ─ AI ─ */
+async function runAI(id){
+  const key=DB.apiKey();
+  if(!key){
+    const k=prompt('Enter your Anthropic API key (sk-ant-api03-…):');
+    if(!k||!k.trim()) return;
+    DB.saveApiKey(k.trim());
+  }
+  const st=svcSt[id]; if(!st?.imgLoaded){ alert('Upload a photo first'); return; }
+  const svc=SVCS[id];
+  const ab=$('aiBar'),as=$('aiStat'),btn=$('aiBtn');
+  ab.className='ai-bar run'; as.innerHTML='<span class="spin">⏳</span> Scanning photo…'; if(btn)btn.style.display='none';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':DB.apiKey(),
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-request-browser':''
+      },
+      body:JSON.stringify({
+        model:'claude-haiku-4-5-20251001',
+        max_tokens:800,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:st.imgMime,data:st.imgB64}},
+          {type:'text',text:`You are an expert ${svc.name} contractor inspecting this job site photo.\nList ALL visible defects, damage, or conditions that need attention.\nFor each item, estimate your confidence (0-100) that it is a real issue needing work.\nAvailable defect types: ${svc.defects.map(d=>d.e+' '+d.n+'($'+d.c+')').join(', ')}\nRespond ONLY with a JSON array, no other text:\n[{"emoji":"🦀","name":"Rust / Corrosion","cost":180,"confidence":87}]\nIf no defects found return: []`}
+        ]}]
+      })
+    });
+    const data=await res.json();
+    if(data.error){ throw new Error(data.error.message||'API error'); }
+    const txt=(data.content||[]).map(c=>c.text||'').join('');
+    const found=JSON.parse(txt.replace(/```json|```/g,'').trim());
+    if(!Array.isArray(found)||!found.length){ ab.className='ai-bar ok'; as.textContent='✅ No defects detected in this photo'; if(btn){btn.textContent='Re-Analyze';btn.style.display='block';} return; }
+    const st2=svcSt[id];
+    found.forEach(f=>{ st2.defects.push({id:Date.now()+Math.random(),emoji:f.emoji||'🔴',name:f.name,cost:f.cost||0,src:'ai',conf:f.confidence||85}); });
+    renderDefs(id);
+    ab.className='ai-bar ok'; as.textContent=`✅ Found ${found.length} defect${found.length>1?'s':''}`;
+    if(btn){btn.textContent='Re-Analyze';btn.style.display='block';}
+  }catch(e){
+    ab.className='ai-bar err'; as.textContent='❌ '+e.message;
+    if(btn)btn.style.display='block';
+    if(e.message.includes('401')||e.message.includes('API key')){
+      const k=prompt('Invalid API key. Enter correct key:');
+      if(k&&k.trim()) DB.saveApiKey(k.trim());
+    }
+  }
+}
+
+/* ─ Defect List ─ */
+function renderDefs(id){
+  const dl=$('defList'); if(!dl) return;
+  const defs=svcSt[id]?.defects||[];
+  if(!defs.length){ dl.innerHTML='<div class="empty-defs">No defects added yet</div>'; return; }
+  dl.innerHTML=defs.map((d,i)=>{
+    const cb=d.src==='ai'&&d.conf!=null?`<span class="cbadge ${d.conf>=80?'chi':d.conf>=50?'cmd':'clo'}">${d.conf}%</span>`:'';
+    return`<div class="def-item fi"><div class="di-e">${d.emoji}</div><div class="di-inf"><div class="di-nm">${d.name}</div><div class="di-mt">${d.src==='ai'?'🤖 AI Detected':'✏️ Manual'}</div></div>${cb}<input class="di-ci" type="number" value="${d.cost}" onchange="svcSt['${id}'].defects[${i}].cost=parseFloat(this.value)||0"/><button class="di-del" onclick="delDef('${id}',${i})">✕</button></div>`;
+  }).join('');
+  const tot=defs.reduce((s,d)=>s+(d.cost||0),0);
+  if(tot>0) dl.innerHTML+=`<div class="def-total"><span class="dt-l">Defect Total</span><span class="dt-v">${money(tot)}</span></div>`;
+}
+function delDef(id,i){ svcSt[id].defects.splice(i,1); if(annos[i])annos.splice(i,1); svcSt[id].annos=[...annos]; redraw(); renderDefs(id); }
+
+/* ─ Save service state ─ */
+function saveSvc(id){
+  const st=svcSt[id];
+  const sn=$('svcNotes'); if(sn) st.opts.notes=sn.value;
+  const sl=$('selType'); if(sl) st.opts.type=sl.value;
+  const mm=$('measM'); if(mm&&mm.value) st.totalFt=parseInt(mm.value)||st.totalFt;
+  const sf=$('sqFt'); if(sf&&sf.value) st.totalFt=parseInt(sf.value)||st.totalFt;
+  const wq=$('winQty'); if(wq) st.opts.qty=parseInt(wq.value)||1;
+  const mq=$('mQty'); if(mq) st.opts.qty=parseInt(mq.value)||1;
+  const mp=$('mPrice'); if(mp) st.opts.price=parseFloat(mp.value)||null;
+  const sp=$('selPlan'); if(sp) st.opts.plan=sp.value;
+  st.annos=[...annos];
+}
+
+/* ─ Estimate ─ */
+function buildEst(){
+  const el=$('estLines'); if(!el) return;
+  let html='';
+  queue.forEach(id=>{
+    const st=svcSt[id], svc=SVCS[id];
+    let base=0;
+    if(id==='maintenance'){ base=parseFloat(st.opts.price||svc.rate)*(parseInt(st.opts.qty)||1); }
+    else if(id==='windows'){ base=svc.rate*(parseInt(st.opts.qty)||1); }
+    else{ base=(st.totalFt||0)*svc.rate; }
+    const dc=(st.defects||[]).reduce((s,d)=>s+(d.cost||0),0);
+    const tot=base+dc;
+    html+=`<div class="est-blk"><div class="est-hdr"><div class="est-nm">${svc.icon} ${svc.name}</div><div class="est-tot">${money(tot)}</div></div>
+    <div class="est-body">
+      ${base>0?`<div class="est-li"><span class="est-li-n">${id==='maintenance'?st.opts.type||'Service':id==='windows'?(st.opts.qty||1)+' unit(s)×'+money(svc.rate):(st.totalFt||0)+' '+svc.unit+' × '+money(svc.rate)}</span><span class="est-li-v">${money(base)}</span></div>`:''}
+      ${(st.defects||[]).map(d=>`<div class="est-li"><span class="est-li-n">${d.emoji} ${d.name}</span><span class="est-li-v">${money(d.cost)}</span></div>`).join('')}
+      <div class="est-li"><span class="est-li-n" style="color:var(--tx3)">${st.opts.job||''} · ${st.opts.type||''}</span><span class="est-li-v"></span></div>
+    </div></div>`;
+  });
+  el.innerHTML=html; recalc();
+}
+function recalc(){
+  const mk=parseFloat($('aM')?.value)||0, tx=parseFloat($('aT')?.value)||0, dc=parseFloat($('aD')?.value)||0;
+  let sub=0;
+  queue.forEach(id=>{
+    const st=svcSt[id],svc=SVCS[id];
+    let base=id==='maintenance'?parseFloat(st.opts.price||svc.rate)*(parseInt(st.opts.qty)||1):id==='windows'?svc.rate*(parseInt(st.opts.qty)||1):(st.totalFt||0)*svc.rate;
+    sub+=base+(st.defects||[]).reduce((s,d)=>s+(d.cost||0),0);
+  });
+  const final=sub*(1+mk/100)*(1+tx/100)-dc;
+  const gv=$('grandV'); if(gv)gv.textContent=money(final);
+}
+
+/* ─ Quote ─ */
+function buildQuote(){
+  recalc();
+  const mk=parseFloat($('aM')?.value)||0, tx=parseFloat($('aT')?.value)||0, dc=parseFloat($('aD')?.value)||0, dep=parseFloat($('aDep')?.value)||50;
+  const co=DB.company(), s=DB.session();
+  const cName=`${job.first||''} ${job.last||''}`.trim()||'Customer';
+  const code='PS-'+Date.now().toString().slice(-5);
+  const date=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  let sub=0, svcsH='';
+  queue.forEach(id=>{
+    const st=svcSt[id],svc=SVCS[id];
+    let base=id==='maintenance'?parseFloat(st.opts.price||svc.rate)*(parseInt(st.opts.qty)||1):id==='windows'?svc.rate*(parseInt(st.opts.qty)||1):(st.totalFt||0)*svc.rate;
+    const dc2=(st.defects||[]).reduce((s,d)=>s+(d.cost||0),0);
+    const tot=base+dc2; sub+=tot;
+    const det=[st.opts.job,st.opts.type,st.opts.subcat&&st.opts.subcat!==''?'('+st.opts.subcat+')':null,st.totalFt>0?st.totalFt+' '+svc.unit:null,st.opts.height?'H:'+st.opts.height:null,st.opts.plan,st.opts.notes].filter(Boolean).join(' · ');
+    const chips=(st.defects||[]).map(d=>`<span class="qd-chip">${d.emoji} ${d.name} — ${money(d.cost)}</span>`).join('');
+    svcsH+=`<div class="qd-sb"><div class="qd-sh"><div class="qd-sn">${svc.icon} ${svc.name}</div><div class="qd-sa">${money(tot)}</div></div><div class="qd-sd">${det}${chips?`<div class="qd-chips">${chips}</div>`:''}</div></div>`;
+  });
+  const wm=sub*(1+mk/100), wt=wm*(1+tx/100), final=wt-dc, depAmt=final*(dep/100), bal=final-depAmt;
+  $('quoteDoc').innerHTML=`<div class="quote-doc">
+  <div class="qd-hdr"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="qd-co">${co.name||'ProScope'}</div><div class="qd-ci">${[co.phone,co.email].filter(Boolean).join(' · ')}</div></div><div style="font-size:26px;opacity:.4">🏗️</div></div></div>
+  <div class="qd-accent"></div>
+  <div class="qd-meta"><div><div class="qd-code">Quote ${code}</div><div class="qd-date">${date}</div></div><div><div class="qd-cln">${cName}</div><div class="qd-cli">${[job.phone,job.email].filter(Boolean).join(' · ')}</div><div class="qd-cli">${job.addr||''}</div></div></div>
+  <div class="qd-body"><div class="qd-sl">Project Scope</div>${svcsH}
+  <div class="qd-tots">
+    ${mk>0?`<div class="qd-tr"><span>Subtotal</span><span class="v">${money(sub)}</span></div><div class="qd-tr"><span>Markup (${mk}%)</span><span class="v">${money(sub*mk/100)}</span></div>`:'' }
+    ${tx>0?`<div class="qd-tr"><span>Tax (${tx}%)</span><span class="v">${money(wm*tx/100)}</span></div>`:''}
+    ${dc>0?`<div class="qd-tr"><span>Discount</span><span class="v" style="color:var(--grn)">-${money(dc)}</span></div>`:''}
+  </div>
+  <div class="qd-grand"><div class="qd-gl">TOTAL ESTIMATE</div><div class="qd-gv">${money(final)}</div></div>
+  <div class="qd-dep"><div><div class="qd-dl">Deposit Required (${dep}%)</div><div style="font-size:10px;color:#15803d;margin-top:1px">Balance on completion: ${money(bal)}</div></div><div class="qd-dv">${money(depAmt)}</div></div>
+  </div>
+  <div class="qd-ft">Valid 30 days. ${dep}% deposit to schedule. Work by licensed &amp; insured contractors. Thank you for choosing ${co.name||'ProScope'}.</div>
+  </div>`;
+
+  // Build status row
+  const statuses=['Draft','Quoted','Scheduled','Active','Complete','Lost','Reschedule'];
+  $('statusRow').innerHTML=statuses.map(s=>`<button class="stat-btn${s==='Quoted'?' on':''}" onclick="setJobStatus(this,'${s}')">${s}</button>`).join('');
+
+  // Save job
+  const jobs=DB.jobs();
+  const jRec={id:'J'+Date.now(),code,status:'Quoted',custName:cName,custFirst:job.first,custLast:job.last,custPhone:job.phone,custEmail:job.email,custAddr:job.addr,type:job.type,services:queue,svcState:JSON.parse(JSON.stringify(svcSt)),total:Math.round(final),markup:mk,tax:tx,discount:dc,deposit:dep,createdAt:new Date().toISOString(),createdBy:s?.name||'Field App'};
+  jobs.unshift(jRec); DB.saveJobs(jobs);
+}
+
+function setJobStatus(btn, status){
+  document.querySelectorAll('.stat-btn').forEach(b=>b.classList.remove('on')); btn.classList.add('on');
+  // Update in DB
+  const jobs=DB.jobs(); if(jobs.length){ jobs[0].status=status; jobs[0].updatedAt=new Date().toISOString(); DB.saveJobs(jobs); }
+}
+
+function sendQ(m){
+  const co=DB.company(); const tot=$('grandV')?.textContent||''; const ph=job.phone||'',em=job.email||'';
+  const msg=`Hi ${job.first||'there'}, your quote from ${co.name||'ProScope'} is ready: ${tot}. We'll be in touch to schedule. Thank you!`;
+  const sr=$('sendRes');
+  if(m==='sms'&&ph){ window.open(`sms:${ph}?body=${encodeURIComponent(msg)}`); if(sr){sr.className='send-res ok';sr.style.display='block';sr.textContent=`✅ Text opened for ${ph}`;} }
+  else if(m==='email'&&em){ window.open(`mailto:${em}?subject=Your Quote from ${co.name||'ProScope'}&body=${encodeURIComponent(msg)}`); if(sr){sr.className='send-res ok';sr.style.display='block';sr.textContent=`✅ Email opened for ${em}`;} }
+  else{ if(sr){sr.className='send-res err';sr.style.display='block';sr.textContent=`No ${m==='sms'?'phone':'email'} on file — edit customer info`;} }
+}
+
+function newJob(){
+  job={}; queue=[]; qIdx=0; svcSt={}; mbMap=null; canvas=null; ctx=null; bgImg=null; annos=[]; curSvcId=null;
+  ['cFn','cLn','cPh','cEm','cAd','cNo'].forEach(id=>{const e=$(id);if(e)e.value='';});
+  SVCIDS.forEach(id=>{const e=$('sv-'+id);if(e)e.classList.remove('on');const c=$('sc-'+id);if(c)c.innerHTML='';});
+  showScr('customer');
+}
+
+/* ─ Boot ─ */
+window.addEventListener('DOMContentLoaded',()=>{
+  // Pre-fill saved API key
+  const k=DB.apiKey(); if(k)$('lgApi').value=k;
+  const s=DB.session();
+  if(s){ $('loginWrap').style.display='none'; $('shell').style.display='flex'; boot(); }
+  else{ $('shell').style.display='none'; }
+  $('lgP').addEventListener('keydown',e=>{ if(e.key==='Enter')doLogin(); });
+});
+</script>
+</body>
+</html>

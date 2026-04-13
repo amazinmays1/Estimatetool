@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ProScope CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --a:#7c3aed;--a2:#6d28d9;--ag:rgba(124,58,237,.2);--ah:rgba(124,58,237,.1);
+  --sb:#0d0d12;--sb2:#131318;--sbrd:#1e1e28;
+  --bg:#f0effe;--bg2:#fff;--card:#fff;--card2:#f8f7ff;
+  --brd:#e6e3f5;--brd2:#d4d0ec;
+  --tx:#0f0e1a;--tx2:#5e5b78;--tx3:#9b98b4;
+  --red:#ef4444;--amb:#f59e0b;--grn:#10b981;
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;color:var(--tx);background:var(--bg)}
+
+/* LOGIN */
+#loginWrap{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(124,58,237,.18),#0d0d12 60%)}
+.lbox{width:100%;max-width:400px}
+.llogo{text-align:center;margin-bottom:24px}
+.lmark{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,var(--a),#4f46e5);display:inline-grid;place-items:center;font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:#fff;box-shadow:0 8px 24px var(--ag);margin-bottom:10px}
+.lbrand{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:#fff}
+.lsub{font-size:12px;color:#4a4868;margin-top:2px}
+.lcard{background:#13131c;border:1px solid #1e1e2c;border-radius:16px;padding:22px}
+.ltt{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:800;color:#e8e4ff;margin-bottom:15px}
+.lf{margin-bottom:12px}
+.lf label{display:block;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#4a4868;margin-bottom:4px}
+.lf input{width:100%;background:#0d0d12;border:1.5px solid #1e1e2c;border-radius:9px;padding:11px;font-family:'DM Sans',sans-serif;font-size:14px;color:#e8e4ff;outline:none;transition:.13s}
+.lf input:focus{border-color:var(--a)}
+.lbtn{width:100%;padding:13px;border-radius:10px;border:none;background:var(--a);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;cursor:pointer;margin-top:3px;box-shadow:0 4px 16px var(--ag)}
+.lerr{color:#f87171;font-size:12px;text-align:center;margin-top:8px;display:none}
+.ldemo{text-align:center;margin-top:12px;font-size:11px;color:#4a4868}
+
+/* CRM SHELL */
+#crmShell{display:none;height:100vh;overflow:hidden;flex-direction:row}
+#crmShell.v{display:flex}
+
+/* SIDEBAR */
+.sidebar{width:230px;min-width:230px;background:var(--sb);display:flex;flex-direction:column;height:100vh;overflow:hidden;border-right:1px solid var(--sbrd)}
+.sb-top{padding:14px;border-bottom:1px solid var(--sbrd);flex-shrink:0}
+.sb-brand{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.sb-logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--a),#4f46e5);display:grid;place-items:center;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+.sb-co{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;color:#e8e4ff;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-usr{font-size:10px;color:#4a4868;margin-top:1px}
+.nq-btn{display:flex;align-items:center;gap:7px;padding:10px 12px;border-radius:9px;border:none;background:var(--a);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;cursor:pointer;width:100%;transition:.12s}
+.nq-btn:hover{background:var(--a2)}
+
+/* SEARCH */
+.sb-search{margin-top:9px;position:relative}
+.sb-search input{width:100%;background:var(--sb2);border:1px solid var(--sbrd);border-radius:8px;padding:7px 10px 7px 28px;font-family:'DM Sans',sans-serif;font-size:12px;color:#9998b4;outline:none}
+.sb-search input::placeholder{color:#4a4868}
+.sb-search::before{content:'🔍';position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:11px;pointer-events:none}
+.sb-sr{position:absolute;top:100%;left:0;right:0;z-index:200;background:var(--sb2);border:1px solid var(--sbrd);border-radius:8px;margin-top:3px;max-height:220px;overflow-y:auto;display:none;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.sr-item{padding:9px 11px;cursor:pointer;border-bottom:1px solid var(--sbrd);font-size:11px}
+.sr-item:hover{background:rgba(255,255,255,.04)}
+.sr-item:last-child{border-bottom:none}
+.sr-nm{font-weight:700;color:#c4b5fd}
+.sr-info{color:#4a4868;margin-top:1px}
+
+/* NAV */
+.sb-nav{flex:1;overflow-y:auto;padding:7px}
+.nb-lbl{font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#4a4868;padding:7px 9px 3px;margin-top:3px}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;color:#4a4868;transition:.12s;margin-bottom:1px;white-space:nowrap}
+.ni:hover{background:rgba(255,255,255,.04);color:#9998b4}
+.ni.on{background:rgba(124,58,237,.18);color:#c4b5fd}
+.ni .ico{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.ni .badge{margin-left:auto;background:var(--a);color:#fff;font-size:8px;font-weight:800;padding:2px 5px;border-radius:99px;min-width:16px;text-align:center}
+
+/* Maintenance quick items */
+.mq-list{padding:2px 0 4px 28px}
+.mq-item{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:6px;cursor:pointer;font-size:10px;font-weight:600;color:#4a4868;transition:.12s;margin-bottom:1px}
+.mq-item:hover{background:rgba(255,255,255,.04);color:#9998b4}
+
+.sb-bottom{padding:10px;border-top:1px solid var(--sbrd);flex-shrink:0}
+.sb-out{display:flex;align-items:center;gap:7px;padding:8px 9px;border-radius:8px;cursor:pointer;font-size:11px;font-weight:600;color:#4a4868;transition:.12s;width:100%;background:none;border:none}
+.sb-out:hover{background:rgba(255,255,255,.04);color:var(--red)}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;overflow-x:hidden;background:var(--bg);display:flex;flex-direction:column}
+.mtb{background:var(--bg2);border-bottom:1px solid var(--brd);padding:12px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0;min-height:56px}
+.mtb-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--tx);letter-spacing:.02em}
+.mtb-actions{margin-left:auto;display:flex;gap:9px;align-items:center}
+.tb-btn{padding:7px 14px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:.12s}
+.tb-btn.pri{background:var(--a);color:#fff;border:none}
+.tb-btn.pri:hover{background:var(--a2)}
+.tb-btn.sec{background:transparent;color:var(--tx2);border:1.5px solid var(--brd2)}
+.tb-btn.sec:hover{background:var(--card2)}
+.pb{padding:20px}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--brd);border-radius:11px;padding:14px}
+.kpi-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);margin-bottom:7px}
+.kpi-val{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;color:var(--tx)}
+.kpi-sub{font-size:10px;color:var(--tx3);margin-top:3px}
+.kpi.acc{background:linear-gradient(135deg,var(--a),#4f46e5);border:none}
+.kpi.acc .kpi-lbl,.kpi.acc .kpi-val,.kpi.acc .kpi-sub{color:#fff}
+.kpi.acc .kpi-lbl,.kpi.acc .kpi-sub{opacity:.7}
+
+/* PIPELINE */
+.pipe-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.pc{background:var(--card2);border:1px solid var(--brd);border-radius:11px;padding:12px}
+.pc-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.pc-nm{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--tx2)}
+.pc-bd{padding:2px 7px;border-radius:99px;font-size:9px;font-weight:800}
+.pc-card{background:var(--card);border:1px solid var(--brd);border-radius:8px;padding:9px;margin-bottom:7px;cursor:pointer;transition:.12s}
+.pc-card:hover{border-color:var(--a);box-shadow:0 2px 8px var(--ag)}
+.pc-card-nm{font-size:12px;font-weight:700;color:var(--tx);margin-bottom:2px}
+.pc-card-inf{font-size:10px;color:var(--tx3)}
+.pc-card-tot{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--a);margin-top:3px}
+
+/* JOBS TABLE */
+.filt-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.fp{padding:5px 12px;border-radius:99px;border:1.5px solid var(--brd2);font-size:11px;font-weight:700;color:var(--tx2);cursor:pointer;background:var(--card);transition:.12s}
+.fp.on{border-color:var(--a);color:var(--a);background:rgba(124,58,237,.07)}
+.srch-inp{padding:7px 11px;border-radius:8px;border:1.5px solid var(--brd2);font-family:'DM Sans',sans-serif;font-size:12px;color:var(--tx);background:var(--card);outline:none;min-width:180px}
+.srch-inp:focus{border-color:var(--a)}
+.jtable{background:var(--card);border:1px solid var(--brd);border-radius:11px;overflow:hidden}
+.jt-hd{display:grid;grid-template-columns:90px 1fr 130px 90px 90px 80px;padding:9px 14px;background:var(--card2);border-bottom:1px solid var(--brd);font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3)}
+.jt-r{display:grid;grid-template-columns:90px 1fr 130px 90px 90px 80px;padding:11px 14px;border-bottom:1px solid var(--brd);cursor:pointer;transition:.12s;align-items:center}
+.jt-r:last-child{border-bottom:none}
+.jt-r:hover{background:var(--card2)}
+.jt-code{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;color:var(--a)}
+.jt-nm{font-size:12px;font-weight:700;color:var(--tx)}
+.jt-sub{font-size:10px;color:var(--tx3);margin-top:1px}
+.jt-tot{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;color:var(--tx)}
+.jt-dt{font-size:11px;color:var(--tx3)}
+.sbadge{padding:3px 9px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap;display:inline-block}
+.s-q{background:rgba(245,158,11,.15);color:#d97706}
+.s-s{background:rgba(14,165,233,.15);color:#0284c7}
+.s-a{background:rgba(124,58,237,.15);color:var(--a)}
+.s-c{background:rgba(16,185,129,.15);color:#059669}
+.s-l{background:rgba(239,68,68,.15);color:var(--red)}
+.s-r{background:rgba(251,191,36,.15);color:#d97706}
+
+/* JOB DETAIL */
+.back-btn{font-size:13px;font-weight:700;color:var(--tx2);cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;border:1.5px solid var(--brd2);background:var(--card);width:fit-content;margin-bottom:14px}
+.back-btn:hover{border-color:var(--a);color:var(--a)}
+.stat-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.stat-btn2{padding:6px 12px;border-radius:8px;border:1.5px solid var(--brd2);font-size:11px;font-weight:800;cursor:pointer;background:var(--card);color:var(--tx2);transition:.12s}
+.stat-btn2:hover{border-color:var(--a);color:var(--a)}
+.stat-btn2.on{border-color:var(--a);background:rgba(124,58,237,.1);color:var(--a)}
+.svc-row-det{background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:13px;margin-bottom:9px}
+.svc-row-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.svc-row-nm{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--tx)}
+.svc-row-tot{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:800;color:var(--a)}
+.svc-det-info{font-size:12px;color:var(--tx2)}
+.svc-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.s-chip{padding:2px 8px;border:1px solid var(--brd2);border-radius:99px;font-size:10px;color:var(--tx2)}
+
+/* QUOTE DOC */
+.qdoc{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 3px 20px rgba(0,0,0,.08);margin-bottom:12px}
+.qdoc-hdr{padding:20px 24px;background:linear-gradient(135deg,#0a0a0f,#1a0a2e);color:#fff}
+.qdoc-co{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;letter-spacing:.04em}
+.qdoc-ci{font-size:11px;opacity:.5;margin-top:3px}
+.qdoc-acc{height:3px;background:linear-gradient(90deg,#00d4aa,#7c3aed)}
+.qdoc-meta{padding:12px 24px;background:#f8f7ff;border-bottom:1px solid #e8e6f8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.qdoc-code{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;letter-spacing:.1em;color:#9895aa;text-transform:uppercase}
+.qdoc-date{font-size:10px;color:#9895aa;margin-top:2px}
+.qdoc-cln{font-size:14px;font-weight:700;color:#0f0e1a;text-align:right}
+.qdoc-cli{font-size:11px;color:#9895aa;margin-top:2px;text-align:right}
+.qdoc-body{padding:18px 24px;color:#0f0e1a}
+.qdoc-sl{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9895aa;margin-bottom:9px;padding-bottom:5px;border-bottom:1px solid #e8e6f8}
+.qdoc-sb{margin-bottom:10px;border:1px solid #e8e6f8;border-radius:9px;overflow:hidden}
+.qdoc-sh{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;background:#f8f7ff}
+.qdoc-sn{font-weight:800;font-size:13px;color:#0f0e1a}
+.qdoc-sa{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#6d28d9}
+.qdoc-sd{padding:9px 13px;font-size:11px;color:#6b6880;border-top:1px solid #e8e6f8;line-height:1.8}
+.qdoc-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.qdoc-chip{padding:2px 7px;background:#fff;border:1px solid #e8e6f8;border-radius:99px;font-size:10px;color:#6b6880}
+.qdoc-tots{border-top:2px solid #e8e6f8;padding-top:10px;margin-top:3px}
+.qdoc-tr{display:flex;justify-content:space-between;font-size:12px;color:#6b6880;margin-bottom:5px}
+.qdoc-tr .v{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:#0f0e1a}
+.qdoc-grand{display:flex;justify-content:space-between;align-items:center;padding:12px;background:linear-gradient(135deg,#f0eeff,#e8e4ff);border-radius:9px;margin-top:9px}
+.qdoc-gl{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;letter-spacing:.06em;color:#6d28d9}
+.qdoc-gv{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;color:#6d28d9}
+.qdoc-dep{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:#f0fdf4;border-radius:7px;margin-top:7px}
+.qdoc-dl{font-size:11px;font-weight:700;color:#15803d}
+.qdoc-dv{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#15803d}
+.qdoc-ft{padding:14px 24px;background:#f8f7ff;font-size:10px;color:#9895aa;line-height:1.7;border-top:1px solid #e8e6f8}
+.send-row{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.qsb{padding:10px 18px;border-radius:9px;border:none;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px;transition:.12s}
+.qsb.pri{background:var(--a);color:#fff}
+.qsb.sec{background:var(--bg);color:var(--tx);border:1.5px solid var(--brd2)}
+.qsb:active{opacity:.8}
+.qsr{margin-top:8px;padding:8px 11px;border-radius:7px;font-size:11px;font-weight:700;display:none}
+.qsr.ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--grn)}
+.qsr.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--red)}
+
+/* MAINTENANCE - SIMPLE */
+.maint-form-card{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:18px;margin-bottom:16px}
+.mfc-title{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:var(--tx);margin-bottom:14px}
+.ff{margin-bottom:11px}
+.ff label{display:block;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--tx3);margin-bottom:4px}
+.ff input,.ff select,.ff textarea{width:100%;background:var(--bg);border:1.5px solid var(--brd2);border-radius:8px;padding:9px 11px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--tx);outline:none;transition:.13s}
+.ff input:focus,.ff select:focus,.ff textarea:focus{border-color:var(--a)}
+.ff select option{background:var(--bg2)}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+.maint-quick-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.mqb{padding:7px 14px;border-radius:8px;border:1.5px solid var(--brd2);font-size:11px;font-weight:700;color:var(--tx2);cursor:pointer;background:var(--card);transition:.12s;white-space:nowrap}
+.mqb:hover{border-color:var(--a);color:var(--a)}
+
+/* ANALYTICS */
+.chart-wrap{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:16px;margin-bottom:16px}
+.chart-title{font-size:13px;font-weight:800;color:var(--tx);margin-bottom:14px}
+.svg-chart{width:100%;overflow:visible}
+.bar-group text{font-family:'DM Sans',sans-serif;font-size:9px;fill:var(--tx3)}
+.bar-group .val{font-size:10px;font-weight:800;fill:var(--tx)}
+.top-cust{background:var(--card);border:1px solid var(--brd);border-radius:12px;overflow:hidden}
+.tc-r{display:flex;align-items:center;padding:11px 14px;border-bottom:1px solid var(--brd)}
+.tc-r:last-child{border-bottom:none}
+.tc-rank{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--tx3);min-width:28px}
+.tc-inf{flex:1}
+.tc-nm{font-size:12px;font-weight:700;color:var(--tx)}
+.tc-jbs{font-size:10px;color:var(--tx3);margin-top:1px}
+.tc-tot{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:var(--a)}
+
+/* SETTINGS */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ss{background:var(--card);border:1px solid var(--brd);border-radius:11px;padding:16px}
+.ss-title{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;color:var(--tx);margin-bottom:12px;letter-spacing:.03em}
+.color-swatches{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px}
+.sw{width:30px;height:30px;border-radius:7px;cursor:pointer;border:3px solid transparent;transition:.12s}
+.sw.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--bg2),0 0 0 4px var(--tx)}
+.users-tbl{width:100%;border-collapse:collapse}
+.users-tbl th{text-align:left;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);padding:7px 9px;border-bottom:1px solid var(--brd)}
+.users-tbl td{padding:8px 9px;border-bottom:1px solid var(--brd);font-size:12px}
+.users-tbl tr:last-child td{border-bottom:none}
+.add-usr-form{margin-top:10px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:7px;align-items:end}
+.save-btn{padding:10px 18px;border-radius:9px;border:none;background:var(--a);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;cursor:pointer;width:100%;margin-top:4px}
+.save-btn:hover{background:var(--a2)}
+.api-row{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
+.api-row input{flex:1;background:var(--bg);border:1.5px solid var(--brd2);border-radius:8px;padding:9px 11px;font-family:monospace;font-size:12px;color:var(--tx);outline:none}
+.api-row input:focus{border-color:var(--a)}
+.api-save-btn{padding:9px 14px;border-radius:8px;border:none;background:var(--a);color:#fff;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
+
+/* SCHEDULING */
+.sched-upcoming{background:var(--card);border:1px solid var(--brd);border-radius:11px;overflow:hidden}
+.sched-r{display:flex;align-items:center;padding:11px 14px;border-bottom:1px solid var(--brd);cursor:pointer;transition:.12s}
+.sched-r:last-child{border-bottom:none}
+.sched-r:hover{background:var(--card2)}
+.sched-stat{font-size:11px;font-weight:800;min-width:64px}
+.sched-nm{font-size:12px;font-weight:700;color:var(--tx)}
+.sched-inf{font-size:10px;color:var(--tx3);margin-top:1px}
+.sched-tot{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--a);margin-left:auto}
+
+/* MISC */
+.empty-st{text-align:center;padding:40px 20px;color:var(--tx3)}
+.empty-ico{font-size:40px;margin-bottom:10px;opacity:.4}
+.empty-tx{font-size:14px;font-weight:700;margin-bottom:3px}
+.empty-sub{font-size:11px}
+.divider{height:1px;background:var(--brd);margin:12px 0}
+.sec-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--tx3);margin-bottom:7px}
+@keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.fi{animation:fadein .18s ease}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginWrap">
+  <div class="lbox">
+    <div class="llogo">
+      <div class="lmark" id="lMark">PS</div>
+      <div class="lbrand" id="lBrand">ProScope</div>
+      <div class="lsub">Business Management</div>
+    </div>
+    <div class="lcard">
+      <div class="ltt">Sign In</div>
+      <div class="lf"><label>Email</label><input id="lE" type="email" value="demo@proscope.com"/></div>
+      <div class="lf"><label>Password</label><input id="lP" type="password" value="demo123"/></div>
+      <button class="lbtn" onclick="doLogin()">Sign In to CRM</button>
+      <div class="lerr" id="lErr">Invalid email or password</div>
+    </div>
+    <div class="ldemo">demo@proscope.com / demo123</div>
+  </div>
+</div>
+
+<!-- CRM SHELL -->
+<div id="crmShell">
+  <div class="sidebar">
+    <div class="sb-top">
+      <div class="sb-brand">
+        <div class="sb-logo" id="sbLogo">PS</div>
+        <div><div class="sb-co" id="sbCo">ProScope</div><div class="sb-usr" id="sbUsr">–</div></div>
+      </div>
+      <button class="nq-btn" onclick="openNewJob()">＋ &nbsp;New Quote</button>
+      <div class="sb-search">
+        <input id="sbSrch" placeholder="Search jobs, customers…" oninput="doSearch(this.value)"/>
+        <div class="sb-sr" id="sbSR"></div>
+      </div>
+    </div>
+    <div class="sb-nav">
+      <div class="nb-lbl">Overview</div>
+      <div class="ni on" id="ni-dash" onclick="goPage('dashboard')"><span class="ico">📊</span>Dashboard<span class="badge" id="openBadge">0</span></div>
+      <div class="ni" id="ni-jobs" onclick="goPage('jobs')"><span class="ico">📋</span>All Jobs</div>
+      <div class="ni" id="ni-sched" onclick="goPage('scheduling')"><span class="ico">📅</span>Scheduling</div>
+      <div class="nb-lbl">Services</div>
+      <div class="ni" id="ni-maint" onclick="goPage('maintenance')"><span class="ico">🧹</span>Maintenance</div>
+      <div class="mq-list">
+        <div class="mq-item" onclick="quickMaint('Pressure Wash — Full Property')">🚿 Pressure Wash</div>
+        <div class="mq-item" onclick="quickMaint('Soft Wash — Roof')">💧 Soft Wash</div>
+        <div class="mq-item" onclick="quickMaint('Gutter Clean')">🪣 Gutter Clean</div>
+        <div class="mq-item" onclick="quickMaint('Fence Stain & Seal')">🚧 Fence Stain</div>
+        <div class="mq-item" onclick="quickMaint('Deck Stain & Seal')">🏗️ Deck Stain</div>
+        <div class="mq-item" onclick="quickMaint('Window Cleaning — Exterior')">🪟 Window Clean</div>
+        <div class="mq-item" onclick="quickMaint('Pool Service — One-Time')">🏊 Pool Service</div>
+        <div class="mq-item" onclick="quickMaint('Roof Inspection')">🏚️ Roof Inspect</div>
+        <div class="mq-item" onclick="quickMaint('Annual Property Inspection')">📋 Annual Plan</div>
+      </div>
+      <div class="nb-lbl">Reporting</div>
+      <div class="ni" id="ni-anal" onclick="goPage('analytics')"><span class="ico">📈</span>Analytics</div>
+      <div class="nb-lbl">System</div>
+      <div class="ni" id="ni-sett" onclick="goPage('settings')"><span class="ico">⚙️</span>Settings</div>
+    </div>
+    <div class="sb-bottom"><button class="sb-out" onclick="doLogout()">🚪 Sign Out</button></div>
+  </div>
+  <div class="main" id="mainArea"></div>
+</div>
+
+<script>
+'use strict';
+/* ═══════════════════════════════════════════════
+   PROSCOPE CRM — FULL REBUILD FROM SCRATCH
+   Author: Claude | No patches ever
+═══════════════════════════════════════════════ */
+const SVCS_META = {
+  fence:{name:'Fence, Gates & Walls',icon:'🚧',rate:26,unit:'Lin Ft'},
+  roofing:{name:'Roofing',icon:'🏚️',rate:5,unit:'Sq Ft'},
+  pool:{name:'Pool',icon:'🏊',rate:90,unit:'Sq Ft'},
+  deck:{name:'Deck',icon:'🏗️',rate:22,unit:'Sq Ft'},
+  windows:{name:'Windows',icon:'🪟',rate:450,unit:'Units'},
+  doors:{name:'Doors',icon:'🚪',rate:800,unit:'Units'},
+  concrete:{name:'Concrete',icon:'🪨',rate:8,unit:'Sq Ft'},
+  flooring:{name:'Floors & Stairs',icon:'🪵',rate:7,unit:'Sq Ft'},
+  painting:{name:'Painting',icon:'🎨',rate:3,unit:'Sq Ft'},
+  outdoor:{name:'Outdoor Structures',icon:'⛺',rate:35,unit:'Sq Ft'},
+  maintenance:{name:'Maintenance',icon:'🧹',rate:150,unit:'Services'}
+};
+const MAINT_ITEMS=['Pressure Wash — Full Property','Pressure Wash — Driveway Only','Pressure Wash — Fence','Soft Wash — Roof','Soft Wash — Siding','Gutter Clean','Gutter Guard Install','Fence Stain & Seal','Deck Stain & Seal','Window Cleaning — Exterior','Window Cleaning — Interior + Exterior','Pool Service — One-Time','Pool Service — Weekly Plan','Pool Service — Monthly Plan','Roof Inspection','Roof Inspection + Report','Touch-Up Paint','Annual Property Inspection','Pest Spray','Landscape Cleanup'];
+const MAINT_PLANS=['One-Time Service','Monthly Plan','Quarterly Plan','Semi-Annual Plan','Annual Contract','Emergency Call'];
+const STATUS_MAP={'Quoted':'s-q','Scheduled':'s-s','Active':'s-a','Complete':'s-c','Lost':'s-l','Reschedule':'s-r'};
+const SVC_COLORS={fence:'#f59e0b',roofing:'#ef4444',pool:'#0ea5e9',deck:'#8b5cf6',windows:'#06b6d4',doors:'#f97316',concrete:'#6b7280',flooring:'#d97706',painting:'#ec4899',outdoor:'#10b981',maintenance:'#14b8a6'};
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Math.round(n||0).toLocaleString('en-US');
+const esc=s=>(s||'').replace(/'/g,"\\'");
+const co=()=>{ try{return JSON.parse(localStorage.getItem('ps_company')||'null')||{name:'Andrew Mays Fencing',phone:'(972) 801-7000',email:'andrewmays87@gmail.com',address:'Little Elm, TX',color:'#7c3aed'};}catch{return{name:'ProScope',color:'#7c3aed'};} };
+const saveCo=c=>localStorage.setItem('ps_company',JSON.stringify(c));
+const users=()=>{ try{return JSON.parse(localStorage.getItem('ps_users')||'null')||[{id:'u1',name:'Demo User',email:'demo@proscope.com',pass:'demo123',role:'admin'},{id:'u2',name:'Field Tech',email:'tech@proscope.com',pass:'tech123',role:'tech'}];}catch{return[];} };
+const saveUsers=u=>localStorage.setItem('ps_users',JSON.stringify(u));
+const jobs=()=>{ try{return JSON.parse(localStorage.getItem('ps_jobs')||'[]');}catch{return[];} };
+const saveJobs=j=>localStorage.setItem('ps_jobs',JSON.stringify(j));
+const sess=()=>{ try{return JSON.parse(sessionStorage.getItem('ps_s')||'null');}catch{return null;} };
+const setSess=s=>sessionStorage.setItem('ps_s',JSON.stringify(s));
+const clearSess=()=>sessionStorage.removeItem('ps_s');
+const apiKey=()=>localStorage.getItem('ps_api_key')||'';
+const saveApiKey=k=>localStorage.setItem('ps_api_key',k);
+
+let curPage='dashboard';
+
+/* ── AUTH ── */
+function doLogin(){
+  const e=$('lE').value.trim().toLowerCase(), p=$('lP').value;
+  const u=users().find(x=>x.email.toLowerCase()===e&&x.pass===p);
+  if(!u){$('lErr').style.display='block';return;}
+  setSess({userId:u.id,name:u.name,role:u.role,t:Date.now()});
+  $('loginWrap').style.display='none';
+  $('crmShell').classList.add('v');
+  boot();
+}
+function doLogout(){if(!confirm('Sign out?'))return;clearSess();location.reload();}
+
+function boot(){
+  const s=sess(); if(!s){$('loginWrap').style.display='flex';$('crmShell').classList.remove('v');return;}
+  const c=co(); applyColor(c.color||'#7c3aed');
+  $('sbCo').textContent=c.name||'ProScope'; $('sbLogo').textContent=(c.name||'PS').slice(0,2).toUpperCase();
+  $('sbUsr').textContent=s.name; $('lMark').textContent=(c.name||'PS').slice(0,2).toUpperCase(); $('lBrand').textContent=c.name||'ProScope';
+  updBadge(); goPage('dashboard');
+}
+function applyColor(c){
+  document.documentElement.style.setProperty('--a',c);
+  document.documentElement.style.setProperty('--a2',shadeHex(c,-15));
+  document.documentElement.style.setProperty('--ag',c+'33');
+  document.documentElement.style.setProperty('--ah',c+'1a');
+}
+function shadeHex(h,p){const n=parseInt(h.slice(1),16);const r=Math.min(255,Math.max(0,(n>>16)+(p*2.55)|0));const g=Math.min(255,Math.max(0,((n>>8)&0xff)+(p*2.55)|0));const b=Math.min(255,Math.max(0,(n&0xff)+(p*2.55)|0));return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+function updBadge(){const j=jobs();const open=j.filter(x=>x.status==='Quoted'||x.status==='Active').length;const b=$('openBadge');if(b)b.textContent=open;}
+
+/* ── NAVIGATION ── */
+function goPage(pg,data){
+  curPage=pg;
+  ['dash','jobs','sched','maint','anal','sett'].forEach(id=>{const e=$('ni-'+id);if(e)e.className='ni';});
+  const key=pg==='dashboard'?'dash':pg==='jobs'?'jobs':pg==='scheduling'?'sched':pg==='maintenance'?'maint':pg==='analytics'?'anal':pg==='settings'?'sett':null;
+  if(key&&$('ni-'+key))$('ni-'+key).className='ni on';
+  const MA=$('mainArea');if(!MA)return;
+  MA.scrollTop=0;
+  switch(pg){
+    case 'dashboard': renderDash(); break;
+    case 'jobs': renderJobs(); break;
+    case 'scheduling': renderSched(); break;
+    case 'maintenance': renderMaint(data); break;
+    case 'analytics': renderAnalytics(); break;
+    case 'settings': renderSettings(); break;
+    case 'job-detail': renderJobDetail(data); break;
+  }
+}
+
+/* ── DASHBOARD ── */
+function renderDash(){
+  const jj=jobs();
+  const total=jj.reduce((s,j)=>s+(j.total||0),0);
+  const open=jj.filter(j=>j.status==='Quoted'||j.status==='Active').length;
+  const complete=jj.filter(j=>j.status==='Complete').length;
+  const thisMonth=jj.filter(j=>{const d=new Date(j.createdAt||0);return d.getMonth()===new Date().getMonth()&&d.getFullYear()===new Date().getFullYear();}).length;
+  const buckets={Quoted:[],Scheduled:[],Active:[],Complete:[]};
+  jj.slice(0,30).forEach(j=>{if(buckets[j.status])buckets[j.status].push(j);});
+  $('mainArea').innerHTML=`
+  <div class="mtb"><span class="mtb-title">Dashboard</span><div class="mtb-actions"><button class="tb-btn pri" onclick="openNewJob()">＋ New Quote</button></div></div>
+  <div class="pb">
+    <div class="kpi-row">
+      <div class="kpi acc"><div class="kpi-lbl">Total Revenue</div><div class="kpi-val">${money(total)}</div><div class="kpi-sub">All time</div></div>
+      <div class="kpi"><div class="kpi-lbl">Total Jobs</div><div class="kpi-val">${jj.length}</div><div class="kpi-sub">${thisMonth} this month</div></div>
+      <div class="kpi"><div class="kpi-lbl">Open</div><div class="kpi-val">${open}</div><div class="kpi-sub">Quoted + Active</div></div>
+      <div class="kpi"><div class="kpi-lbl">Complete</div><div class="kpi-val">${complete}</div><div class="kpi-sub">All time</div></div>
+    </div>
+    <div class="sec-lbl" style="margin-bottom:10px">Pipeline</div>
+    <div class="pipe-cols">
+      ${['Quoted','Scheduled','Active','Complete'].map(st=>{const clr=st==='Complete'?'#059669':st==='Active'?'var(--a)':st==='Scheduled'?'#0284c7':'#d97706';const bg=st==='Complete'?'rgba(16,185,129,.15)':st==='Active'?'rgba(124,58,237,.15)':st==='Scheduled'?'rgba(14,165,233,.15)':'rgba(245,158,11,.15)';return`<div class="pc"><div class="pc-hdr"><div class="pc-nm">${st}</div><div class="pc-bd" style="background:${bg};color:${clr}">${(buckets[st]||[]).length}</div></div>${(buckets[st]||[]).slice(0,4).map(j=>`<div class="pc-card" onclick="goPage('job-detail','${j.id}')"><div class="pc-card-nm">${j.custName||'—'}</div><div class="pc-card-inf">${(j.services||[]).map(s=>SVCS_META[s]?.icon||'').join('')} ${j.code||''}</div><div class="pc-card-tot">${money(j.total)}</div></div>`).join('')}</div>`;}).join('')}
+    </div>
+    <div class="sec-lbl" style="margin-bottom:10px">Recent Jobs</div>
+    <div class="jtable">${jj.length?jj.slice(0,8).map(j=>jtRow(j)).join(''):'<div class="empty-st"><div class="empty-ico">📋</div><div class="empty-tx">No jobs yet</div><div class="empty-sub">Create your first quote</div></div>'}</div>
+  </div>`;
+}
+
+function jtRow(j){return`<div class="jt-r fi" onclick="goPage('job-detail','${j.id}')"><div class="jt-code">${j.code||'—'}</div><div><div class="jt-nm">${j.custName||'—'}</div><div class="jt-sub">${j.custAddr||''}</div></div><div><span class="sbadge ${STATUS_MAP[j.status]||'s-q'}">${j.status||'Quoted'}</span></div><div class="jt-tot">${money(j.total)}</div><div class="jt-dt">${j.createdAt?new Date(j.createdAt).toLocaleDateString():'—'}</div><div style="font-size:16px">${(j.services||[]).map(s=>SVCS_META[s]?.icon||'').join('')}</div></div>`;}
+
+/* ── JOBS ── */
+function renderJobs(filt,srch){
+  const jj=jobs();
+  $('mainArea').innerHTML=`
+  <div class="mtb"><span class="mtb-title">All Jobs</span><div class="mtb-actions"><button class="tb-btn pri" onclick="openNewJob()">＋ New Quote</button></div></div>
+  <div class="pb">
+    <div class="filt-row">
+      ${['All','Quoted','Scheduled','Active','Complete','Lost','Reschedule'].map(s=>`<div class="fp${(!filt&&s==='All')||(filt===s)?' on':''}" onclick="renderJobs('${s==='All'?'':s}')">${s}</div>`).join('')}
+      <input class="srch-inp" placeholder="Search name, address, code, phone…" oninput="renderJobs('${filt||''}',this.value)" value="${srch||''}"/>
+    </div>
+    <div class="jtable">
+      <div class="jt-hd"><div>Code</div><div>Customer</div><div>Status</div><div>Total</div><div>Date</div><div>Services</div></div>
+      ${filtJ(jj,filt,srch).map(j=>jtRow(j)).join('')||'<div class="empty-st"><div class="empty-ico">🔍</div><div class="empty-tx">No results</div></div>'}
+    </div>
+  </div>`;
+}
+function filtJ(jj,f,q){
+  let r=jj;
+  if(f)r=r.filter(j=>j.status===f);
+  if(q){const ql=q.toLowerCase();r=r.filter(j=>(j.custName||'').toLowerCase().includes(ql)||(j.custAddr||'').toLowerCase().includes(ql)||(j.code||'').toLowerCase().includes(ql)||(j.custPhone||'').includes(ql));}
+  return r;
+}
+
+/* ── SEARCH ── */
+function doSearch(q){
+  const sr=$('sbSR'); if(!q||q.length<2){sr.style.display='none';return;}
+  const ql=q.toLowerCase();
+  const res=jobs().filter(j=>(j.custName||'').toLowerCase().includes(ql)||(j.custAddr||'').toLowerCase().includes(ql)||(j.code||'').toLowerCase().includes(ql)||(j.custPhone||'').includes(ql)).slice(0,7);
+  if(!res.length){sr.style.display='none';return;}
+  sr.style.display='block';
+  sr.innerHTML=res.map(j=>`<div class="sr-item" onclick="goPage('job-detail','${j.id}');$('sbSR').style.display='none'"><div class="sr-nm">${j.code} — ${j.custName||'—'}</div><div class="sr-info">${j.custAddr||''} · ${money(j.total)} · ${j.status}</div></div>`).join('');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#sbSrch')&&!e.target.closest('#sbSR')){const s=$('sbSR');if(s)s.style.display='none';}});
+
+/* ── JOB DETAIL ── */
+function renderJobDetail(jobId){
+  const jj=jobs(); const j=jj.find(x=>x.id===jobId);
+  if(!j){goPage('jobs');return;}
+  const ss=j.svcState||{}; const svcs=j.services||[];
+  let sub=0;
+  svcs.forEach(id=>{const st=ss[id]||{};const m=SVCS_META[id];sub+=(id==='maintenance'?parseFloat(st.opts?.price||m.rate)*(parseInt(st.opts?.qty)||1):id==='windows'?m.rate*(parseInt(st.opts?.qty)||1):(st.totalFt||0)*m.rate)+(st.defects||[]).reduce((s,d)=>s+(d.cost||0),0);});
+  const mk=j.markup||0,tx=j.tax||0,dc=j.discount||0,dep=j.deposit||50;
+  const final=sub*(1+mk/100)*(1+tx/100)-dc, depAmt=final*(dep/100), bal=final-depAmt;
+  const c=co();
+  $('mainArea').innerHTML=`
+  <div class="mtb">
+    <button class="tb-btn sec" onclick="goPage('jobs')" style="font-size:12px">← Back</button>
+    <span class="mtb-title" style="font-size:16px">${j.code} — ${j.custName||''}</span>
+    <div class="mtb-actions"><button class="tb-btn sec" onclick="editJobStatus('${jobId}')">Edit Status</button></div>
+  </div>
+  <div class="pb">
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-lbl">Customer</div><div class="kpi-val" style="font-size:18px">${j.custName||'—'}</div><div class="kpi-sub">${j.custPhone||''}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Address</div><div class="kpi-val" style="font-size:14px;line-height:1.3">${j.custAddr||'—'}</div><div class="kpi-sub">${j.type==='com'?'Commercial':'Residential'}</div></div>
+      <div class="kpi acc"><div class="kpi-lbl">Total</div><div class="kpi-val">${money(final)}</div><div class="kpi-sub">Deposit: ${money(depAmt)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Created</div><div class="kpi-val" style="font-size:16px">${j.createdAt?new Date(j.createdAt).toLocaleDateString():'—'}</div><div class="kpi-sub">by ${j.createdBy||'—'}</div></div>
+    </div>
+    <div class="sec-lbl">Update Status</div>
+    <div class="stat-row">
+      ${['Quoted','Scheduled','Active','Complete','Lost','Reschedule'].map(s=>`<button class="stat-btn2${j.status===s?' on':''}" onclick="updateStatus('${jobId}','${s}',this)">${s}</button>`).join('')}
+    </div>
+    <div class="divider"></div>
+    <div class="sec-lbl">Services</div>
+    ${svcs.map(id=>{const m=SVCS_META[id],st=ss[id]||{};const b=id==='maintenance'?parseFloat(st.opts?.price||m.rate)*(parseInt(st.opts?.qty)||1):id==='windows'?m.rate*(parseInt(st.opts?.qty)||1):(st.totalFt||0)*m.rate;const dc2=(st.defects||[]).reduce((s,d)=>s+(d.cost||0),0);const tot=b+dc2;return`<div class="svc-row-det"><div class="svc-row-hdr"><div class="svc-row-nm">${m.icon} ${m.name}</div><div class="svc-row-tot">${money(tot)}</div></div><div class="svc-det-info">${[st.opts?.job,st.opts?.subcat,st.opts?.type,st.totalFt>0?st.totalFt+' '+m.unit:null,st.opts?.plan].filter(Boolean).join(' · ')}</div>${(st.defects||[]).length?`<div class="svc-chips">${(st.defects||[]).map(d=>`<span class="s-chip">${d.emoji||d.e} ${d.name} — ${money(d.cost)}</span>`).join('')}</div>`:''}</div>`;}).join('')}
+    <div class="divider"></div>
+    <div class="sec-lbl">Quote Document</div>
+    ${buildQDocHtml(j)}
+    <div class="send-row">
+      <button class="qsb pri" onclick="sendJobQ('${jobId}','sms')">💬 Text</button>
+      <button class="qsb pri" onclick="sendJobQ('${jobId}','email')">📧 Email</button>
+      <button class="qsb sec" onclick="window.print()">🖨️ Print</button>
+    </div>
+    <div class="qsr" id="qsr"></div>
+  </div>`;
+}
+
+function buildQDocHtml(j){
+  const c=co(); const ss=j.svcState||{}; const svcs=j.services||[];
+  let sub=0, svcsH='';
+  svcs.forEach(id=>{
+    const m=SVCS_META[id],st=ss[id]||{};
+    const b=id==='maintenance'?parseFloat(st.opts?.price||m.rate)*(parseInt(st.opts?.qty)||1):id==='windows'?m.rate*(parseInt(st.opts?.qty)||1):(st.totalFt||0)*m.rate;
+    const dc2=(st.defects||[]).reduce((s,d)=>s+(d.cost||0),0),tot=b+dc2;sub+=tot;
+    const det=[st.opts?.job,st.opts?.subcat&&st.opts.subcat!==''?'('+st.opts.subcat+')':null,st.opts?.type,st.totalFt>0?st.totalFt+' '+m.unit:null,st.opts?.plan,st.opts?.notes].filter(Boolean).join(' · ');
+    const chips=(st.defects||[]).map(d=>`<span class="qdoc-chip">${d.emoji||d.e} ${d.name} — ${money(d.cost)}</span>`).join('');
+    svcsH+=`<div class="qdoc-sb"><div class="qdoc-sh"><div class="qdoc-sn">${m.icon} ${m.name}</div><div class="qdoc-sa">${money(tot)}</div></div><div class="qdoc-sd">${det}${chips?`<div class="qdoc-chips">${chips}</div>`:''}</div></div>`;
+  });
+  const mk=j.markup||0,tx=j.tax||0,dc=j.discount||0,dep=j.deposit||50;
+  const wm=sub*(1+mk/100),wt=wm*(1+tx/100),final=wt-dc,depAmt=final*(dep/100),bal=final-depAmt;
+  const date=j.createdAt?new Date(j.createdAt).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';
+  return`<div class="qdoc"><div class="qdoc-hdr"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="qdoc-co">${c.name||'ProScope'}</div><div class="qdoc-ci">${[c.phone,c.email,c.address].filter(Boolean).join(' · ')}${c.license?' · Lic# '+c.license:''}</div></div><div style="font-size:26px;opacity:.35">🏗️</div></div></div>
+  <div class="qdoc-acc"></div>
+  <div class="qdoc-meta"><div><div class="qdoc-code">Quote ${j.code||''}</div><div class="qdoc-date">${date}</div></div><div><div class="qdoc-cln">${j.custName||'—'}</div><div class="qdoc-cli">${[j.custPhone,j.custEmail].filter(Boolean).join(' · ')}</div><div class="qdoc-cli">${j.custAddr||''}</div></div></div>
+  <div class="qdoc-body"><div class="qdoc-sl">Project Scope</div>${svcsH}
+  <div class="qdoc-tots">
+    ${mk>0?`<div class="qdoc-tr"><span>Subtotal</span><span class="v">${money(sub)}</span></div><div class="qdoc-tr"><span>Markup (${mk}%)</span><span class="v">${money(sub*mk/100)}</span></div>`:'' }
+    ${tx>0?`<div class="qdoc-tr"><span>Tax (${tx}%)</span><span class="v">${money(wm*tx/100)}</span></div>`:''}
+    ${dc>0?`<div class="qdoc-tr"><span>Discount</span><span class="v" style="color:var(--grn)">-${money(dc)}</span></div>`:''}
+  </div>
+  <div class="qdoc-grand"><div class="qdoc-gl">TOTAL ESTIMATE</div><div class="qdoc-gv">${money(final)}</div></div>
+  <div class="qdoc-dep"><div><div class="qdoc-dl">Deposit (${dep}%)</div><div style="font-size:10px;color:#15803d;margin-top:1px">Balance on completion: ${money(bal)}</div></div><div class="qdoc-dv">${money(depAmt)}</div></div>
+  </div><div class="qdoc-ft">Valid 30 days. ${dep}% deposit required to schedule. All work by licensed &amp; insured contractors. Thank you for choosing ${c.name||'ProScope'}.</div></div>`;
+}
+
+function updateStatus(jobId,status,btn){
+  document.querySelectorAll('.stat-btn2').forEach(b=>b.classList.remove('on')); btn.classList.add('on');
+  const jj=jobs(); const j=jj.find(x=>x.id===jobId); if(!j)return;
+  j.status=status; j.updatedAt=new Date().toISOString(); saveJobs(jj); updBadge();
+}
+
+function sendJobQ(jobId,method){
+  const jj=jobs(); const j=jj.find(x=>x.id===jobId); if(!j)return;
+  const c=co(); const name=(j.custName||'').split(' ')[0]||'there';
+  const msg=`Hi ${name}, your quote from ${c.name||'ProScope'} is ready: ${money(j.total)}. We'll be in touch to schedule. Thanks!`;
+  const sr=$('qsr');
+  if(method==='sms'&&j.custPhone){window.open(`sms:${j.custPhone}?body=${encodeURIComponent(msg)}`);if(sr){sr.className='qsr ok';sr.style.display='block';sr.textContent='✅ Text opened for '+j.custPhone;}}
+  else if(method==='email'&&j.custEmail){window.open(`mailto:${j.custEmail}?subject=Your Quote from ${c.name||'ProScope'}&body=${encodeURIComponent(msg)}`);if(sr){sr.className='qsr ok';sr.style.display='block';sr.textContent='✅ Email opened for '+j.custEmail;}}
+  else{if(sr){sr.className='qsr err';sr.style.display='block';sr.textContent=`No ${method==='sms'?'phone':'email'} on file`;}}
+}
+
+/* ── NEW JOB (simple modal form → saves to DB) ── */
+function openNewJob(){
+  const html=`
+  <div style="position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px" onclick="if(event.target===this)this.remove()">
+  <div style="background:var(--bg2);border-radius:14px;padding:24px;max-width:560px;width:100%;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><span style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--tx)">New Quote</span><button onclick="this.closest('[style*=fixed]').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--tx3)">✕</button></div>
+    <div class="fg2">
+      <div class="ff"><label>First Name *</label><input id="nj-fn" placeholder="Jane"/></div>
+      <div class="ff"><label>Last Name</label><input id="nj-ln" placeholder="Smith"/></div>
+    </div>
+    <div class="fg2">
+      <div class="ff"><label>Phone</label><input id="nj-ph" type="tel" placeholder="(555) 000-0000"/></div>
+      <div class="ff"><label>Email</label><input id="nj-em" type="email" placeholder="jane@email.com"/></div>
+    </div>
+    <div class="ff"><label>Property Address</label><input id="nj-ad" placeholder="Full address"/></div>
+    <div class="ff"><label>Services Needed</label><select id="nj-sv" multiple style="height:120px;font-size:12px">${Object.entries(SVCS_META).map(([k,v])=>`<option value="${k}">${v.icon} ${v.name}</option>`).join('')}</select><div style="font-size:10px;color:var(--tx3);margin-top:3px">Hold Ctrl/Cmd to select multiple</div></div>
+    <div class="fg3">
+      <div class="ff"><label>Markup %</label><input id="nj-mk" type="number" value="20"/></div>
+      <div class="ff"><label>Tax %</label><input id="nj-tx" type="number" value="0"/></div>
+      <div class="ff"><label>Deposit %</label><input id="nj-dp" type="number" value="50"/></div>
+    </div>
+    <div class="ff"><label>Notes</label><textarea id="nj-no" style="min-height:60px" placeholder="Additional notes…"></textarea></div>
+    <button onclick="saveNewJob()" style="width:100%;padding:13px;border-radius:10px;border:none;background:var(--a);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;cursor:pointer;margin-top:4px">Create Job →</button>
+    <div id="nj-err" style="color:var(--red);font-size:12px;text-align:center;margin-top:8px;display:none"></div>
+  </div></div>`;
+  document.body.insertAdjacentHTML('beforeend',html);
+}
+
+function saveNewJob(){
+  const fn=($('nj-fn')?.value||'').trim(); const ad=($('nj-ad')?.value||'').trim();
+  const errEl=$('nj-err');
+  if(!fn){if(errEl){errEl.style.display='block';errEl.textContent='First name required';}return;}
+  const svSel=Array.from($('nj-sv')?.selectedOptions||[]).map(o=>o.value);
+  const code='PS-'+Date.now().toString().slice(-5);
+  const ln=($('nj-ln')?.value||'').trim();
+  const jRec={
+    id:'J'+Date.now(), code, status:'Quoted',
+    custName:(fn+' '+ln).trim(), custFirst:fn, custLast:ln,
+    custPhone:$('nj-ph')?.value?.trim()||'', custEmail:$('nj-em')?.value?.trim()||'',
+    custAddr:ad, type:'res', services:svSel,
+    svcState:{}, total:0,
+    markup:parseFloat($('nj-mk')?.value)||20,
+    tax:parseFloat($('nj-tx')?.value)||0,
+    discount:0, deposit:parseFloat($('nj-dp')?.value)||50,
+    notes:$('nj-no')?.value?.trim()||'',
+    createdAt:new Date().toISOString(), createdBy:sess()?.name||'CRM'
+  };
+  const jj=jobs(); jj.unshift(jRec); saveJobs(jj); updBadge();
+  document.querySelector('[style*=position:fixed]')?.remove();
+  goPage('job-detail',jRec.id);
+}
+
+/* ── SCHEDULING ── */
+function renderSched(){
+  const jj=jobs().filter(j=>j.status==='Scheduled'||j.status==='Active');
+  $('mainArea').innerHTML=`
+  <div class="mtb"><span class="mtb-title">Scheduling</span><div class="mtb-actions"><button class="tb-btn pri" onclick="openNewJob()">＋ New Job</button></div></div>
+  <div class="pb">
+    <div class="kpi-row" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="kpi"><div class="kpi-lbl">Scheduled</div><div class="kpi-val">${jj.filter(j=>j.status==='Scheduled').length}</div></div>
+      <div class="kpi acc"><div class="kpi-lbl">Active Now</div><div class="kpi-val">${jj.filter(j=>j.status==='Active').length}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Est. Revenue</div><div class="kpi-val">${money(jj.reduce((s,j)=>s+(j.total||0),0))}</div></div>
+    </div>
+    <div class="sec-lbl" style="margin-bottom:8px">Upcoming Jobs</div>
+    <div class="sched-upcoming">
+      ${jj.length?jj.map(j=>`<div class="sched-r" onclick="goPage('job-detail','${j.id}')">
+        <div style="min-width:90px"><span class="sbadge ${STATUS_MAP[j.status]||'s-q'}">${j.status}</span></div>
+        <div style="flex:1"><div class="sched-nm">${j.custName||'—'}</div><div class="sched-inf">${(j.services||[]).map(s=>SVCS_META[s]?.icon||'').join(' ')} ${j.custAddr||''}</div></div>
+        <div class="sched-tot">${money(j.total)}</div>
+      </div>`).join(''):`<div class="empty-st"><div class="empty-ico">📅</div><div class="empty-tx">No scheduled jobs</div><div class="empty-sub">Set jobs to "Scheduled" status to see them here</div></div>`}
+    </div>
+  </div>`;
+}
+
+/* ── MAINTENANCE ── */
+function renderMaint(preselect){
+  const jj=jobs().filter(j=>(j.services||[]).includes('maintenance'));
+  $('mainArea').innerHTML=`
+  <div class="mtb"><span class="mtb-title">Maintenance</span><div class="mtb-actions"><button class="tb-btn pri" onclick="saveMaintJob()">＋ Add Job</button></div></div>
+  <div class="pb">
+    <div class="maint-form-card">
+      <div class="mfc-title">Quick Add Maintenance Job</div>
+      <div class="fg2">
+        <div class="ff"><label>Customer Name *</label><input id="mj-nm" placeholder="Jane Smith"/></div>
+        <div class="ff"><label>Phone</label><input id="mj-ph" type="tel" placeholder="(555) 000-0000"/></div>
+      </div>
+      <div class="ff"><label>Address</label><input id="mj-ad" placeholder="Property address"/></div>
+      <div class="ff"><label>Service Type *</label>
+        <select id="mj-sv"><option value="">— Select service —</option>${MAINT_ITEMS.map(t=>`<option${t===preselect?' selected':''}>${t}</option>`).join('')}</select>
+      </div>
+      <div class="fg3">
+        <div class="ff"><label>Frequency</label><select id="mj-pl">${MAINT_PLANS.map(t=>`<option>${t}</option>`).join('')}</select></div>
+        <div class="ff"><label>Price $</label><input id="mj-pr" type="number" placeholder="150"/></div>
+        <div class="ff"><label>Schedule Date</label><input id="mj-dt" type="date" value="${new Date().toISOString().slice(0,10)}"/></div>
+      </div>
+      <div class="ff"><label>Notes</label><textarea id="mj-no" style="min-height:60px" placeholder="Special instructions…"></textarea></div>
+      <button class="save-btn" onclick="saveMaintJob()">Add Maintenance Job</button>
+      <div id="mj-ok" style="color:var(--grn);font-size:12px;text-align:center;margin-top:7px;display:none"></div>
+    </div>
+    <div class="maint-quick-btns">
+      ${['Pressure Wash','Soft Wash','Gutter Clean','Fence Stain','Deck Stain','Window Clean','Pool Service','Roof Inspect','Annual Plan'].map(t=>`<button class="mqb" onclick="$('mj-sv').value=MAINT_ITEMS.find(x=>x.includes('${t.split(' ')[0]}'))||'';$('mj-sv').scrollIntoView()">${t}</button>`).join('')}
+    </div>
+    <div class="sec-lbl">Maintenance Jobs (${jj.length})</div>
+    <div class="jtable">
+      ${jj.length?jj.map(j=>{const svc=j.svcState?.maintenance?.opts;return`<div class="jt-r" onclick="goPage('job-detail','${j.id}')"><div class="jt-code">${j.code||'—'}</div><div><div class="jt-nm">${j.custName||'—'}</div><div class="jt-sub">${svc?.type||''} · ${svc?.plan||''}</div></div><div><span class="sbadge ${STATUS_MAP[j.status]||'s-q'}">${j.status}</span></div><div class="jt-tot">${money(j.total)}</div><div class="jt-dt">${j.createdAt?new Date(j.createdAt).toLocaleDateString():'—'}</div><div></div></div>`;}).join(''):`<div class="empty-st"><div class="empty-ico">🧹</div><div class="empty-tx">No maintenance jobs</div><div class="empty-sub">Add one above</div></div>`}
+    </div>
+  </div>`;
+}
+
+function quickMaint(type){
+  goPage('maintenance',type);
+}
+
+function saveMaintJob(){
+  const nm=($('mj-nm')?.value||'').trim();
+  const sv=$('mj-sv')?.value||'';
+  if(!nm){ const o=$('mj-ok');if(o){o.style.display='block';o.style.color='var(--red)';o.textContent='Customer name required';}return; }
+  if(!sv){ const o=$('mj-ok');if(o){o.style.display='block';o.style.color='var(--red)';o.textContent='Select a service type';}return; }
+  const price=parseFloat($('mj-pr')?.value)||150;
+  const code='PS-'+Date.now().toString().slice(-5);
+  const jRec={
+    id:'J'+Date.now(), code, status:'Quoted', type:'res',
+    custName:nm, custPhone:$('mj-ph')?.value?.trim()||'', custEmail:'',
+    custAddr:$('mj-ad')?.value?.trim()||'', services:['maintenance'],
+    svcState:{maintenance:{totalFt:0,defects:[],annos:[],imgB64:'',imgMime:'image/jpeg',imgLoaded:false,opts:{type:sv,plan:$('mj-pl')?.value||'One-Time Service',price,qty:1,notes:$('mj-no')?.value?.trim()||''}}},
+    total:price, markup:0, tax:0, discount:0, deposit:50,
+    schedDate:$('mj-dt')?.value||'',
+    createdAt:new Date().toISOString(), createdBy:sess()?.name||'CRM'
+  };
+  const jj=jobs(); jj.unshift(jRec); saveJobs(jj); updBadge();
+  const o=$('mj-ok');if(o){o.style.display='block';o.style.color='var(--grn)';o.textContent='✅ Job saved! View in All Jobs.';}
+  // Reset form
+  ['mj-nm','mj-ph','mj-ad','mj-pr','mj-no'].forEach(id=>{const e=$(id);if(e)e.value='';});
+  const ms=$('mj-sv');if(ms)ms.value='';
+}
+
+/* ── ANALYTICS ── */
+function renderAnalytics(){
+  const jj=jobs();
+  const svcRev={};Object.keys(SVCS_META).forEach(k=>svcRev[k]=0);
+  jj.forEach(j=>{
+    const ss=j.svcState||{};
+    (j.services||[]).forEach(id=>{
+      const m=SVCS_META[id],st=ss[id]||{};
+      const b=id==='maintenance'?parseFloat(st.opts?.price||m.rate)*(parseInt(st.opts?.qty)||1):id==='windows'?m.rate*(parseInt(st.opts?.qty)||1):(st.totalFt||0)*m.rate;
+      svcRev[id]=(svcRev[id]||0)+b+(st.defects||[]).reduce((s,d)=>s+(d.cost||0),0);
+    });
+  });
+  const maxRev=Math.max(1,...Object.values(svcRev));
+  const total=jj.reduce((s,j)=>s+(j.total||0),0);
+  const avg=jj.length?total/jj.length:0;
+  const custMap={};
+  jj.forEach(j=>{if(!j.custName)return;if(!custMap[j.custName])custMap[j.custName]={total:0,jobs:0};custMap[j.custName].total+=(j.total||0);custMap[j.custName].jobs++;});
+  const topCust=Object.entries(custMap).sort((a,b)=>b[1].total-a[1].total).slice(0,5);
+  const topSvc=Object.entries(svcRev).sort((a,b)=>b[1]-a[1])[0];
+
+  // Build SVG bar chart
+  const SIDS=Object.keys(SVCS_META);
+  const bw=36, gap=10, h=140, pw=SIDS.length*(bw+gap);
+  const bars=SIDS.map((id,i)=>{
+    const val=svcRev[id]; const bh=Math.round((val/maxRev)*h)||2;
+    const x=i*(bw+gap); const clr=SVC_COLORS[id]||'var(--a)';
+    const m=SVCS_META[id];
+    return`<g class="bar-group" transform="translate(${x},0)" onclick="renderJobs('','${m.name}')"><rect x="0" y="${h-bh}" width="${bw}" height="${bh}" rx="4" fill="${clr}" opacity=".85"/><text x="${bw/2}" y="${h-bh-5}" text-anchor="middle" class="val">${val>0?money(val):''}</text><text x="${bw/2}" y="${h+14}" text-anchor="middle">${m.icon}</text><text x="${bw/2}" y="${h+24}" text-anchor="middle">${m.name.split(/[\s\/]/)[0]}</text></g>`;
+  }).join('');
+
+  $('mainArea').innerHTML=`
+  <div class="mtb"><span class="mtb-title">Analytics</span></div>
+  <div class="pb">
+    <div class="kpi-row">
+      <div class="kpi acc"><div class="kpi-lbl">Total Revenue</div><div class="kpi-val">${money(total)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Total Jobs</div><div class="kpi-val">${jj.length}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Avg Job</div><div class="kpi-val">${money(avg)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Top Service</div><div class="kpi-val" style="font-size:16px">${topSvc?SVCS_META[topSvc[0]]?.icon+' '+SVCS_META[topSvc[0]]?.name.split(' ')[0]:'—'}</div><div class="kpi-sub">${topSvc?money(topSvc[1]):''}</div></div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Revenue by Service</div>
+      ${jj.length?`<div style="overflow-x:auto"><svg class="svg-chart" viewBox="0 0 ${pw} ${h+35}" height="${h+35}" style="min-width:${pw}px">${bars}</svg></div>`:'<div style="text-align:center;padding:30px;color:var(--tx3);font-size:13px">No job data yet — create quotes to see analytics</div>'}
+    </div>
+    <div class="sec-lbl" style="margin-bottom:8px">Top Customers</div>
+    <div class="top-cust">
+      ${topCust.length?topCust.map(([n,d],i)=>`<div class="tc-r"><div class="tc-rank">${i+1}</div><div class="tc-inf"><div class="tc-nm">${n}</div><div class="tc-jbs">${d.jobs} job${d.jobs>1?'s':''}</div></div><div class="tc-tot">${money(d.total)}</div></div>`).join(''):`<div class="empty-st"><div class="empty-ico">👥</div><div class="empty-tx">No customer data yet</div></div>`}
+    </div>
+  </div>`;
+}
+
+/* ── SETTINGS ── */
+function renderSettings(){
+  const c=co(); const uu=users();
+  $('mainArea').innerHTML=`
+  <div class="mtb"><span class="mtb-title">Settings</span></div>
+  <div class="pb">
+    <div class="settings-grid">
+      <div class="ss">
+        <div class="ss-title">🏢 Company Info</div>
+        <div class="ff"><label>Company Name</label><input id="sCo" value="${c.name||''}"/></div>
+        <div class="ff"><label>Phone</label><input id="sPh" value="${c.phone||''}"/></div>
+        <div class="ff"><label>Email</label><input id="sEm" value="${c.email||''}"/></div>
+        <div class="ff"><label>Address</label><input id="sAd" value="${c.address||''}"/></div>
+        <div class="ff"><label>License #</label><input id="sLic" value="${c.license||''}"/></div>
+        <button class="save-btn" onclick="saveCmp()">Save Company Info</button>
+        <div style="margin-top:14px"><div class="ss-title" style="margin-bottom:8px">🔑 API Key (AI Detection)</div>
+        <div style="font-size:11px;color:var(--tx3);margin-bottom:7px">Required for AI photo scanning in the Field App</div>
+        <div class="api-row"><input type="password" id="sApi" placeholder="sk-ant-api03-…" value="${apiKey()||''}"/><button class="api-save-btn" onclick="saveSApi()">Save</button></div></div>
+      </div>
+      <div class="ss">
+        <div class="ss-title">🎨 Brand Color</div>
+        <div class="color-swatches" id="swatches">
+          ${['#7c3aed','#2563eb','#059669','#dc2626','#d97706','#db2777','#0891b2','#4338ca','#374151'].map(cl=>`<div class="sw${(c.color||'#7c3aed')===cl?' on':''}" style="background:${cl}" onclick="setClr('${cl}')"></div>`).join('')}
+        </div>
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:12px">
+          <input type="color" id="custClr" value="${c.color||'#7c3aed'}" onchange="setClr(this.value)" style="width:38px;height:30px;border-radius:7px;border:1.5px solid var(--brd2);cursor:pointer;padding:2px"/>
+          <label style="font-size:12px;color:var(--tx2);font-weight:600">Custom color</label>
+        </div>
+        <div style="font-size:11px;color:var(--tx3)">Color applies to sidebar, buttons, and quote accents.</div>
+      </div>
+      <div class="ss" style="grid-column:span 2">
+        <div class="ss-title">👥 Team Members</div>
+        <table class="users-tbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody id="usersTbl">
+          ${uu.map((u,i)=>`<tr><td>${u.name}</td><td>${u.email}</td><td><span style="padding:2px 7px;border-radius:99px;font-size:10px;font-weight:800;background:${u.role==='admin'?'rgba(124,58,237,.12)':'rgba(14,165,233,.12)'};color:${u.role==='admin'?'var(--a)':'#0284c7'}">${u.role}</span></td><td>${u.id!=='u1'?`<button onclick="rmUsr(${i})" style="font-size:11px;color:var(--red);background:none;border:none;cursor:pointer">Remove</button>`:''}</td></tr>`).join('')}
+        </tbody></table>
+        <div class="add-usr-form">
+          <div class="ff" style="margin-bottom:0"><label>Name</label><input id="nUn" placeholder="Full Name"/></div>
+          <div class="ff" style="margin-bottom:0"><label>Email</label><input id="nUe" type="email" placeholder="email@co.com"/></div>
+          <div class="ff" style="margin-bottom:0"><label>Password</label><input id="nUp" type="password" placeholder="password"/></div>
+          <button onclick="addUsr()" style="padding:9px 14px;background:var(--a);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;margin-top:18px;white-space:nowrap">＋ Add</button>
+        </div>
+      </div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--brd);border-radius:11px;padding:16px;margin-top:14px">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;color:var(--tx);margin-bottom:10px">💾 Backend & Data Management</div>
+      <div style="font-size:13px;color:var(--tx2);line-height:1.7">
+        <p style="margin-bottom:8px"><strong>Current storage:</strong> Browser localStorage — data is on this device/browser only. Jobs sync between App and CRM only on the same browser.</p>
+        <p style="margin-bottom:8px"><strong>To manage clients across devices</strong> (phone + desktop + multiple staff): You need a real backend database. The best path: <strong>Supabase</strong> (free tier) + <strong>Vercel</strong> hosting. A developer can wire this up in 1-2 days ($500-$1,500 on Upwork).</p>
+        <p style="margin-bottom:8px"><strong>To export your current data:</strong></p>
+      </div>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:8px">
+        <button onclick="exportData()" class="tb-btn sec">📥 Export All Jobs (JSON)</button>
+        <button onclick="importData()" class="tb-btn sec">📤 Import Jobs (JSON)</button>
+        <button onclick="if(confirm('Clear ALL jobs? This cannot be undone.')){localStorage.removeItem(\'ps_jobs\');renderSettings();}" class="tb-btn sec" style="color:var(--red);border-color:rgba(239,68,68,.3)">🗑 Clear All Jobs</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function saveCmp(){
+  const c=co();
+  c.name=$('sCo')?.value?.trim()||c.name; c.phone=$('sPh')?.value?.trim()||'';
+  c.email=$('sEm')?.value?.trim()||''; c.address=$('sAd')?.value?.trim()||''; c.license=$('sLic')?.value?.trim()||'';
+  saveCo(c); $('sbCo').textContent=c.name; $('sbLogo').textContent=(c.name||'PS').slice(0,2).toUpperCase();
+  alert('✅ Saved');
+}
+function setClr(c){ const co2=co(); co2.color=c; saveCo(co2); applyColor(c); document.querySelectorAll('.sw').forEach(el=>{el.classList.toggle('on',el.style.background===c);}); const cc=$('custClr');if(cc)cc.value=c; }
+function saveSApi(){ const k=$('sApi')?.value?.trim(); if(!k){alert('Enter key first');return;} saveApiKey(k); alert('✅ API key saved'); }
+function addUsr(){ const n=($('nUn')?.value||'').trim(),e=($('nUe')?.value||'').trim(),p=($('nUp')?.value||'').trim(); if(!n||!e||!p){alert('All fields required');return;} const uu=users(); if(uu.find(u=>u.email.toLowerCase()===e.toLowerCase())){alert('Email exists');return;} uu.push({id:'u'+Date.now(),name:n,email:e,pass:p,role:'tech'}); saveUsers(uu); renderSettings(); }
+function rmUsr(i){ if(!confirm('Remove user?'))return; const uu=users(); uu.splice(i,1); saveUsers(uu); renderSettings(); }
+function exportData(){ const data=localStorage.getItem('ps_jobs')||'[]'; const blob=new Blob([data],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='proscope-jobs-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); }
+function importData(){ const input=document.createElement('input'); input.type='file'; input.accept='.json'; input.onchange=e=>{ const f=e.target.files[0]; if(!f)return; const rd=new FileReader(); rd.onload=ev=>{ try{ const d=JSON.parse(ev.target.result); if(!Array.isArray(d)){alert('Invalid format');return;} const cur=jobs(); cur.unshift(...d); saveJobs(cur); alert(`✅ Imported ${d.length} jobs`); renderJobs(); }catch{alert('Invalid JSON file');} }; rd.readAsText(f); }; input.click(); }
+
+/* ── BOOT ── */
+window.addEventListener('DOMContentLoaded',()=>{
+  const s=sess();
+  if(s){$('loginWrap').style.display='none';$('crmShell').classList.add('v');boot();}
+  else{$('loginWrap').style.display='flex';}
+  $('lP').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+});
+</script>
+</body>
+</html>

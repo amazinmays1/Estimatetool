@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ProScope CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--a:#7c3aed;--a2:#6d28d9;--ag:rgba(124,58,237,.2);--sid:#0d0d18;--sid2:#131320;--sbrd:#1e1e30;--bg:#f0eefb;--card:#fff;--card2:#f8f6ff;--brd:#e2dff5;--brd2:#cac6e8;--tx:#0f0e1c;--tx2:#5a5778;--tx3:#9896b2;--red:#ef4444;--amb:#f59e0b;--grn:#10b981}
+html,body{height:100%;font-family:'DM Sans',sans-serif;color:var(--tx);background:var(--bg)}
+#lg{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(124,58,237,.22),#0d0d18 60%)}
+.lb{width:100%;max-width:400px}
+.ll{text-align:center;margin-bottom:24px}
+.li{font-size:52px;margin-bottom:10px;display:block}
+.lbn{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;color:#fff}
+.ls{font-size:12px;color:#4a4868;margin-top:2px}
+.lc{background:#13131e;border:1px solid #1e1e30;border-radius:18px;padding:24px}
+.lt{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:#e8e4ff;margin-bottom:18px}
+.lf{margin-bottom:12px}
+.lf label{display:block;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#4a4868;margin-bottom:4px}
+.lf input{width:100%;background:#0d0d18;border:1.5px solid #1e1e30;border-radius:10px;padding:11px;font-size:14px;color:#e8e4ff;outline:none;font-family:'DM Sans',sans-serif;transition:.13s}
+.lf input:focus{border-color:var(--a)}
+.lbtn{width:100%;padding:13px;border-radius:11px;border:none;background:var(--a);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;cursor:pointer;margin-top:2px}
+.lbtn:hover{background:var(--a2)}
+.lerr{color:#f87171;font-size:12px;text-align:center;margin-top:8px;display:none}
+.lhint{text-align:center;margin-top:12px;font-size:11px;color:#4a4868}
+#shell{height:100vh;overflow:hidden;display:none}
+#shell.on{display:flex}
+.sb{width:234px;min-width:234px;background:var(--sid);display:flex;flex-direction:column;height:100vh;border-right:1px solid var(--sbrd);overflow:hidden}
+.sb-top{padding:14px;border-bottom:1px solid var(--sbrd);flex-shrink:0}
+.sb-brand{display:flex;align-items:center;gap:9px;margin-bottom:13px}
+.sb-logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--a),#4f46e5);display:grid;place-items:center;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;color:#fff;flex-shrink:0}
+.sb-co{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;color:#e8e4ff;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-user{font-size:10px;color:#4a4868;margin-top:1px}
+.nq-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--a),#4f46e5);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;cursor:pointer;width:100%}
+.nq-btn:hover{opacity:.9}
+.sb-srch{margin-top:9px;position:relative}
+.sb-srch input{width:100%;background:var(--sid2);border:1px solid var(--sbrd);border-radius:8px;padding:7px 10px 7px 28px;font-size:12px;color:#9896b2;outline:none;font-family:'DM Sans',sans-serif}
+.sb-srch::before{content:'🔍';position:absolute;left:7px;top:50%;transform:translateY(-50%);font-size:11px;pointer-events:none}
+.sb-sr{position:absolute;top:100%;left:0;right:0;z-index:200;background:var(--sid2);border:1px solid var(--sbrd);border-radius:8px;margin-top:3px;max-height:260px;overflow-y:auto;display:none;box-shadow:0 8px 28px rgba(0,0,0,.6)}
+.sri{padding:9px 11px;cursor:pointer;border-bottom:1px solid var(--sbrd);font-size:11px}
+.sri:hover{background:rgba(255,255,255,.04)}
+.sri:last-child{border-bottom:none}
+.sri-nm{font-weight:700;color:#c4b5fd}
+.sri-inf{color:#4a4868;margin-top:1px}
+.sb-nav{flex:1;overflow-y:auto;padding:7px}
+.sbl{font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#4a4868;padding:7px 9px 3px;margin-top:4px}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;color:#4a4868;transition:.12s;margin-bottom:1px;white-space:nowrap}
+.ni:hover{background:rgba(255,255,255,.04);color:#9896b2}
+.ni.on{background:rgba(124,58,237,.18);color:#c4b5fd}
+.ni .ico{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.ni .bdg{margin-left:auto;background:var(--a);color:#fff;font-size:8px;font-weight:800;padding:2px 5px;border-radius:99px;min-width:16px;text-align:center}
+.sb-sub{padding:2px 0 4px 28px}
+.ss-item{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:6px;cursor:pointer;font-size:10px;font-weight:600;color:#4a4868;transition:.12s;margin-bottom:1px}
+.ss-item:hover{background:rgba(255,255,255,.04);color:#9896b2}
+.sb-foot{padding:10px;border-top:1px solid var(--sbrd);flex-shrink:0;display:flex;gap:8px;align-items:center}
+.sb-out{display:flex;align-items:center;gap:7px;padding:8px 9px;border-radius:8px;cursor:pointer;font-size:11px;font-weight:600;color:#4a4868;background:none;border:none;flex:1}
+.sb-out:hover{color:var(--red)}
+.sb-bell{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid var(--sbrd);display:grid;place-items:center;cursor:pointer;font-size:14px;position:relative;flex-shrink:0}
+.bell-bdg{position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:var(--red);border:2px solid var(--sid);font-size:8px;font-weight:800;display:none;place-items:center;color:#fff}
+.main{flex:1;overflow-y:auto;background:var(--bg);display:flex;flex-direction:column;min-width:0}
+.mtb{background:var(--card);border-bottom:1px solid var(--brd);padding:12px 22px;display:flex;align-items:center;gap:12px;flex-shrink:0;min-height:56px}
+.mt{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--tx)}
+.mta{margin-left:auto;display:flex;gap:9px}
+.tbtn{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;transition:.12s;font-family:'DM Sans',sans-serif}
+.tbtn.p{background:var(--a);color:#fff;border:none}.tbtn.p:hover{background:var(--a2)}
+.tbtn.s{background:transparent;color:var(--tx2);border:1.5px solid var(--brd2)}.tbtn.s:hover{background:var(--card2)}
+.pb{padding:20px}
+.kr{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--brd);border-radius:11px;padding:14px}
+.kl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);margin-bottom:7px}
+.kv{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;color:var(--tx)}
+.ks{font-size:10px;color:var(--tx3);margin-top:3px}
+.kpi.ac{background:linear-gradient(135deg,var(--a),#4f46e5);border:none}
+.kpi.ac .kl,.kpi.ac .kv,.kpi.ac .ks{color:#fff}
+.kpi.ac .kl,.kpi.ac .ks{opacity:.75}
+.ppc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.pc{background:var(--card2);border:1px solid var(--brd);border-radius:11px;padding:12px}
+.pch{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.pcn{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--tx2)}
+.pcb{padding:2px 7px;border-radius:99px;font-size:9px;font-weight:800}
+.pcc{background:var(--card);border:1px solid var(--brd);border-radius:8px;padding:9px;margin-bottom:7px;cursor:pointer;transition:.12s}
+.pcc:hover{border-color:var(--a)}
+.pcn2{font-size:12px;font-weight:700;color:var(--tx);margin-bottom:2px}
+.pci{font-size:10px;color:var(--tx3)}
+.pct{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--a);margin-top:3px}
+.frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.fp{padding:5px 12px;border-radius:99px;border:1.5px solid var(--brd2);font-size:11px;font-weight:700;color:var(--tx2);cursor:pointer;background:var(--card);transition:.12s}
+.fp.on{border-color:var(--a);color:var(--a);background:rgba(124,58,237,.07)}
+.si{padding:7px 11px;border-radius:8px;border:1.5px solid var(--brd2);font-size:12px;color:var(--tx);background:var(--card);outline:none;min-width:200px;font-family:'DM Sans',sans-serif}
+.si:focus{border-color:var(--a)}
+.jtbl{background:var(--card);border:1px solid var(--brd);border-radius:11px;overflow:hidden}
+.jth{display:grid;grid-template-columns:88px 1fr 130px 90px 90px 70px;padding:9px 14px;background:var(--card2);border-bottom:1px solid var(--brd);font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3)}
+.jtr{display:grid;grid-template-columns:88px 1fr 130px 90px 90px 70px;padding:11px 14px;border-bottom:1px solid var(--brd);cursor:pointer;transition:.12s;align-items:center}
+.jtr:last-child{border-bottom:none}
+.jtr:hover{background:var(--card2)}
+.jc{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;color:var(--a)}
+.jn{font-size:12px;font-weight:700;color:var(--tx)}
+.jsb{font-size:10px;color:var(--tx3);margin-top:1px}
+.jt{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;color:var(--tx)}
+.jd{font-size:11px;color:var(--tx3)}
+.bdg{padding:3px 9px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap;display:inline-block}
+.bq{background:rgba(245,158,11,.15);color:#d97706}
+.bs{background:rgba(14,165,233,.15);color:#0284c7}
+.ba{background:rgba(124,58,237,.15);color:var(--a)}
+.bc{background:rgba(16,185,129,.15);color:#059669}
+.bl{background:rgba(239,68,68,.15);color:var(--red)}
+.br2c{background:rgba(251,191,36,.15);color:#d97706}
+.str{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}
+.sb2{padding:7px 12px;border-radius:8px;border:1.5px solid var(--brd2);font-size:11px;font-weight:800;cursor:pointer;background:var(--card);color:var(--tx2);transition:.12s}
+.sb2:hover{border-color:var(--a);color:var(--a)}
+.sb2.on{border-color:var(--a);background:rgba(124,58,237,.1);color:var(--a)}
+.ap{background:linear-gradient(135deg,rgba(124,58,237,.07),rgba(79,70,229,.04));border:1.5px solid rgba(124,58,237,.2);border-radius:12px;padding:16px;margin-bottom:16px}
+.apt{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--tx);margin-bottom:12px}
+.apg{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:10px}
+.apf{display:flex;flex-direction:column;gap:4px}
+.apf label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--tx3)}
+.apf select,.apf input{background:var(--bg);border:1.5px solid var(--brd2);border-radius:8px;padding:9px 11px;font-size:13px;color:var(--tx);outline:none;font-family:'DM Sans',sans-serif}
+.apf select:focus,.apf input:focus{border-color:var(--a)}
+.ap-btn{padding:10px 18px;border-radius:8px;border:none;background:var(--a);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
+.ap-btn:hover{background:var(--a2)}
+.ap-cur{margin-top:10px;padding:9px 12px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:8px;font-size:12px;color:var(--grn);font-weight:700}
+.qd{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 3px 20px rgba(0,0,0,.08);margin-bottom:13px}
+.qdh{padding:20px 24px;background:linear-gradient(135deg,#0a0a10,#12082a);color:#fff;position:relative;overflow:hidden}
+.qdh::after{content:'';position:absolute;top:-20px;right:-20px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,170,.2),transparent 70%)}
+.qdco{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;letter-spacing:.04em;position:relative}
+.qdci{font-size:11px;opacity:.5;margin-top:4px;line-height:1.7;position:relative}
+.qdac{height:4px;background:linear-gradient(90deg,#00d4aa,#00a8ff,#7c3aed)}
+.qdm{padding:12px 24px;background:#f8f7ff;border-bottom:1px solid #e8e6f8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.qdcode{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;letter-spacing:.1em;color:#9895aa;text-transform:uppercase}
+.qddate{font-size:10px;color:#9895aa;margin-top:2px}
+.qdcn{font-size:14px;font-weight:700;color:#0f0e1a;text-align:right}
+.qdci2{font-size:11px;color:#9895aa;margin-top:2px;text-align:right}
+.qdbody{padding:18px 24px}
+.qdsl{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#9895aa;margin-bottom:9px;padding-bottom:5px;border-bottom:1px solid #e8e6f8}
+.qdsb{margin-bottom:11px;border:1px solid #e8e6f8;border-radius:9px;overflow:hidden}
+.qdsh{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;background:#f8f7ff}
+.qdsn{font-weight:800;font-size:13px;color:#0f0e1a}
+.qdsa{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;color:#6d28d9}
+.qdsd{padding:9px 13px;font-size:11px;color:#6b6880;border-top:1px solid #e8e6f8;line-height:1.9}
+.qdchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.qdchip{padding:2px 8px;background:#fff;border:1px solid #e8e6f8;border-radius:99px;font-size:10px;color:#6b6880}
+.qdtots{border-top:2px solid #e8e6f8;padding-top:11px;margin-top:3px}
+.qdtr{display:flex;justify-content:space-between;font-size:12px;color:#6b6880;margin-bottom:5px}
+.qdtr .v{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:#0f0e1a}
+.qdgr{display:flex;justify-content:space-between;align-items:center;padding:12px;background:linear-gradient(135deg,#f0eeff,#e8e4ff);border-radius:9px;margin-top:9px}
+.qdgl{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;letter-spacing:.06em;color:#6d28d9}
+.qdgv{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;color:#6d28d9}
+.qddep{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#f0fdf4;border-radius:8px;margin-top:7px}
+.qddl{font-size:11px;font-weight:700;color:#15803d}
+.qddv{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;color:#15803d}
+.qdft{padding:14px 24px;background:#f8f7ff;font-size:10px;color:#9895aa;line-height:1.7;border-top:1px solid #e8e6f8}
+.sr{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.qsb{padding:10px 18px;border-radius:9px;border:none;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px;transition:.12s}
+.qsb.p{background:var(--a);color:#fff}.qsb.p:hover{background:var(--a2)}
+.qsb.s{background:var(--bg);color:var(--tx);border:1.5px solid var(--brd2)}.qsb.s:hover{background:var(--card2)}
+.qsr{margin-top:8px;padding:8px 11px;border-radius:7px;font-size:11px;font-weight:700;display:none}
+.qsr.ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--grn)}
+.qsr.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--red)}
+.nqw{display:flex;flex-direction:column;height:calc(100vh - 56px);overflow:hidden}
+.nqsteps{display:flex;border-bottom:1px solid var(--brd);background:var(--card2);flex-shrink:0}
+.nqs{flex:1;padding:12px 8px;text-align:center;cursor:pointer;border-bottom:2px solid transparent;transition:.13s}
+.nqs.on{border-bottom-color:var(--a);background:var(--card)}
+.nqsn{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3)}
+.nqsnm{font-size:12px;font-weight:700;color:var(--tx2);margin-top:3px}
+.nqs.on .nqsnm{color:var(--a)}.nqs.on .nqsn{color:var(--a)}
+.nqb{padding:20px;overflow-y:auto;flex:1}
+.nqa{padding:14px 20px;background:var(--card2);border-top:1px solid var(--brd);display:flex;justify-content:flex-end;gap:10px;flex-shrink:0}
+.ff{margin-bottom:11px}
+.ff label{display:block;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--tx3);margin-bottom:4px}
+.ff input,.ff select,.ff textarea{width:100%;background:var(--bg);border:1.5px solid var(--brd2);border-radius:8px;padding:9px 11px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--tx);outline:none;transition:.13s}
+.ff input:focus,.ff select:focus,.ff textarea:focus{border-color:var(--a)}
+.ff textarea{resize:none;min-height:68px}
+.ff select option{background:#fff}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+.aw{position:relative}
+.ad{display:none;position:absolute;top:calc(100% + 3px);left:0;right:0;z-index:50;background:var(--card);border:1px solid var(--brd2);border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.12);overflow:hidden}
+.ai2{padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--brd);font-size:13px}
+.ai2:hover{background:var(--card2)}
+.ai2:last-child{border-bottom:none}
+.aim{font-weight:600;color:var(--tx)}
+.aif{font-size:11px;color:var(--tx3);margin-top:2px}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:16px}
+.sc{background:var(--card);border:2px solid var(--brd);border-radius:13px;padding:13px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;transition:.13s;text-align:center;position:relative}
+.sc:hover{border-color:var(--a)}
+.sc.sel{border-color:var(--a);background:rgba(124,58,237,.05)}
+.sci{font-size:26px}
+.scn{font-size:11px;font-weight:700;color:var(--tx);line-height:1.3}
+.sck{position:absolute;top:7px;right:7px;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--brd2);display:grid;place-items:center;font-size:10px;color:#fff;transition:.12s}
+.sc.sel .sck{background:var(--a);border-color:var(--a)}
+.cw{background:var(--card);border:1px solid var(--brd);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.cn{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--brd);background:var(--card2)}
+.cm{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--tx)}
+.cbtns{display:flex;gap:8px}
+.cbtn{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--brd2);background:var(--card);cursor:pointer;display:grid;place-items:center;font-size:15px;transition:.12s}
+.cbtn:hover{border-color:var(--a)}
+.cgrid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cdh{padding:8px 4px;text-align:center;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--tx3);background:var(--card2);border-bottom:1px solid var(--brd)}
+.cc{min-height:88px;background:var(--card);border:1px solid var(--brd);padding:6px;cursor:pointer;transition:.12s}
+.cc:hover{background:var(--card2)}
+.cc.today{background:rgba(124,58,237,.04)}
+.cc.om{opacity:.5;background:#fafafa}
+.cc.today .cnum{background:var(--a);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.cnum{font-size:13px;font-weight:600;color:var(--tx);margin-bottom:4px;display:inline-block}
+.cevt{padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;color:#fff}
+.cmore{font-size:9px;color:var(--tx3);font-weight:600;margin-top:1px}
+.tleg{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tl{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--tx2)}
+.tldot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.schl{background:var(--card);border:1px solid var(--brd);border-radius:11px;overflow:hidden}
+.schr{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--brd);cursor:pointer;transition:.12s}
+.schr:last-child{border-bottom:none}
+.schr:hover{background:var(--card2)}
+.schdot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.schtb{min-width:80px;flex-shrink:0}
+.scht{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--a)}
+.schd{font-size:10px;color:var(--tx3)}
+.schi{flex:1;min-width:0}
+.schn{font-size:13px;font-weight:700;color:var(--tx)}
+.scha{font-size:11px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.schtech{font-size:11px;font-weight:700;margin-top:2px}
+.schtot{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--a);flex-shrink:0}
+.mf{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:18px;margin-bottom:16px}
+.mft{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:var(--tx);margin-bottom:13px}
+.mqbs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.mqb{padding:7px 12px;border-radius:8px;border:1.5px solid var(--brd2);font-size:11px;font-weight:700;color:var(--tx2);cursor:pointer;background:var(--card);transition:.12s}
+.mqb:hover{border-color:var(--a);color:var(--a)}
+.msb{width:100%;padding:12px;border-radius:9px;border:none;background:var(--a);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;cursor:pointer;margin-top:4px}
+.msb:hover{background:var(--a2)}
+.mok{font-size:12px;text-align:center;margin-top:7px;display:none;padding:6px;border-radius:8px}
+.api-s{background:var(--card2);border:1.5px solid var(--brd2);border-radius:10px;padding:14px;margin-bottom:14px}
+.api-t{font-size:13px;font-weight:800;color:var(--tx);margin-bottom:4px}
+.api-d{font-size:11px;color:var(--tx3);margin-bottom:10px;line-height:1.6}
+.api-r{display:flex;gap:8px}
+.api-r input{flex:1;background:var(--bg);border:1.5px solid var(--brd2);border-radius:8px;padding:9px 11px;font-family:monospace;font-size:12px;color:var(--tx);outline:none}
+.api-r input:focus{border-color:var(--a)}
+.api-sb{padding:9px 14px;border-radius:8px;border:none;background:var(--a);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.api-sb:hover{background:var(--a2)}
+.api-ok{margin-top:6px;font-size:11px;font-weight:700;color:var(--grn);display:none}
+.chart-c{background:var(--card);border:1px solid var(--brd);border-radius:11px;padding:16px;margin-bottom:16px}
+.chart-t{font-size:13px;font-weight:800;color:var(--tx);margin-bottom:13px}
+.bc{display:flex;gap:8px;align-items:flex-end;height:160px}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bval{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;color:var(--tx);text-align:center}
+.bbar{border-radius:6px 6px 0 0;transition:height .4s ease;min-height:4px;width:100%}
+.blbl{font-size:9px;color:var(--tx3);text-align:center;line-height:1.3}
+.tct{background:var(--card);border:1px solid var(--brd);border-radius:11px;overflow:hidden}
+.tcr{display:flex;align-items:center;padding:11px 14px;border-bottom:1px solid var(--brd)}
+.tcr:last-child{border-bottom:none}
+.tcrk{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--tx3);min-width:28px}
+.tcin{flex:1}
+.tcn{font-size:12px;font-weight:700;color:var(--tx)}
+.tcj{font-size:10px;color:var(--tx3);margin-top:1px}
+.tctot{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:var(--a)}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ss{background:var(--card);border:1px solid var(--brd);border-radius:11px;padding:16px}
+.sst{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;color:var(--tx);margin-bottom:12px}
+.swr{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px}
+.sw{width:30px;height:30px;border-radius:7px;cursor:pointer;border:3px solid transparent;transition:.12s}
+.sw.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)}
+.utbl{width:100%;border-collapse:collapse}
+.utbl th{text-align:left;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);padding:7px 9px;border-bottom:1px solid var(--brd)}
+.utbl td{padding:8px 9px;border-bottom:1px solid var(--brd);font-size:12px}
+.utbl tr:last-child td{border-bottom:none}
+.auf{margin-top:10px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:7px;align-items:end}
+.sbtn{padding:10px 16px;border-radius:8px;border:none;background:var(--a);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;cursor:pointer;width:100%;margin-top:4px}
+.sbtn:hover{background:var(--a2)}
+.ndov{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:400;display:none}
+.ndov.on{display:block}
+.ndr{position:fixed;right:0;top:0;bottom:0;width:320px;background:var(--card);border-left:1px solid var(--brd);z-index:401;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s cubic-bezier(.4,0,.2,1);box-shadow:-8px 0 32px rgba(0,0,0,.15)}
+.ndr.on{transform:translateX(0)}
+.ndh{padding:16px 18px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;background:var(--card2)}
+.ndht{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:var(--tx)}
+.ndcl{background:none;border:none;font-size:20px;cursor:pointer;color:var(--tx3)}
+.ndbdy{flex:1;overflow-y:auto;padding:8px}
+.ndni{padding:12px 14px;border-radius:10px;margin-bottom:6px;cursor:pointer;border:1px solid var(--brd);transition:.12s}
+.ndni.un{background:rgba(124,58,237,.05);border-color:rgba(124,58,237,.2)}
+.ndni:hover{background:var(--card2)}
+.nit{font-size:13px;font-weight:700;color:var(--tx)}
+.nib{font-size:12px;color:var(--tx2);margin-top:3px}
+.nid{font-size:10px;color:var(--tx3);margin-top:4px}
+.ndft{padding:12px 18px;border-top:1px solid var(--brd)}
+.ndclr{width:100%;padding:9px;border-radius:8px;border:1.5px solid var(--brd2);background:transparent;font-size:12px;font-weight:700;color:var(--tx2);cursor:pointer;font-family:'DM Sans',sans-serif}
+.ndclr:hover{border-color:var(--red);color:var(--red)}
+.empty{text-align:center;padding:40px;color:var(--tx3)}
+.ei{font-size:40px;margin-bottom:10px;opacity:.4}
+.et{font-size:14px;font-weight:700;margin-bottom:3px}
+.es{font-size:11px}
+.divider{height:1px;background:var(--brd);margin:12px 0}
+.slbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--tx3);margin-bottom:7px}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.fi{animation:fi .18s ease}
+</style>
+</head>
+<body>
+
+<div id="lg">
+ <div class="lb">
+  <div class="ll"><span class="li">🏗️</span><div class="lbn" id="lgBrand">ProScope</div><div class="ls">Business Management System</div></div>
+  <div class="lc">
+   <div class="lt">Sign In to CRM</div>
+   <div class="lf"><label>Email</label><input id="lE" type="email" value="demo@proscope.com" autocomplete="email"/></div>
+   <div class="lf"><label>Password</label><input id="lP" type="password" value="demo123" autocomplete="current-password"/></div>
+   <button class="lbtn" onclick="doLogin()">Sign In →</button>
+   <div class="lerr" id="lErr">Invalid email or password</div>
+  </div>
+  <div class="lhint">demo@proscope.com / demo123</div>
+ </div>
+</div>
+
+<div class="ndov" id="ndov" onclick="closeND()"></div>
+<div class="ndr" id="ndr">
+ <div class="ndh"><span class="ndht">🔔 Notifications</span><button class="ndcl" onclick="closeND()">✕</button></div>
+ <div class="ndbdy" id="ndBody"></div>
+ <div class="ndft"><button class="ndclr" onclick="clearNotifs()">Clear All</button></div>
+</div>
+
+<div id="shell">
+ <div class="sb">
+  <div class="sb-top">
+   <div class="sb-brand"><div class="sb-logo" id="sbLogo">PS</div><div><div class="sb-co" id="sbCo">ProScope</div><div class="sb-user" id="sbUser">—</div></div></div>
+   <button class="nq-btn" onclick="goPage('newquote')">＋ &nbsp;New Quote</button>
+   <div class="sb-srch"><input id="sbSrch" placeholder="Search jobs, customers…" oninput="doSearch(this.value)" autocomplete="off"/><div class="sb-sr" id="sbSR"></div></div>
+  </div>
+  <div class="sb-nav">
+   <div class="sbl">Overview</div>
+   <div class="ni on" id="ni-dash" onclick="goPage('dashboard')"><span class="ico">📊</span>Dashboard<span class="bdg" id="obdg">0</span></div>
+   <div class="ni" id="ni-jobs" onclick="goPage('jobs')"><span class="ico">📋</span>All Jobs</div>
+   <div class="ni" id="ni-sched" onclick="goPage('scheduling')"><span class="ico">📅</span>Scheduling</div>
+   <div class="sbl">Services</div>
+   <div class="ni" id="ni-maint" onclick="goPage('maintenance')"><span class="ico">🧹</span>Maintenance</div>
+   <div class="sb-sub">
+    <div class="ss-item" onclick="goMaint('Pressure Wash — Full Property')">🚿 Pressure Wash</div>
+    <div class="ss-item" onclick="goMaint('Soft Wash — Roof')">💧 Soft Wash</div>
+    <div class="ss-item" onclick="goMaint('Gutter Clean')">🪣 Gutter Clean</div>
+    <div class="ss-item" onclick="goMaint('Fence Stain & Seal')">🚧 Fence Stain</div>
+    <div class="ss-item" onclick="goMaint('Deck Stain & Seal')">🏗️ Deck Stain</div>
+    <div class="ss-item" onclick="goMaint('Window Cleaning — Exterior')">🪟 Window Clean</div>
+    <div class="ss-item" onclick="goMaint('Pool Service — One-Time')">🏊 Pool Service</div>
+    <div class="ss-item" onclick="goMaint('Roof Inspection')">🏚️ Roof Inspect</div>
+    <div class="ss-item" onclick="goMaint('Annual Property Inspection')">📋 Annual Plan</div>
+   </div>
+   <div class="sbl">Reporting</div>
+   <div class="ni" id="ni-anal" onclick="goPage('analytics')"><span class="ico">📈</span>Analytics</div>
+   <div class="sbl">System</div>
+   <div class="ni" id="ni-sett" onclick="goPage('settings')"><span class="ico">⚙️</span>Settings</div>
+  </div>
+  <div class="sb-foot">
+   <button class="sb-out" onclick="doLogout()">🚪 Sign Out</button>
+   <div class="sb-bell" onclick="openND()">🔔<div class="bell-bdg" id="bellBdg">0</div></div>
+  </div>
+ </div>
+ <div class="main" id="MA"></div>
+</div>
+
+<script>
+'use strict';
+const DB={
+  users(){try{return JSON.parse(localStorage.getItem('ps_users')||'null')||[{id:'u1',name:'Andrew Mays',email:'demo@proscope.com',pass:'demo123',role:'admin'},{id:'u2',name:'Mike Rodriguez',email:'mike@proscope.com',pass:'tech123',role:'tech'},{id:'u3',name:'Jake Wilson',email:'jake@proscope.com',pass:'tech123',role:'tech'}];}catch{return[];}},
+  saveUsers(u){localStorage.setItem('ps_users',JSON.stringify(u))},
+  company(){try{return JSON.parse(localStorage.getItem('ps_company')||'null')||{name:'Andrew Mays Fencing',phone:'(972) 801-7000',email:'andrewmays87@gmail.com',address:'Little Elm, TX',license:'',color:'#7c3aed'};}catch{return{name:'ProScope',color:'#7c3aed'};}},
+  saveCo(c){localStorage.setItem('ps_company',JSON.stringify(c))},
+  jobs(){try{return JSON.parse(localStorage.getItem('ps_jobs')||'[]');}catch{return[];}},
+  saveJobs(j){localStorage.setItem('ps_jobs',JSON.stringify(j))},
+  assignments(){try{return JSON.parse(localStorage.getItem('ps_assignments')||'[]');}catch{return[];}},
+  saveAssignments(a){localStorage.setItem('ps_assignments',JSON.stringify(a))},
+  notifs(){try{return JSON.parse(localStorage.getItem('ps_notifs')||'[]');}catch{return[];}},
+  saveNotifs(n){localStorage.setItem('ps_notifs',JSON.stringify(n))},
+  session(){try{return JSON.parse(sessionStorage.getItem('ps_s')||'null');}catch{return null;}},
+  setSession(s){sessionStorage.setItem('ps_s',JSON.stringify(s))},
+  clearSession(){sessionStorage.removeItem('ps_s')},
+  mapKey(){return localStorage.getItem('ps_map_key')||'pk.eyJ1IjoiYW5kcmV3bWF5czg3IiwiYSI6ImNtYW40bDlkbTBobW0ya3MzNHN0M3Z0bnAifQ.Zl5o8kQFkMjsT_xfILGnuA';},
+  saveMapKey(k){localStorage.setItem('ps_map_key',k)},
+  aiKey(){return localStorage.getItem('ps_api_key')||'';},
+  saveAiKey(k){localStorage.setItem('ps_api_key',k)}
+};
+const TECH_COLORS=['#7c3aed','#059669','#dc2626','#d97706','#0284c7','#db2777','#0891b2'];
+const MAINT=['Pressure Wash — Full Property','Pressure Wash — Driveway','Pressure Wash — Fence','Soft Wash — Roof','Soft Wash — Siding','Gutter Clean','Gutter Guard Install','Fence Stain & Seal','Deck Stain & Seal','Window Cleaning — Exterior','Window Cleaning — Int + Ext','Pool Service — One-Time','Pool Service — Weekly','Pool Service — Monthly','Roof Inspection','Roof Inspection + Report','Touch-Up Paint','Annual Property Inspection','Pest Spray','Landscape Cleanup'];
+const MPLANS=['One-Time Service','Monthly Plan','Quarterly Plan','Semi-Annual','Annual Contract','Emergency Call'];
+const SM={fence:{n:'Fence, Gates & Walls',i:'🚧',r:26,u:'Lin Ft'},roofing:{n:'Roofing',i:'🏚️',r:5,u:'Sq Ft'},pool:{n:'Pool',i:'🏊',r:90,u:'Sq Ft'},deck:{n:'Deck',i:'🏗️',r:22,u:'Sq Ft'},windows:{n:'Windows',i:'🪟',r:450,u:'Units'},doors:{n:'Doors',i:'🚪',r:800,u:'Units'},concrete:{n:'Concrete',i:'🪨',r:8,u:'Sq Ft'},flooring:{n:'Floors & Stairs',i:'🪵',r:7,u:'Sq Ft'},painting:{n:'Painting & Stain',i:'🎨',r:3,u:'Sq Ft'},outdoor:{n:'Outdoor Structures',i:'⛺',r:35,u:'Sq Ft'},fireplace:{n:'Fireplace & Chimney',i:'🔥',r:2800,u:'Units'},moving:{n:'Moving Services',i:'📦',r:150,u:'Hours'},maintenance:{n:'Maintenance',i:'🧹',r:150,u:'Service'}};
+const SO=['fence','roofing','pool','deck','windows','doors','concrete','flooring','painting','outdoor','fireplace','moving','maintenance'];
+const SC_CLR={fence:'#f59e0b',roofing:'#ef4444',pool:'#0ea5e9',deck:'#8b5cf6',windows:'#06b6d4',doors:'#f97316',concrete:'#6b7280',flooring:'#d97706',painting:'#ec4899',outdoor:'#10b981',fireplace:'#f43f5e',moving:'#8b5cf6',maintenance:'#14b8a6'};
+const SCL={Quoted:'bq',Scheduled:'bs',Active:'ba',Complete:'bc',Lost:'bl',Reschedule:'br2c'};
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Math.round(n||0).toLocaleString('en-US');
+const esc=s=>(s||'').replace(/'/g,"\\'");
+const tod=()=>new Date().toISOString().slice(0,10);
+let calY=new Date().getFullYear(),calM=new Date().getMonth();
+let nqStep=1,nqJob={type:'res'},nqSel=[],nqSt={};
+
+function doLogin(){
+  const e=$('lE').value.trim().toLowerCase(),p=$('lP').value;
+  const u=DB.users().find(x=>x.email.toLowerCase()===e&&x.pass===p);
+  if(!u){$('lErr').style.display='block';return;}
+  DB.setSession({userId:u.id,name:u.name,role:u.role,t:Date.now()});
+  $('lg').style.display='none';
+  $('shell').style.display='flex';
+  boot();
+}
+function doLogout(){if(!confirm('Sign out?'))return;DB.clearSession();location.reload();}
+function boot(){
+  const s=DB.session();if(!s)return;
+  const c=DB.company();
+  applyColor(c.color||'#7c3aed');
+  $('sbCo').textContent=c.name||'ProScope';
+  $('sbLogo').textContent=(c.name||'PS').slice(0,2).toUpperCase();
+  $('sbUser').textContent=s.name;
+  $('lgBrand').textContent=c.name||'ProScope';
+  updBdg();updBellBdg();goPage('dashboard');
+}
+function applyColor(c){const el=document.documentElement;el.style.setProperty('--a',c);el.style.setProperty('--a2',shx(c,-15));el.style.setProperty('--ag',c+'33');}
+function shx(h,p){const n=parseInt(h.slice(1),16);const r=Math.min(255,Math.max(0,(n>>16)+(p*2.55)|0));const g=Math.min(255,Math.max(0,((n>>8)&255)+(p*2.55)|0));const b=Math.min(255,Math.max(0,(n&255)+(p*2.55)|0));return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+function updBdg(){const j=DB.jobs();const n=j.filter(x=>x.status==='Quoted'||x.status==='Active').length;const b=$('obdg');if(b)b.textContent=n;}
+function updBellBdg(){const ns=DB.notifs();const n=ns.filter(x=>!x.read).length;const b=$('bellBdg');if(b){b.style.display=n?'grid':'none';b.textContent=n>9?'9+':n;}}
+function addNotif(title,body,jobId){const ns=DB.notifs();ns.unshift({id:Date.now(),title,body,jobId,time:new Date().toISOString(),read:false});DB.saveNotifs(ns.slice(0,100));updBellBdg();if('Notification'in window&&Notification.permission==='granted')new Notification(title,{body});}
+function openND(){$('ndov').classList.add('on');$('ndr').classList.add('on');renderND();const ns=DB.notifs();ns.forEach(n=>n.read=true);DB.saveNotifs(ns);updBellBdg();}
+function closeND(){$('ndov').classList.remove('on');$('ndr').classList.remove('on');}
+function renderND(){const b=$('ndBody');if(!b)return;const ns=DB.notifs();if(!ns.length){b.innerHTML='<div style="padding:30px;text-align:center;color:var(--tx3);font-size:13px">No notifications yet</div>';return;}b.innerHTML=ns.slice(0,40).map(n=>`<div class="ndni${n.read?'':' un'}"><div class="nit">${n.title}</div><div class="nib">${n.body}</div><div class="nid">${new Date(n.time).toLocaleDateString()} ${new Date(n.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div></div>`).join('');}
+function clearNotifs(){DB.saveNotifs([]);updBellBdg();renderND();}
+function reqPush(){if('Notification'in window&&Notification.permission==='default'){Notification.requestPermission().then(p=>{if(p==='granted')addNotif('Push Enabled','Job assignment alerts active.');});}else alert(Notification.permission==='granted'?'Already enabled.':'Enable in browser settings.');}
+function techColor(id){const us=DB.users();const i=us.findIndex(u=>u.id===id);return TECH_COLORS[i>=0?i%TECH_COLORS.length:0]||'#7c3aed';}
+function techName(id){const u=DB.users().find(x=>x.id===id);return u?.name||'Unknown';}
+function fmtTime(t){if(!t)return'';const[h,m]=t.split(':');const hr=parseInt(h);return`${hr>12?hr-12:hr||12}:${m} ${hr>=12?'PM':'AM'}`;}
+function calcCost(id,ss){const m=SM[id]||{r:0},st=ss[id]||{};const b=id==='maintenance'?(st.opts?.price||m.r)*(st.opts?.qty||1):id==='windows'||id==='doors'||id==='fireplace'?m.r*(st.opts?.qty||1):id==='moving'?m.r*(st.totalFt||4)*(st.opts?.qty||2):(st.totalFt||0)*m.r;return b+(st.defects||[]).filter(d=>!d.isGood).reduce((a,d)=>a+(d.cost||0),0);}
+
+function goPage(pg,data){
+  ['dash','jobs','sched','maint','anal','sett'].forEach(k=>{const e=$('ni-'+k);if(e)e.className='ni';});
+  const mp={dashboard:'dash',jobs:'jobs',scheduling:'sched',maintenance:'maint',analytics:'anal',settings:'sett'};
+  const k=mp[pg];if(k&&$('ni-'+k))$('ni-'+k).className='ni on';
+  const MA=$('MA');if(!MA)return;MA.scrollTop=0;
+  switch(pg){case 'dashboard':rDash();break;case 'jobs':rJobs();break;case 'scheduling':rSched();break;case 'maintenance':rMaint(data);break;case 'analytics':rAnal();break;case 'settings':rSettings();break;case 'job-detail':rJobDetail(data);break;case 'newquote':rNewQuote();break;}
+}
+function goMaint(t){goPage('maintenance',t);}
+
+function rDash(){
+  const jj=DB.jobs();const tot=jj.reduce((s,j)=>s+(j.total||0),0);const open=jj.filter(j=>j.status==='Quoted'||j.status==='Active').length;const comp=jj.filter(j=>j.status==='Complete').length;const mo=jj.filter(j=>{const d=new Date(j.createdAt||0);return d.getMonth()===new Date().getMonth()&&d.getFullYear()===new Date().getFullYear();}).length;
+  const bk={Quoted:[],Scheduled:[],Active:[],Complete:[]};jj.slice(0,40).forEach(j=>{if(bk[j.status])bk[j.status].push(j);});
+  $('MA').innerHTML=`<div class="mtb"><span class="mt">Dashboard</span><div class="mta"><button class="tbtn p" onclick="goPage('newquote')">＋ New Quote</button><button class="tbtn s" onclick="reqPush()">🔔 Push</button></div></div>
+  <div class="pb">
+    <div class="kr"><div class="kpi ac"><div class="kl">Total Revenue</div><div class="kv">${money(tot)}</div><div class="ks">All time</div></div><div class="kpi"><div class="kl">Total Jobs</div><div class="kv">${jj.length}</div><div class="ks">${mo} this month</div></div><div class="kpi"><div class="kl">Open Jobs</div><div class="kv">${open}</div><div class="ks">Quoted + Active</div></div><div class="kpi"><div class="kl">Complete</div><div class="kv">${comp}</div><div class="ks">All time</div></div></div>
+    <div class="slbl" style="margin-bottom:10px">Pipeline</div>
+    <div class="ppc">${['Quoted','Scheduled','Active','Complete'].map(st=>{const cl=st==='Complete'?'#059669':st==='Active'?'var(--a)':st==='Scheduled'?'#0284c7':'#d97706';const bg=st==='Complete'?'rgba(16,185,129,.15)':st==='Active'?'rgba(124,58,237,.15)':st==='Scheduled'?'rgba(14,165,233,.15)':'rgba(245,158,11,.15)';return`<div class="pc"><div class="pch"><div class="pcn">${st}</div><div class="pcb" style="background:${bg};color:${cl}">${(bk[st]||[]).length}</div></div>${(bk[st]||[]).slice(0,4).map(j=>`<div class="pcc" onclick="goPage('job-detail','${j.id}')"><div class="pcn2">${j.custName||'—'}</div><div class="pci">${(j.services||[]).map(s=>SM[s]?.i||'').join('')} ${j.code||''}</div><div class="pct">${money(j.total)}</div></div>`).join('')}</div>`;}).join('')}</div>
+    <div class="slbl" style="margin-bottom:10px">Recent Jobs</div>
+    <div class="jtbl">${jj.length?jj.slice(0,8).map(j=>jRow(j)).join(''):'<div class="empty"><div class="ei">📋</div><div class="et">No jobs yet</div><div class="es">Click New Quote</div></div>'}</div>
+  </div>`;
+}
+function jRow(j){return`<div class="jtr fi" onclick="goPage('job-detail','${j.id}')"><div class="jc">${j.code||'—'}</div><div><div class="jn">${j.custName||'—'}</div><div class="jsb">${j.custAddr||''}</div></div><div><span class="bdg ${SCL[j.status]||'bq'}">${j.status||'Quoted'}</span></div><div class="jt">${money(j.total)}</div><div class="jd">${j.createdAt?new Date(j.createdAt).toLocaleDateString():'—'}</div><div style="font-size:16px">${(j.services||[]).map(s=>SM[s]?.i||'').join('')}</div></div>`;}
+
+function rJobs(filt,srch){
+  const jj=DB.jobs();
+  $('MA').innerHTML=`<div class="mtb"><span class="mt">All Jobs</span><div class="mta"><button class="tbtn p" onclick="goPage('newquote')">＋ New Quote</button></div></div>
+  <div class="pb"><div class="frow">${['All','Quoted','Scheduled','Active','Complete','Lost','Reschedule'].map(s=>`<div class="fp${(!filt&&s==='All')||(filt===s)?' on':''}" onclick="rJobs('${s==='All'?'':s}')">${s}</div>`).join('')}<input class="si" placeholder="Search…" oninput="rJobs('${filt||''}',this.value)" value="${srch||''}"/></div>
+  <div class="jtbl"><div class="jth"><div>Code</div><div>Customer</div><div>Status</div><div>Total</div><div>Date</div><div>Services</div></div>${filtJ(jj,filt,srch).map(j=>jRow(j)).join('')||'<div class="empty"><div class="ei">🔍</div><div class="et">No results</div></div>'}</div></div>`;
+}
+function filtJ(jj,f,q){let r=jj;if(f)r=r.filter(j=>j.status===f);if(q){const ql=q.toLowerCase();r=r.filter(j=>(j.custName||'').toLowerCase().includes(ql)||(j.custAddr||'').toLowerCase().includes(ql)||(j.code||'').toLowerCase().includes(ql)||(j.custPhone||'').includes(ql));}return r;}
+
+function doSearch(q){const sr=$('sbSR');if(!q||q.length<2){sr.style.display='none';return;}const ql=q.toLowerCase();const res=DB.jobs().filter(j=>(j.custName||'').toLowerCase().includes(ql)||(j.custAddr||'').toLowerCase().includes(ql)||(j.code||'').toLowerCase().includes(ql)||(j.custPhone||'').includes(ql)).slice(0,8);if(!res.length){sr.style.display='none';return;}sr.style.display='block';sr.innerHTML=res.map(j=>`<div class="sri" onclick="goPage('job-detail','${j.id}');$('sbSR').style.display='none'"><div class="sri-nm">${j.code} — ${j.custName||'—'}</div><div class="sri-inf">${j.custAddr||''} · ${money(j.total)} · ${j.status}</div></div>`).join('');}
+document.addEventListener('click',e=>{if(!e.target.closest('#sbSrch')&&!e.target.closest('#sbSR')){const s=$('sbSR');if(s)s.style.display='none';}});
+
+function rJobDetail(jobId){
+  const jj=DB.jobs();const j=jj.find(x=>x.id===jobId);if(!j){goPage('jobs');return;}
+  const ss=j.svcState||{};const svcs=j.services||[];const assns=DB.assignments();const assn=assns.find(a=>a.jobId===jobId);
+  const allU=DB.users();const sess=DB.session();const isAdmin=sess?.role==='admin';
+  let sub=0;svcs.forEach(id=>sub+=calcCost(id,ss));
+  const mk=j.markup||0,tx=j.tax||0,dc=j.discount||0,dep=j.deposit||50;
+  const final=sub*(1+mk/100)*(1+tx/100)-dc,dA=final*(dep/100),bal=final-dA;
+  $('MA').innerHTML=`<div class="mtb"><button class="tbtn s" onclick="goPage('jobs')" style="font-size:12px">← Back</button><span class="mt" style="font-size:17px">${j.code} — ${j.custName||''}</span><div class="mta"><button class="tbtn s" onclick="window.print()">🖨️ Print</button></div></div>
+  <div class="pb">
+    <div class="kr"><div class="kpi"><div class="kl">Customer</div><div class="kv" style="font-size:17px">${j.custName||'—'}</div><div class="ks">${j.custPhone||''}</div></div><div class="kpi"><div class="kl">Address</div><div class="kv" style="font-size:13px;line-height:1.3">${j.custAddr||'—'}</div><div class="ks">${j.type==='com'?'Commercial':'Residential'}</div></div><div class="kpi ac"><div class="kl">Total</div><div class="kv">${money(final)}</div><div class="ks">Deposit: ${money(dA)}</div></div><div class="kpi"><div class="kl">Created</div><div class="kv" style="font-size:16px">${j.createdAt?new Date(j.createdAt).toLocaleDateString():'—'}</div><div class="ks">by ${j.createdBy||'—'}</div></div></div>
+    <div class="slbl">Status</div>
+    <div class="str">${['Quoted','Scheduled','Active','Complete','Lost','Reschedule'].map(s=>`<button class="sb2${j.status===s?' on':''}" onclick="updStatus('${jobId}','${s}',this)">${s}</button>`).join('')}</div>
+    ${isAdmin?`<div class="ap"><div class="apt">📅 Assign Technician & Schedule</div>
+      <div class="apg">
+        <div class="apf"><label>Technician</label><select id="apT"><option value="">— Select —</option>${allU.map(u=>`<option value="${u.id}"${assn?.techId===u.id?' selected':''}>${u.name} (${u.role})</option>`).join('')}</select></div>
+        <div class="apf"><label>Date</label><input type="date" id="apD" value="${assn?.date||''}"/></div>
+        <div class="apf"><label>Time</label><input type="time" id="apTm" value="${assn?.time||'08:00'}"/></div>
+        <button class="ap-btn" onclick="assignJob('${jobId}')">Assign &amp; Notify</button>
+      </div>
+      <div class="apf" style="margin-top:10px"><label>Notes for Tech</label><input type="text" id="apN" placeholder="Gate code, materials, special instructions…" value="${assn?.notes||''}"/></div>
+      ${assn?`<div class="ap-cur">✅ Assigned to ${techName(assn.techId)} — ${assn.date} at ${fmtTime(assn.time)}</div>`:''}
+    </div>`:assn?`<div style="padding:10px 13px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;font-size:12px;color:#1d4ed8;font-weight:700;margin-bottom:13px">📅 Scheduled ${assn.date} at ${fmtTime(assn.time)} — ${techName(assn.techId)}</div>`:''}
+    <div class="divider"></div><div class="slbl">Services</div>
+    ${svcs.map(id=>{const m=SM[id]||{},st=ss[id]||{};const tot=calcCost(id,ss);return`<div style="background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:13px;margin-bottom:9px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px"><span style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800">${m.i} ${m.n}</span><span style="font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:800;color:var(--a)">${money(tot)}</span></div><div style="font-size:12px;color:var(--tx2)">${[st.opts?.job,st.opts?.type,st.totalFt>0?st.totalFt+' '+m.u:null,st.opts?.plan].filter(Boolean).join(' · ')}</div>${(st.defects||[]).filter(d=>!d.isGood).length?`<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px">${(st.defects||[]).filter(d=>!d.isGood).map(d=>`<span style="padding:2px 8px;border:1px solid var(--brd2);border-radius:99px;font-size:11px">${d.emoji||''} ${d.label} — ${money(d.cost)}</span>`).join('')}</div>`:''}</div>`;}).join('')}
+    <div class="divider"></div>${buildQD(j)}
+    <div class="sr"><button class="qsb p" onclick="sendJQ('${jobId}','sms')">💬 Text</button><button class="qsb p" onclick="sendJQ('${jobId}','email')">📧 Email</button><button class="qsb s" onclick="window.print()">🖨️ Print</button></div>
+    <div class="qsr" id="qsr"></div>
+  </div>`;
+}
+
+function assignJob(jobId){
+  const techId=$('apT')?.value,date=$('apD')?.value,time=$('apTm')?.value||'08:00',notes=$('apN')?.value||'';
+  if(!techId){alert('Select a technician');return;}if(!date){alert('Select a date');return;}
+  const assns=DB.assignments();const ei=assns.findIndex(a=>a.jobId===jobId);
+  const assn={jobId,techId,date,time,notes,color:techColor(techId),assignedAt:new Date().toISOString(),assignedBy:DB.session()?.name||'Admin'};
+  if(ei>=0)assns[ei]=assn;else assns.push(assn);DB.saveAssignments(assns);
+  const jj=DB.jobs();const j=jj.find(x=>x.id===jobId);if(j){j.status='Scheduled';j.updatedAt=new Date().toISOString();DB.saveJobs(jj);}
+  const co=DB.company();const tn=techName(techId);
+  addNotif(`📅 Job Assigned — ${j?.custName||'Customer'}`,`${tn}: ${(j?.services||[]).map(s=>SM[s]?.n||'').join(', ')} at ${j?.custAddr||''} on ${date} at ${fmtTime(time)}${notes?' — '+notes:''}`,jobId);
+  updBdg();rJobDetail(jobId);
+}
+function updStatus(jobId,status,btn){document.querySelectorAll('.sb2').forEach(b=>b.classList.remove('on'));btn.classList.add('on');const jj=DB.jobs();const j=jj.find(x=>x.id===jobId);if(!j)return;j.status=status;j.updatedAt=new Date().toISOString();DB.saveJobs(jj);updBdg();}
+
+function buildQD(j){
+  const c=DB.company();const ss=j.svcState||{};const svcs=j.services||[];const assns=DB.assignments();const assn=assns.find(a=>a.jobId===j.id);
+  let sub=0,sh='';
+  svcs.forEach(id=>{const m=SM[id]||{},st=ss[id]||{};const tot=calcCost(id,ss);sub+=tot;const det=[st.opts?.job,st.opts?.type,st.totalFt>0?st.totalFt+' '+m.u:null,st.opts?.plan,st.opts?.notes].filter(Boolean).join(' · ');const gd=(st.defects||[]).filter(d=>d.isGood);const chips=(st.defects||[]).filter(d=>!d.isGood).map(d=>`<span class="qdchip">${d.emoji||''} ${d.label} — ${money(d.cost)}</span>`).join('');sh+=`<div class="qdsb"><div class="qdsh"><span class="qdsn">${m.i} ${m.n}</span><span class="qdsa">${money(tot)}</span></div><div class="qdsd">${det}${gd.length?`<div style="margin-top:5px;color:#059669;font-weight:700">${gd.map(d=>d.emoji+' '+d.label).join(' · ')}</div>`:''}${chips?`<div class="qdchips">${chips}</div>`:''}</div></div>`;});
+  const mk=j.markup||0,tx=j.tax||0,dc=j.discount||0,dep=j.deposit||50;const wm=sub*(1+mk/100),wt=wm*(1+tx/100),final=wt-dc,dA=final*(dep/100),bal=final-dA;
+  const dt=j.createdAt?new Date(j.createdAt).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';
+  const fins=(j.financing||[]).map(k=>({cash:'Cash/Check',card:'Credit Card',gs:'GreenSky',syn:'Synchrony'}[k]||k)).join(', ');
+  return`<div class="qd"><div class="qdh"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="qdco">${c.name||'ProScope'}</div><div class="qdci">${[c.phone,c.email].filter(Boolean).join(' · ')}${c.address?'<br/>'+c.address:''}${c.license?'<br/>License # '+c.license:''}</div></div><div style="font-size:28px;opacity:.3">🏗️</div></div></div>
+  <div class="qdac"></div><div class="qdm"><div><div class="qdcode">QUOTE ${j.code||''}</div><div class="qddate">${dt}</div></div><div><div class="qdcn">${j.custName||'—'}</div><div class="qdci2">${[j.custPhone,j.custEmail].filter(Boolean).join(' · ')}</div><div class="qdci2">${j.custAddr||''}</div></div></div>
+  <div class="qdbody"><div class="qdsl">Project Scope</div>${sh}
+  <div class="qdtots">${mk>0?`<div class="qdtr"><span>Subtotal</span><span class="v">${money(sub)}</span></div><div class="qdtr"><span>Markup (${mk}%)</span><span class="v">${money(sub*mk/100)}</span></div>`:''} ${tx>0?`<div class="qdtr"><span>Tax (${tx}%)</span><span class="v">${money(wm*tx/100)}</span></div>`:''} ${dc>0?`<div class="qdtr"><span>Discount</span><span class="v" style="color:#059669">-${money(dc)}</span></div>`:''}</div>
+  <div class="qdgr"><span class="qdgl">TOTAL ESTIMATE</span><span class="qdgv">${money(final)}</span></div>
+  <div class="qddep"><div><div class="qddl">Deposit (${dep}%)</div><div style="font-size:10px;color:#15803d;margin-top:1px">Balance: ${money(bal)}</div></div><div class="qddv">${money(dA)}</div></div>
+  ${fins?`<div style="padding:9px 12px;background:#fffbeb;border-radius:7px;margin-top:7px;font-size:11px;color:#92400e">💳 ${fins}</div>`:''}
+  ${assn?`<div style="padding:9px 12px;background:#eff6ff;border-radius:7px;margin-top:7px;font-size:11px;color:#1d4ed8;font-weight:700">📅 Scheduled ${assn.date} at ${fmtTime(assn.time)} — ${techName(assn.techId)}</div>`:''}
+  </div><div class="qdft">Valid 30 days. ${dep}% deposit to schedule. Licensed & insured. Thank you for choosing ${c.name||'ProScope'}.</div></div>`;
+}
+function sendJQ(jobId,m){const jj=DB.jobs();const j=jj.find(x=>x.id===jobId);if(!j)return;const c=DB.company();const nm=(j.custName||'').split(' ')[0]||'there';const msg=`Hi ${nm}, your quote from ${c.name||'ProScope'} is ready: ${money(j.total)}. We'll follow up to schedule. Thank you!`;const sr=$('qsr');if(m==='sms'&&j.custPhone){window.open(`sms:${j.custPhone}?body=${encodeURIComponent(msg)}`);if(sr){sr.className='qsr ok';sr.style.display='block';sr.textContent='✅ Text opened for '+j.custPhone;}}else if(m==='email'&&j.custEmail){window.open(`mailto:${j.custEmail}?subject=Your Quote from ${c.name||'ProScope'}&body=${encodeURIComponent(msg)}`);if(sr){sr.className='qsr ok';sr.style.display='block';sr.textContent='✅ Email opened';}}else{if(sr){sr.className='qsr err';sr.style.display='block';sr.textContent=`No ${m==='sms'?'phone':'email'} on file`;}}}
+
+function rSched(){
+  $('MA').innerHTML=`<div class="mtb"><span class="mt">Scheduling</span><div class="mta"><button class="tbtn p" onclick="goPage('newquote')">＋ New Job</button></div></div>
+  <div class="pb"><div class="tleg" id="tleg"></div><div class="cw"><div class="cn"><div class="cbtns"><button class="cbtn" onclick="calNav(-1)">◀</button></div><span class="cm" id="cmTitle"></span><div class="cbtns"><button class="cbtn" onclick="calNav(1)">▶</button></div></div><div class="cgrid" id="cgrid"></div></div>
+  <div class="slbl" style="margin-bottom:10px">Upcoming Assignments</div><div class="schl" id="schl"></div></div>`;
+  renderLegend();renderCal();renderSchedList();
+}
+function renderLegend(){const el=$('tleg');if(!el)return;const us=DB.users();el.innerHTML=us.map((u,i)=>`<div class="tl"><div class="tldot" style="background:${TECH_COLORS[i%TECH_COLORS.length]}"></div>${u.name}</div>`).join('');}
+function renderCal(){
+  const el=$('cgrid');if(!el)return;const tEl=$('cmTitle');const dt=new Date(calY,calM,1);if(tEl)tEl.textContent=dt.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const dim=new Date(calY,calM+1,0).getDate(),fd=dt.getDay(),todISO=tod();const assns=DB.assignments();const jj=DB.jobs();
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let h=days.map(d=>`<div class="cdh">${d}</div>`).join('');
+  for(let i=0;i<fd;i++){const pd=new Date(calY,calM,0).getDate()-(fd-1-i);h+=`<div class="cc om"><span class="cnum">${pd}</span></div>`;}
+  for(let d=1;d<=dim;d++){const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const isT=ds===todISO;const da=assns.filter(a=>a.date===ds);const evts=da.slice(0,3).map(a=>{const j=jj.find(x=>x.id===a.jobId);return`<div class="cevt" style="background:${a.color||'var(--a)'}" onclick="event.stopPropagation();goPage('job-detail','${a.jobId}')">${j?.custName?.split(' ')[0]||'Job'}</div>`;}).join('');const more=da.length>3?`<div class="cmore">+${da.length-3}</div>`:'';h+=`<div class="cc${isT?' today':''}"><span class="cnum">${d}</span>${evts}${more}</div>`;}
+  const total=fd+dim;const rem=(7-total%7)%7;for(let d=1;d<=rem;d++)h+=`<div class="cc om"><span class="cnum">${d}</span></div>`;
+  el.innerHTML=h;
+}
+function calNav(dir){calM+=dir;if(calM>11){calM=0;calY++;}if(calM<0){calM=11;calY--;}renderCal();}
+function renderSchedList(){
+  const el=$('schl');if(!el)return;const assns=DB.assignments();const jj=DB.jobs();
+  const up=assns.filter(a=>a.date>=tod()).sort((a,b)=>new Date(a.date+'T'+(a.time||'00:00'))-new Date(b.date+'T'+(b.time||'00:00')));
+  if(!up.length){el.innerHTML='<div class="empty"><div class="ei">📅</div><div class="et">No upcoming assignments</div><div class="es">Assign from job detail pages</div></div>';return;}
+  el.innerHTML=up.slice(0,20).map(a=>{const j=jj.find(x=>x.id===a.jobId);if(!j)return'';const d=new Date(a.date+'T12:00:00');const ds=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});const svcs=(j.services||[]).map(s=>SM[s]?.i||'').join('');return`<div class="schr" onclick="goPage('job-detail','${j.id}')"><div class="schdot" style="background:${a.color||'var(--a)'}"></div><div class="schtb"><div class="scht">${fmtTime(a.time||'08:00')}</div><div class="schd">${ds}</div></div><div class="schi"><div class="schn">${j.custName||'—'}</div><div class="scha">${j.custAddr||''}</div><div class="schtech" style="color:${a.color||'var(--a)'}">👷 ${techName(a.techId)}</div></div><div><div style="font-size:18px">${svcs}</div><div class="schtot">${money(j.total)}</div></div></div>`;}).join('');
+}
+
+function rMaint(pre){
+  const jj=DB.jobs().filter(j=>(j.services||[]).includes('maintenance'));
+  $('MA').innerHTML=`<div class="mtb"><span class="mt">Maintenance</span></div>
+  <div class="pb"><div class="mf"><div class="mft">Quick Add Maintenance Job</div>
+    <div class="mqbs">${['Pressure Wash','Soft Wash','Gutter Clean','Fence Stain','Deck Stain','Window Clean','Pool Service','Roof Inspect','Annual Plan'].map(t=>`<button class="mqb" onclick="setMT('${t}')">${t}</button>`).join('')}</div>
+    <div class="fg2"><div class="ff"><label>Customer Name *</label><input id="mNm" placeholder="Jane Smith"/></div><div class="ff"><label>Phone</label><input id="mPh" placeholder="(555) 000-0000"/></div></div>
+    <div class="ff"><label>Address</label><input id="mAd" placeholder="Property address"/></div>
+    <div class="ff"><label>Service Type *</label><select id="mSv"><option value="">— Select maintenance service —</option>${MAINT.map(t=>`<option${t===pre?' selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="fg3"><div class="ff"><label>Frequency</label><select id="mPl">${MPLANS.map(t=>`<option>${t}</option>`).join('')}</select></div><div class="ff"><label>Price $</label><input type="number" id="mPr" placeholder="150"/></div><div class="ff"><label>Date</label><input type="date" id="mDt" value="${tod()}"/></div></div>
+    <div class="ff"><label>Notes</label><textarea id="mNo" placeholder="Special instructions…" style="min-height:60px"></textarea></div>
+    <button class="msb" onclick="saveMaint()">Save Maintenance Job</button>
+    <div class="mok" id="mOk"></div>
+  </div>
+  <div class="slbl">Maintenance Jobs (${jj.length})</div>
+  <div class="jtbl">${jj.length?jj.map(j=>{const st=j.svcState?.maintenance?.opts||{};return`<div class="jtr" onclick="goPage('job-detail','${j.id}')"><div class="jc">${j.code||'—'}</div><div><div class="jn">${j.custName||'—'}</div><div class="jsb">${st.item||''}</div></div><div><span class="bdg ${SCL[j.status]||'bq'}">${j.status}</span></div><div class="jt">${money(j.total)}</div><div class="jd">${j.createdAt?new Date(j.createdAt).toLocaleDateString():'—'}</div><div></div></div>`;}).join(''):'<div class="empty"><div class="ei">🧹</div><div class="et">No maintenance jobs</div></div>'}</div>
+  </div>`;
+}
+function setMT(t){const sv=$('mSv');if(!sv)return;const opt=Array.from(sv.options).find(o=>o.text.includes(t.split(' ')[0]));if(opt)sv.value=opt.value||opt.text;}
+function saveMaint(){
+  const nm=($('mNm')?.value||'').trim(),sv=$('mSv')?.value||'';const ok=$('mOk');
+  if(!nm||!sv){if(ok){ok.style.display='block';ok.style.color='var(--red)';ok.style.background='rgba(239,68,68,.1)';ok.textContent='Name and service required';}return;}
+  const price=parseFloat($('mPr')?.value)||150;const code='PS-'+Date.now().toString().slice(-5);
+  const jRec={id:'J'+Date.now(),code,status:'Quoted',type:'res',custName:nm,custPhone:$('mPh')?.value?.trim()||'',custEmail:'',custAddr:$('mAd')?.value?.trim()||'',services:['maintenance'],svcState:{maintenance:{totalFt:0,defects:[],opts:{item:sv,plan:$('mPl')?.value||'One-Time Service',price,qty:1,notes:$('mNo')?.value?.trim()||''}}},total:price,markup:0,tax:0,discount:0,deposit:50,schedDate:$('mDt')?.value||'',createdAt:new Date().toISOString(),createdBy:DB.session()?.name||'CRM'};
+  const jj=DB.jobs();jj.unshift(jRec);DB.saveJobs(jj);updBdg();
+  if(ok){ok.style.display='block';ok.style.color='var(--grn)';ok.style.background='rgba(16,185,129,.1)';ok.textContent='✅ Job saved!';}
+  ['mNm','mPh','mAd','mPr','mNo'].forEach(id=>{const e=$(id);if(e)e.value='';});const ms=$('mSv');if(ms)ms.selectedIndex=0;
+}
+
+function rAnal(){
+  const jj=DB.jobs();const sr={};Object.keys(SM).forEach(k=>sr[k]=0);
+  jj.forEach(j=>{const ss=j.svcState||{};(j.services||[]).forEach(id=>sr[id]=(sr[id]||0)+calcCost(id,ss));});
+  const tot=jj.reduce((s,j)=>s+(j.total||0),0),avg=jj.length?tot/jj.length:0;const maxR=Math.max(1,...Object.values(sr));
+  const cm={};jj.forEach(j=>{if(!j.custName)return;if(!cm[j.custName])cm[j.custName]={tot:0,jobs:0};cm[j.custName].tot+=(j.total||0);cm[j.custName].jobs++;});
+  const topC=Object.entries(cm).sort((a,b)=>b[1].tot-a[1].tot).slice(0,5);const topS=Object.entries(sr).sort((a,b)=>b[1]-a[1])[0];
+  $('MA').innerHTML=`<div class="mtb"><span class="mt">Analytics</span></div>
+  <div class="pb">
+    <div class="kr"><div class="kpi ac"><div class="kl">Total Revenue</div><div class="kv">${money(tot)}</div></div><div class="kpi"><div class="kl">Total Jobs</div><div class="kv">${jj.length}</div></div><div class="kpi"><div class="kl">Avg Job</div><div class="kv">${money(avg)}</div></div><div class="kpi"><div class="kl">Top Service</div><div class="kv" style="font-size:16px">${topS?SM[topS[0]]?.i+' '+SM[topS[0]]?.n.split(' ')[0]:'—'}</div><div class="ks">${topS?money(topS[1]):''}</div></div></div>
+    <div class="chart-c"><div class="chart-t">Revenue by Service</div>
+      ${jj.length?`<div class="bc">${Object.keys(SM).map(id=>{const val=sr[id];const bh=Math.round((val/maxR)*140)||2;return`<div class="bcol"><div class="bval">${val>0?money(val):''}</div><div class="bbar" style="height:${bh}px;background:${SC_CLR[id]||'var(--a)'}"></div><div class="blbl">${SM[id]?.i}<br/>${SM[id]?.n.split(/[\s\/]/)[0]}</div></div>`;}).join('')}</div>`:'<div style="text-align:center;padding:30px;color:var(--tx3)">No job data yet</div>'}
+    </div>
+    <div class="slbl" style="margin-bottom:8px">Top Customers</div>
+    <div class="tct">${topC.length?topC.map(([n,d],i)=>`<div class="tcr"><div class="tcrk">${i+1}</div><div class="tcin"><div class="tcn">${n}</div><div class="tcj">${d.jobs} job${d.jobs>1?'s':''}</div></div><div class="tctot">${money(d.tot)}</div></div>`).join(''):'<div class="empty"><div class="ei">👥</div><div class="et">No data yet</div></div>'}</div>
+  </div>`;
+}
+
+function rSettings(){
+  const c=DB.company();const us=DB.users();
+  $('MA').innerHTML=`<div class="mtb"><span class="mt">Settings</span></div>
+  <div class="pb">
+    <div style="margin-bottom:16px"><div class="slbl" style="margin-bottom:10px">API Keys — set here, sync to field app automatically</div>
+      <div class="api-s"><div class="api-t">🗺 Mapbox Key (Maps + Address Search)</div><div class="api-d">Required for satellite maps and address autocomplete. Get free at mapbox.com</div><div class="api-r"><input type="password" id="sMapKey" value="${DB.mapKey()}" placeholder="pk.eyJ1Ij…"/><button class="api-sb" onclick="saveMapKey()">Save</button></div><div class="api-ok" id="mapKeyOk">✅ Saved — field app will use this key</div></div>
+      <div class="api-s"><div class="api-t">🤖 Anthropic Key (AI Defect Detection)</div><div class="api-d">Required for AI photo scanning. Get at console.anthropic.com</div><div class="api-r"><input type="password" id="sAiKey" value="${DB.aiKey()}" placeholder="sk-ant-api03-…"/><button class="api-sb" onclick="saveAiKey()">Save</button></div><div class="api-ok" id="aiKeyOk">✅ Saved — field app will use this key</div></div>
+    </div>
+    <div class="stg">
+      <div class="ss"><div class="sst">🏢 Company Info</div>
+        <div class="ff"><label>Company Name</label><input id="sCo" value="${c.name||''}"/></div>
+        <div class="ff"><label>Phone</label><input id="sPh" value="${c.phone||''}"/></div>
+        <div class="ff"><label>Email</label><input id="sEm" value="${c.email||''}"/></div>
+        <div class="ff"><label>Address</label><input id="sAd" value="${c.address||''}"/></div>
+        <div class="ff"><label>License #</label><input id="sLic" value="${c.license||''}"/></div>
+        <button class="sbtn" onclick="saveCo()">Save Company Info</button>
+      </div>
+      <div class="ss"><div class="sst">🎨 Brand Color</div>
+        <div class="swr">${['#7c3aed','#2563eb','#059669','#dc2626','#d97706','#db2777','#0891b2','#4338ca','#374151'].map(col=>`<div class="sw${(c.color||'#7c3aed')===col?' on':''}" style="background:${col}" onclick="setColor('${col}')"></div>`).join('')}</div>
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:12px"><input type="color" id="custCol" value="${c.color||'#7c3aed'}" onchange="setColor(this.value)" style="width:38px;height:30px;border-radius:7px;border:1.5px solid var(--brd2);cursor:pointer;padding:2px"/><label style="font-size:12px;color:var(--tx2)">Custom color</label></div>
+        <div style="margin-top:10px"><div class="sst" style="margin-bottom:8px">🔔 Notifications</div>
+        <button class="sbtn" onclick="reqPush()" style="margin-bottom:8px">Enable Browser Push</button>
+        <div style="font-size:11px;color:var(--tx3)">For SMS/email alerts a backend server is needed (Twilio/SendGrid). See Data section below for upgrade info.</div></div>
+      </div>
+      <div class="ss" style="grid-column:span 2"><div class="sst">👥 Team Members</div>
+        <table class="utbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>
+        ${us.map((u,i)=>`<tr><td>${u.name}</td><td>${u.email}</td><td><span style="padding:2px 7px;border-radius:99px;font-size:10px;font-weight:800;background:${u.role==='admin'?'rgba(124,58,237,.12)':'rgba(14,165,233,.12)'};color:${u.role==='admin'?'var(--a)':'#0284c7'}">${u.role}</span></td><td>${u.id!=='u1'?`<button onclick="rmUsr(${i})" style="font-size:11px;color:var(--red);background:none;border:none;cursor:pointer">Remove</button>`:''}</td></tr>`).join('')}
+        </tbody></table>
+        <div class="auf">
+          <div class="ff" style="margin-bottom:0"><label>Name</label><input id="nUn" placeholder="Full Name"/></div>
+          <div class="ff" style="margin-bottom:0"><label>Email</label><input id="nUe" type="email" placeholder="email@co.com"/></div>
+          <div class="ff" style="margin-bottom:0"><label>Password</label><input id="nUp" type="password" placeholder="password"/></div>
+          <button onclick="addUsr()" style="padding:9px 14px;background:var(--a);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;margin-top:18px;white-space:nowrap">＋ Add</button>
+        </div>
+      </div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--brd);border-radius:11px;padding:16px;margin-top:14px">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;color:var(--tx);margin-bottom:10px">💾 Data Management</div>
+      <div style="font-size:13px;color:var(--tx2);line-height:1.7;margin-bottom:12px">Current storage is browser-only. To sync across devices add <strong>Supabase</strong> (free) + <strong>Vercel</strong> hosting. A developer can set this up in 1-2 days (~$500-$1,000 on Upwork).</div>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <button onclick="exportData()" class="tbtn s">📥 Export Jobs (JSON)</button>
+        <button onclick="importData()" class="tbtn s">📤 Import Jobs (JSON)</button>
+        <button onclick="if(confirm('Delete all jobs?')){localStorage.removeItem('ps_jobs');localStorage.removeItem('ps_assignments');rSettings();}" class="tbtn s" style="color:var(--red);border-color:rgba(239,68,68,.3)">🗑 Clear All Jobs</button>
+      </div>
+    </div>
+  </div>`;
+}
+function saveMapKey(){const k=($('sMapKey')?.value||'').trim();if(!k){alert('Enter key');return;}DB.saveMapKey(k);const o=$('mapKeyOk');if(o)o.style.display='block';}
+function saveAiKey(){const k=($('sAiKey')?.value||'').trim();if(!k){alert('Enter key');return;}DB.saveAiKey(k);const o=$('aiKeyOk');if(o)o.style.display='block';}
+function saveCo(){const c=DB.company();c.name=$('sCo')?.value?.trim()||c.name;c.phone=$('sPh')?.value?.trim()||'';c.email=$('sEm')?.value?.trim()||'';c.address=$('sAd')?.value?.trim()||'';c.license=$('sLic')?.value?.trim()||'';DB.saveCo(c);$('sbCo').textContent=c.name;$('sbLogo').textContent=(c.name||'PS').slice(0,2).toUpperCase();alert('✅ Saved');}
+function setColor(c){const co=DB.company();co.color=c;DB.saveCo(co);applyColor(c);document.querySelectorAll('.sw').forEach(el=>el.classList.toggle('on',el.style.background===c));const cc=$('custCol');if(cc)cc.value=c;}
+function addUsr(){const n=($('nUn')?.value||'').trim(),e=($('nUe')?.value||'').trim(),p=($('nUp')?.value||'').trim();if(!n||!e||!p){alert('All fields required');return;}const us=DB.users();if(us.find(u=>u.email.toLowerCase()===e.toLowerCase())){alert('Email exists');return;}us.push({id:'u'+Date.now(),name:n,email:e,pass:p,role:'tech'});DB.saveUsers(us);rSettings();}
+function rmUsr(i){if(!confirm('Remove?'))return;const us=DB.users();us.splice(i,1);DB.saveUsers(us);rSettings();}
+function exportData(){const d=localStorage.getItem('ps_jobs')||'[]';const b=new Blob([d],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='proscope-jobs-'+tod()+'.json';a.click();}
+function importData(){const inp=document.createElement('input');inp.type='file';inp.accept='.json';inp.onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!Array.isArray(d)){alert('Invalid format');return;}const cur=DB.jobs();cur.unshift(...d);DB.saveJobs(cur);alert('✅ Imported '+d.length+' jobs');rJobs();}catch{alert('Invalid JSON');}};rd.readAsText(f);};inp.click();}
+
+function rNewQuote(){
+  nqStep=1;nqJob={type:'res'};nqSel=[];nqSt={};
+  $('MA').innerHTML=`<div class="mtb"><button class="tbtn s" onclick="goPage('dashboard')" style="font-size:12px">← Cancel</button><span class="mt">New Quote</span></div>
+  <div class="nqw"><div class="nqsteps">${[['1','Customer'],['2','Services'],['3','Pricing'],['4','Quote']].map(([n,nm],i)=>`<div class="nqs${i===0?' on':''}" id="nqs${n}"><div class="nqsn">Step ${n}</div><div class="nqsnm">${nm}</div></div>`).join('')}</div>
+  <div class="nqb" id="nqB"></div><div class="nqa" id="nqA"></div></div>`;
+  renderNqStep(1);
+}
+function renderNqStep(n){
+  [1,2,3,4].forEach(i=>{const e=$('nqs'+i);if(e)e.classList.toggle('on',i===n);});
+  nqStep=n;const B=$('nqB'),A=$('nqA');if(!B||!A)return;
+  if(n===1)nqS1(B,A);else if(n===2)nqS2(B,A);else if(n===3)nqS3(B,A);else nqS4(B,A);
+}
+function nqS1(B,A){
+  const j=nqJob;
+  B.innerHTML=`<div style="max-width:640px">
+    <div style="display:flex;background:var(--bg);border-radius:9px;padding:3px;gap:3px;margin-bottom:16px;border:1.5px solid var(--brd2)"><button class="tbtn${j.type!=='com'?' p':' s'}" style="flex:1" onclick="nqJob.type='res';renderNqStep(1)">🏠 Residential</button><button class="tbtn${j.type==='com'?' p':' s'}" style="flex:1" onclick="nqJob.type='com';renderNqStep(1)">🏢 Commercial</button></div>
+    <div class="fg2"><div class="ff"><label>First Name *</label><input id="nFn" value="${j.first||''}" placeholder="Jane"/></div><div class="ff"><label>Last Name</label><input id="nLn" value="${j.last||''}" placeholder="Smith"/></div></div>
+    <div class="fg2"><div class="ff"><label>Phone</label><input id="nPh" value="${j.phone||''}" placeholder="(555) 000-0000"/></div><div class="ff"><label>Email</label><input id="nEm" type="email" value="${j.email||''}" placeholder="jane@email.com"/></div></div>
+    <div class="ff aw"><label>Property Address *</label><input id="nAd" value="${j.addr||''}" placeholder="Start typing…" autocomplete="off" oninput="nqAddr(this.value)"/><div class="ad" id="nAD"></div></div>
+    ${j.type==='com'?`<div class="ff"><label>Company</label><input id="nCo" value="${j.company||''}" placeholder="Acme Corp"/></div>`:''}
+    <div class="ff"><label>Notes</label><textarea id="nNo" placeholder="Gate code, HOA, access info…">${j.notes||''}</textarea></div>
+  </div>`;
+  A.innerHTML=`<button class="tbtn p" onclick="nqSave1()">Next: Select Services →</button>`;
+}
+let nqAT=null;
+async function nqAddr(q){clearTimeout(nqAT);const dr=$('nAD');if(q.length<3){dr.style.display='none';return;}nqAT=setTimeout(async()=>{const key=DB.mapKey();if(!key){dr.style.display='none';return;}try{const r=await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(q)}.json?access_token=${key}&country=us&types=address&limit=5`);const d=await r.json();const f=d.features||[];if(!f.length){dr.style.display='none';return;}dr.style.display='block';dr.innerHTML=f.map(ft=>`<div class="ai2" onclick="nqPick('${esc(ft.place_name)}',${ft.geometry.coordinates[1]},${ft.geometry.coordinates[0]})"><div class="aim">${ft.text}</div><div class="aif">${ft.place_name}</div></div>`).join('');}catch{dr.style.display='none';}},350);}
+function nqPick(a,lat,lng){const el=$('nAd');if(el)el.value=a;$('nAD').style.display='none';nqJob.addr=a;nqJob.lat=lat;nqJob.lng=lng;}
+document.addEventListener('click',e=>{if(!e.target.closest('#nAd')&&!e.target.closest('#nAD')){const d=$('nAD');if(d)d.style.display='none';}});
+function nqSave1(){const fn=($('nFn')?.value||'').trim(),ad=($('nAd')?.value||'').trim();if(!fn||!ad){alert('First name and address required');return;}nqJob.first=fn;nqJob.last=($('nLn')?.value||'').trim();nqJob.phone=$('nPh')?.value?.trim()||'';nqJob.email=$('nEm')?.value?.trim()||'';nqJob.addr=ad;nqJob.company=$('nCo')?.value?.trim()||'';nqJob.notes=$('nNo')?.value?.trim()||'';renderNqStep(2);}
+
+function nqS2(B,A){
+  B.innerHTML=`<div style="font-size:13px;color:var(--tx2);margin-bottom:14px">Select all services needed</div>
+  <div class="sg">${SO.map(id=>{const s=SM[id];const sel=nqSel.includes(id);return`<div class="sc${sel?' sel':''}" id="nsc-${id}" onclick="nqTogSvc('${id}')"><div class="sck" id="nsck-${id}">${sel?'✓':''}</div><div class="sci">${s.i}</div><div class="scn">${s.n}</div></div>`;}).join('')}</div>
+  <div id="nqSD"></div>`;
+  A.innerHTML=`<button class="tbtn s" onclick="renderNqStep(1)">← Back</button><button class="tbtn p" onclick="nqSave2()">Next: Pricing →</button>`;
+  renderNqSD();
+}
+function nqTogSvc(id){const el=$('nsc-'+id),ck=$('nsck-'+id);if(!el)return;const on=el.classList.toggle('sel');ck.innerHTML=on?'✓':'';if(on&&!nqSel.includes(id)){nqSel.push(id);if(!nqSt[id])nqSt[id]={totalFt:0,defects:[],opts:{}};}else if(!on)nqSel=nqSel.filter(s=>s!==id);renderNqSD();}
+function renderNqSD(){const b=$('nqSD');if(!b)return;if(!nqSel.length){b.innerHTML='<div style="font-size:12px;color:var(--tx3);padding:14px 0">Select services above</div>';return;}
+  b.innerHTML=nqSel.map(id=>{const m=SM[id],st=nqSt[id]||{opts:{}};return`<div style="background:var(--bg);border:1.5px solid var(--brd2);border-radius:11px;padding:14px;margin-bottom:11px"><div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--tx);margin-bottom:11px">${m.i} ${m.n}</div>
+  <div class="fg2"><div class="ff"><label>Type / Material</label><input id="nqt-${id}" value="${st.opts.type||''}" placeholder="e.g. Wood Privacy…"/></div><div class="ff"><label>Job Type</label><input id="nqj-${id}" value="${st.opts.job||''}" placeholder="New Install, Repair…"/></div></div>
+  ${id==='maintenance'?`<div class="ff"><label>Service</label><select id="nqm-${id}"><option value="">—</option>${MAINT.map(t=>`<option${st.opts.item===t?' selected':''}>${t}</option>`).join('')}</select></div><div class="ff"><label>Plan</label><select id="nqpl-${id}">${MPLANS.map(t=>`<option${st.opts.plan===t?' selected':''}>${t}</option>`).join('')}</select></div>`:''}
+  <div class="fg2"><div class="ff"><label>${id==='windows'||id==='doors'||id==='fireplace'?'Qty':id==='moving'?'Hours':'Sq Ft / Lin Ft'}</label><input type="number" id="nqft-${id}" value="${st.totalFt||''}" placeholder="0"/></div><div class="ff"><label>Notes</label><input id="nqno-${id}" value="${st.opts.notes||''}" placeholder="Details…"/></div></div>
+  ${id==='maintenance'?`<div class="ff"><label>Price $</label><input type="number" id="nqpr-${id}" value="${st.opts.price||''}" placeholder="${m.r}"/></div>`:''}</div>`;}).join('');}
+function nqSave2(){if(!nqSel.length){alert('Select at least one service');return;}nqSel.forEach(id=>{const st=nqSt[id]||(nqSt[id]={totalFt:0,defects:[],opts:{}});const t=$('nqt-'+id),j2=$('nqj-'+id),ft=$('nqft-'+id),no=$('nqno-'+id),mn=$('nqm-'+id),pl=$('nqpl-'+id),pr=$('nqpr-'+id);if(t)st.opts.type=t.value;if(j2)st.opts.job=j2.value;if(ft)st.totalFt=parseInt(ft.value)||0;if(no)st.opts.notes=no.value;if(mn)st.opts.item=mn.value;if(pl)st.opts.plan=pl.value;if(pr)st.opts.price=parseFloat(pr.value)||null;});renderNqStep(3);}
+
+function nqS3(B,A){
+  let sub=0;nqSel.forEach(id=>sub+=calcCost(id,nqSt));
+  B.innerHTML=`<div class="fg3"><div class="ff"><label>Markup %</label><input type="number" id="nqMk" value="20" oninput="updNqG()"/></div><div class="ff"><label>Tax %</label><input type="number" id="nqTx" value="0" oninput="updNqG()"/></div><div class="ff"><label>Deposit %</label><input type="number" id="nqDp" value="50" oninput="updNqG()"/></div></div>
+  <div class="ff"><label>Discount $</label><input type="number" id="nqDc" value="0" oninput="updNqG()"/></div>
+  <div style="margin-bottom:14px">${nqSel.map(id=>{const m=SM[id]||{},st=nqSt[id]||{};const tot=calcCost(id,nqSt);return`<div style="display:flex;justify-content:space-between;padding:9px 12px;background:var(--bg);border:1px solid var(--brd2);border-radius:8px;margin-bottom:7px"><span style="font-size:13px">${m.i} ${m.n}</span><span style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:var(--a)">${money(tot)}</span></div>`;}).join('')}</div>
+  <div style="background:linear-gradient(135deg,#f0eeff,#e8e4ff);border:1.5px solid rgba(124,58,237,.2);border-radius:11px;padding:15px" id="nqGrand"></div>`;
+  A.innerHTML=`<button class="tbtn s" onclick="renderNqStep(2)">← Back</button><button class="tbtn p" onclick="nqSave3()">Build Quote →</button>`;
+  updNqG();
+}
+function updNqG(){const mk=parseFloat($('nqMk')?.value)||0,tx=parseFloat($('nqTx')?.value)||0,dc=parseFloat($('nqDc')?.value)||0,dep=parseFloat($('nqDp')?.value)||50;let sub=0;nqSel.forEach(id=>sub+=calcCost(id,nqSt));const wm=sub*(1+mk/100),wt=wm*(1+tx/100),final=wt-dc,dA=final*(dep/100),bal=final-dA;const el=$('nqGrand');if(el)el.innerHTML=`${mk>0?`<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-bottom:5px"><span>Markup (${mk}%)</span><span style="font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--tx)">${money(sub*mk/100)}</span></div>`:''}<div style="display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid rgba(124,58,237,.2);padding-top:11px;margin-top:5px"><span style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--a)">TOTAL</span><span style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;color:var(--a)">${money(final)}</span></div><div style="display:flex;justify-content:space-between;padding:9px;background:#f0fdf4;border-radius:8px;margin-top:9px"><span style="font-size:11px;font-weight:700;color:#15803d">Deposit (${dep}%)</span><span style="font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;color:#15803d">${money(dA)}</span></div>`;}
+function nqSave3(){nqJob.markup=parseFloat($('nqMk')?.value)||0;nqJob.tax=parseFloat($('nqTx')?.value)||0;nqJob.discount=parseFloat($('nqDc')?.value)||0;nqJob.deposit=parseFloat($('nqDp')?.value)||50;renderNqStep(4);}
+
+function nqS4(B,A){
+  const mk=nqJob.markup||0,tx=nqJob.tax||0,dc=nqJob.discount||0,dep=nqJob.deposit||50;
+  const co=DB.company();const custName=`${nqJob.first||''} ${nqJob.last||''}`.trim()||'Customer';const code='PS-'+Date.now().toString().slice(-5);const dt=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  let sub=0,sh='';
+  nqSel.forEach(id=>{const m=SM[id]||{},st=nqSt[id]||{};const tot=calcCost(id,nqSt);sub+=tot;const det=[st.opts?.job,st.opts?.type,st.totalFt>0?st.totalFt+' '+m.u:null,st.opts?.plan,st.opts?.notes].filter(Boolean).join(' · ');sh+=`<div class="qdsb"><div class="qdsh"><span class="qdsn">${m.i} ${m.n}</span><span class="qdsa">${money(tot)}</span></div><div class="qdsd">${det}</div></div>`;});
+  const wm=sub*(1+mk/100),wt=wm*(1+tx/100),final=wt-dc,dA=final*(dep/100),bal=final-dA;
+  const sess=DB.session();const savedId='J'+Date.now();
+  const jRec={id:savedId,code,status:'Quoted',custName,custFirst:nqJob.first,custLast:nqJob.last,custPhone:nqJob.phone,custEmail:nqJob.email,custAddr:nqJob.addr,custCompany:nqJob.company,type:nqJob.type,services:nqSel,svcState:JSON.parse(JSON.stringify(nqSt)),total:Math.round(final),markup:mk,tax:tx,discount:dc,deposit:dep,createdAt:new Date().toISOString(),createdBy:sess?.name||'CRM'};
+  const jj=DB.jobs();jj.unshift(jRec);DB.saveJobs(jj);updBdg();
+  B.innerHTML=`<div class="qd"><div class="qdh"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="qdco">${co.name||'ProScope'}</div><div class="qdci">${[co.phone,co.email].filter(Boolean).join(' · ')}${co.address?'<br/>'+co.address:''}${co.license?'<br/>License # '+co.license:''}</div></div><div style="font-size:28px;opacity:.3">🏗️</div></div></div>
+  <div class="qdac"></div><div class="qdm"><div><div class="qdcode">QUOTE ${code}</div><div class="qddate">${dt}</div></div><div><div class="qdcn">${custName}</div><div class="qdci2">${[nqJob.phone,nqJob.email].filter(Boolean).join(' · ')}</div><div class="qdci2">${nqJob.addr||''}</div></div></div>
+  <div class="qdbody"><div class="qdsl">Project Scope</div>${sh}
+  <div class="qdtots">${mk>0?`<div class="qdtr"><span>Subtotal</span><span class="v">${money(sub)}</span></div><div class="qdtr"><span>Markup (${mk}%)</span><span class="v">${money(sub*mk/100)}</span></div>`:''}</div>
+  <div class="qdgr"><span class="qdgl">TOTAL ESTIMATE</span><span class="qdgv">${money(final)}</span></div>
+  <div class="qddep"><div><div class="qddl">Deposit (${dep}%)</div><div style="font-size:10px;color:#15803d;margin-top:1px">Balance: ${money(bal)}</div></div><div class="qddv">${money(dA)}</div></div>
+  </div><div class="qdft">Valid 30 days. ${dep}% deposit to schedule. Licensed & insured. Thank you for choosing ${co.name||'ProScope'}.</div></div>
+  <div style="display:flex;gap:9px;margin-top:12px;flex-wrap:wrap">
+    <button class="qsb p" onclick="nqSend('${savedId}','sms')">💬 Text</button>
+    <button class="qsb p" onclick="nqSend('${savedId}','email')">📧 Email</button>
+    <button class="qsb s" onclick="window.print()">🖨️ Print</button>
+    <button class="qsb s" onclick="goPage('job-detail','${savedId}')">👁️ View &amp; Assign</button>
+  </div><div id="nqSR" style="margin-top:9px;padding:9px 12px;border-radius:8px;font-size:12px;font-weight:700;display:none"></div>`;
+  A.innerHTML=`<button class="tbtn s" onclick="renderNqStep(3)">← Back</button><button class="tbtn p" onclick="goPage('jobs')">View All Jobs</button>`;
+}
+function nqSend(jobId,m){const jj=DB.jobs();const j=jj.find(x=>x.id===jobId);if(!j)return;const c=DB.company();const nm=(j.custName||'').split(' ')[0]||'there';const msg=`Hi ${nm}, your quote from ${c.name||'ProScope'} is ready: ${money(j.total)}. We'll follow up to schedule. Thank you!`;const sr=$('nqSR');if(m==='sms'&&j.custPhone){window.open(`sms:${j.custPhone}?body=${encodeURIComponent(msg)}`);if(sr){sr.style.cssText='display:block;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--grn)';sr.textContent='✅ Text opened for '+j.custPhone;}}else if(m==='email'&&j.custEmail){window.open(`mailto:${j.custEmail}?subject=Your Quote from ${c.name||'ProScope'}&body=${encodeURIComponent(msg)}`);if(sr){sr.style.cssText='display:block;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--grn)';sr.textContent='✅ Email opened';}}else{if(sr){sr.style.cssText='display:block;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--red)';sr.textContent=`No ${m==='sms'?'phone':'email'} on file`;}}}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  const s=DB.session();
+  if(s){$('lg').style.display='none';$('shell').style.display='flex';boot();}
+  $('lP').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+});
+</script>
+</body>
+</html>

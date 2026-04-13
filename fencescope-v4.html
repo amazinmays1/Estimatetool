@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#0a0a0f"/>
+<title>FenceScope Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --a:#6d28d9;--ah:rgba(109,40,217,.12);--as:#ede9fe;
+  --dk:#0a0a0f;--d2:#13121a;--d3:#1c1b26;--d4:#252336;
+  --sf:#ffffff;--s2:#f8f7ff;--s3:#f1f0fa;
+  --bd:#e8e6f4;--b2:#d4d1e8;
+  --tx:#0f0e17;--mt:#6b7280;--m2:#9ca3af;
+  --red:#ef4444;--grn:#16a34a;--amb:#f59e0b;
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;background:var(--dk);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--tx)}
+.app{display:flex;flex-direction:column;height:100dvh;max-width:430px;margin:0 auto;background:var(--s2);position:relative;overflow:hidden}
+
+/* SAFE TOP */
+.safe-top{height:calc(var(--sat) + 2px);background:var(--dk);flex-shrink:0}
+
+/* TOP BAR */
+.topbar{background:var(--dk);padding:10px 14px 0;flex-shrink:0}
+.tb-row1{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-logo{width:32px;height:32px;border-radius:9px;background:var(--a);display:grid;place-items:center;font-family:'Syne',sans-serif;font-weight:800;font-size:10px;color:#fff;flex-shrink:0;transition:background .3s}
+.brand-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.brand-sub{font-size:10px;color:rgba(255,255,255,.35);margin-top:1px}
+.tb-actions{display:flex;align-items:center;gap:7px}
+.mode-toggle{display:flex;background:rgba(255,255,255,.07);border-radius:99px;padding:2px;gap:1px}
+.mt-btn{padding:4px 11px;border-radius:99px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,.38);cursor:pointer;transition:.18s}
+.mt-btn.on{background:var(--a);color:#fff}
+.icon-btn{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.07);border:none;color:rgba(255,255,255,.6);font-size:14px;cursor:pointer;display:grid;place-items:center}
+.avatar-btn{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--a),#a78bfa);border:none;color:#fff;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:box-shadow .2s}
+
+/* STEP BAR */
+.stepbar{display:flex;padding-bottom:12px;position:relative}
+.stepbar::before{content:'';position:absolute;bottom:22px;left:24px;right:24px;height:1.5px;background:rgba(255,255,255,.08)}
+.step-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;position:relative;z-index:1}
+.step-dot{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.15);display:grid;place-items:center;background:var(--dk);font-size:9px;font-weight:700;color:rgba(255,255,255,.28);transition:all .25s}
+.step-item.on .step-dot{background:#fff;border-color:#fff;color:var(--a);box-shadow:0 0 0 4px rgba(255,255,255,.1)}
+.step-item.done .step-dot{background:var(--a);border-color:var(--a);color:#fff}
+.step-lbl{font-size:9px;font-weight:700;letter-spacing:.04em;color:rgba(255,255,255,.25);transition:color .25s;text-transform:uppercase}
+.step-item.on .step-lbl{color:rgba(255,255,255,.85)}
+.step-item.done .step-lbl{color:rgba(255,255,255,.38)}
+.step-num{display:block}.step-chk{display:none}
+.step-item.done .step-num{display:none}.step-item.done .step-chk{display:block}
+
+/* CONTENT AREA */
+.content{flex:1;overflow:hidden;position:relative}
+.pane{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--s2);padding-bottom:calc(var(--sab) + 90px);transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .28s}
+.pane.show{transform:translateX(0);opacity:1;pointer-events:auto}
+.pane.left{transform:translateX(-100%);opacity:0;pointer-events:none}
+.pane.right{transform:translateX(100%);opacity:0;pointer-events:none}
+
+/* BOTTOM NAV */
+.botnav{flex-shrink:0;background:var(--sf);border-top:1px solid var(--bd);padding:10px 14px;padding-bottom:calc(10px + var(--sab));display:flex;gap:10px}
+.btn-back{padding:13px 18px;border:1px solid var(--b2);border-radius:13px;background:var(--sf);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--mt);cursor:pointer;display:none;transition:.15s;flex-shrink:0}
+.btn-back:active{transform:scale(.97)}
+.btn-next{flex:1;padding:14px;border-radius:13px;border:none;background:var(--a);color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(109,40,217,.35);transition:background .3s,box-shadow .3s}
+.btn-next:active{transform:scale(.98)}
+.btn-next.finish{background:linear-gradient(135deg,#15803d,#22c55e);box-shadow:0 4px 14px rgba(22,163,74,.3)}
+
+/* SECTION HEADER */
+.sec-hdr{background:var(--d2);padding:14px 14px 12px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-shrink:0}
+.sec-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff;letter-spacing:-.4px;line-height:1}
+.sec-sub{font-size:11px;color:rgba(255,255,255,.38);margin-top:3px}
+.sec-action{padding:9px 14px;border-radius:99px;border:none;background:var(--a);color:#fff;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;box-shadow:0 2px 8px rgba(109,40,217,.35);transition:background .3s}
+
+/* CARDS */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:hidden;margin:12px 14px 0}
+.card-head{padding:11px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;background:var(--s2)}
+.card-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.card-sub{font-size:11px;color:var(--mt)}
+.card-body{padding:14px}
+
+/* FORM FIELDS */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2)}
+.field input,.field select,.field textarea{border:1.5px solid var(--b2);border-radius:10px;padding:12px 13px;font-family:'DM Sans',sans-serif;font-size:15px;background:var(--s2);color:var(--tx);outline:none;width:100%;transition:.15s;-webkit-appearance:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--a);box-shadow:0 0 0 3px var(--ah);background:var(--sf)}
+.field input[readonly]{background:var(--s3);color:var(--mt)}
+.field textarea{resize:none;min-height:70px;font-size:14px;line-height:1.6}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239ca3af' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.span2{grid-column:1/-1}
+
+/* ADDRESS AUTOCOMPLETE */
+.addr-wrap{position:relative}
+.addr-wrap input{width:100%}
+/* Google Places injects .pac-container — style it */
+.pac-container{border-radius:12px!important;border:1px solid var(--bd)!important;box-shadow:0 8px 24px rgba(0,0,0,.12)!important;font-family:'DM Sans',sans-serif!important;margin-top:4px!important;overflow:hidden!important}
+.pac-item{padding:10px 14px!important;font-size:14px!important;cursor:pointer!important;border-top:1px solid var(--bd)!important}
+.pac-item:hover{background:var(--s2)!important}
+.pac-item-query{font-weight:600!important;color:var(--tx)!important}
+.pac-icon{display:none!important}
+
+/* JOB TYPE TOGGLE */
+.type-toggle{display:flex;gap:8px;margin-bottom:12px}
+.type-btn{flex:1;padding:11px 8px;border-radius:11px;border:1.5px solid var(--b2);background:var(--sf);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:var(--mt);cursor:pointer;text-align:center;transition:.18s}
+.type-btn.on{border-color:var(--a);background:var(--ah);color:var(--a)}
+
+/* SECTIONS LIST */
+.sections-list{padding:0 14px}
+.section-card{background:var(--sf);border:1.5px solid var(--bd);border-radius:14px;overflow:hidden;margin-bottom:12px;transition:.18s}
+.section-card.active{border-color:var(--a);box-shadow:0 0 0 3px var(--ah)}
+.sc-head{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;background:var(--sf)}
+.sc-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700}
+.sc-meta{font-size:12px;color:var(--mt);margin-top:2px}
+.sc-cost{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--a);transition:color .3s}
+.sc-body{padding:14px;border-top:1px solid var(--bd);display:none}
+.sc-body.open{display:block}
+.sc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.sc-row.r3{grid-template-columns:1fr 1fr 1fr}
+.sc-del{width:100%;padding:11px;border-radius:10px;border:1px solid #fecaca;background:#fef2f2;color:var(--red);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;margin-top:4px}
+.add-section-btn{width:100%;padding:14px;border:2px dashed var(--b2);border-radius:14px;background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;color:var(--mt);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.18s;margin-bottom:12px}
+.add-section-btn:active{background:var(--s3)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--bd);margin-top:8px}
+.toggle-lbl{font-size:13px;font-weight:600;color:var(--tx)}
+.toggle-sub{font-size:11px;color:var(--mt);margin-top:2px}
+.toggle{width:44px;height:26px;border-radius:99px;background:var(--b2);border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--a)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.toggle.on::after{left:21px}
+
+/* MAP */
+.map-search-bar{display:flex;gap:8px;padding:10px 14px;background:var(--sf);border-bottom:1px solid var(--bd)}
+.map-search-bar input{flex:1;border:1.5px solid var(--b2);border-radius:10px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:14px;background:var(--s2);color:var(--tx);outline:none}
+.map-search-bar input:focus{border-color:var(--a)}
+.map-search-bar button{padding:10px 16px;background:var(--a);color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .3s}
+#gmap{height:calc(100dvh - 340px);min-height:240px;width:100%}
+.map-tools{display:flex;gap:8px;padding:10px 14px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);position:absolute;bottom:0;left:0;right:0;z-index:10}
+.map-wrap{position:relative}
+.mtool{flex:1;padding:11px 6px;border-radius:10px;border:none;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:.15s}
+.mtool:active{transform:scale(.97)}
+.mtool-draw{background:var(--a);color:#fff;box-shadow:0 2px 8px rgba(109,40,217,.4)}
+.mtool-pan{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.mtool-clear{background:rgba(239,68,68,.8);color:#fff;flex:none;padding:11px 14px}
+.map-stats{padding:14px}
+.lf-display{margin-bottom:10px}
+.lf-num{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:var(--a);letter-spacing:-2px;line-height:1;transition:color .3s}
+.lf-unit{font-size:14px;font-weight:600;color:var(--mt);margin-left:4px}
+.lf-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:4px}
+.manual-lf{display:flex;align-items:center;gap:8px;margin-top:8px}
+.manual-lf label{font-size:12px;font-weight:600;color:var(--mt);white-space:nowrap}
+.manual-lf input{flex:1;border:1.5px solid var(--b2);border-radius:9px;padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;text-align:right;background:var(--s2);color:var(--tx);outline:none;transition:.15s}
+.manual-lf input:focus{border-color:var(--a)}
+.seg-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--s3);border:1px solid var(--bd);border-radius:10px;margin-bottom:6px;font-size:13px}
+.seg-del{background:none;border:none;cursor:pointer;color:var(--m2);font-size:16px;padding:2px 6px}
+.map-hint{font-size:12px;color:var(--mt);line-height:1.6;padding:10px 12px;background:var(--s3);border-radius:10px;border-left:3px solid var(--a);margin-top:8px;transition:border-color .3s}
+.apply-btn{width:100%;padding:14px;background:var(--a);color:#fff;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:12px;box-shadow:0 3px 12px rgba(109,40,217,.3);transition:background .3s}
+
+/* PHOTO */
+.photo-zone{min-height:200px;background:var(--s3);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;border-radius:10px;border:2px dashed var(--b2);margin-bottom:10px;transition:.18s}
+.photo-zone:active{background:var(--as)}
+.photo-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.photo-zone-icon{font-size:32px;margin-bottom:8px}
+.photo-zone-text{font-size:14px;font-weight:700;color:var(--mt)}
+.photo-zone-sub{font-size:12px;color:var(--m2);margin-top:3px}
+#cv-wrap{display:none;position:relative;border-radius:10px;overflow:hidden;margin-bottom:10px}
+#cv{display:block;width:100%}
+.photo-btns{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.pbtn{padding:6px 11px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px)}
+.pbtn-rep{background:rgba(0,0,0,.55);color:#fff}
+.pbtn-del{background:rgba(239,68,68,.7);color:#fff}
+.draw-tools{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+.draw-lbl{font-size:11px;font-weight:700;color:var(--m2);flex-shrink:0}
+.dtool{width:40px;height:40px;border:1.5px solid var(--b2);border-radius:10px;background:var(--sf);cursor:pointer;display:grid;place-items:center;transition:.15s;flex-shrink:0}
+.dtool.on{background:var(--as);border-color:var(--a)}
+.dtool:active{transform:scale(.95)}
+.defect-picker-wrap{display:flex;gap:8px;margin-bottom:10px}
+.defect-picker{flex:1;border:1.5px solid var(--b2);border-radius:10px;padding:11px 12px;font-family:'DM Sans',sans-serif;font-size:14px;background:var(--sf);color:var(--tx);outline:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239ca3af' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:28px}
+.defect-picker:focus{border-color:var(--a)}
+.cost-pill{display:flex;align-items:center;gap:3px;background:var(--s2);border:1.5px solid var(--b2);border-radius:10px;padding:9px 11px}
+.cost-pill span{font-size:13px;font-weight:700;color:var(--mt)}
+.cost-pill input{width:60px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;color:var(--tx);outline:none;text-align:right;-webkit-appearance:none}
+.draw-btn{flex:1;padding:11px;border-radius:10px;border:none;background:var(--a);color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:none;box-shadow:0 2px 8px rgba(109,40,217,.3)}
+.draw-btn.show{display:block}
+.draw-hint{display:none;padding:9px 12px;background:#fef3c7;border-radius:9px;font-size:12px;font-weight:700;color:#92400e;border-left:2px solid var(--amb);margin-bottom:10px}
+.undo-row{display:flex;gap:8px;margin-top:8px}
+.undo-btn{flex:1;padding:10px;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer}
+.undo-u{border:1px solid var(--b2);background:var(--sf);color:var(--mt)}
+.undo-c{border:1px solid #fecaca;background:#fef2f2;color:var(--red)}
+
+/* AI BAR */
+.ai-bar{display:none;border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.6;margin-top:10px;border:1px solid transparent}
+.ai-bar.loading{display:flex;flex-direction:column;gap:6px;background:var(--as);border-color:rgba(109,40,217,.2);color:var(--a)}
+.ai-bar.done{display:block;background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.ai-bar.err{display:block;background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+.ai-bar.warn{display:block;background:#fef3c7;border-color:#fde68a;color:#92400e}
+.ai-progress{height:3px;border-radius:99px;background:rgba(109,40,217,.15);overflow:hidden;margin-top:4px}
+.ai-progress-bar{height:100%;width:30%;border-radius:99px;background:var(--a);animation:prog 1.2s linear infinite}
+@keyframes prog{0%{transform:translateX(-100%)}100%{transform:translateX(440%)}}
+
+/* DEFECT LIST */
+.dl-hdr{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--bd);margin-top:10px}
+.dl-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2)}
+.dl-count{font-size:11px;font-weight:700;color:var(--a);background:var(--as);padding:2px 9px;border-radius:99px}
+.d-empty{font-size:13px;color:var(--m2);padding:10px 0;display:flex;align-items:center;gap:7px}
+.d-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.d-row:last-child{border-bottom:0}
+.d-emoji{font-size:20px;flex-shrink:0}
+.d-info{flex:1;min-width:0}
+.d-name{font-weight:600;font-size:14px}
+.d-desc{font-size:12px;color:var(--mt);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-right{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.d-cost-wrap{display:flex;align-items:center;gap:3px;background:var(--s2);border:1px solid var(--b2);border-radius:8px;padding:5px 9px}
+.d-cost-wrap span{font-size:11px;font-weight:700;color:var(--mt)}
+.d-cost-inp{width:56px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;color:var(--red);outline:none;text-align:right;-webkit-appearance:none}
+.d-del{width:30px;height:30px;border-radius:7px;border:1px solid #fecaca;background:#fef2f2;color:var(--red);cursor:pointer;font-size:13px;display:grid;place-items:center;flex-shrink:0;font-weight:700}
+
+/* AI REVIEW PANEL */
+.rv-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:8000;display:none;align-items:flex-end;justify-content:center}
+.rv-overlay.show{display:flex}
+.rv-sheet{background:var(--sf);border-radius:22px 22px 0 0;width:100%;max-width:430px;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:var(--sab)}
+.rv-top{padding:16px 16px 12px;border-bottom:1px solid var(--bd);flex-shrink:0}
+.rv-handle{width:38px;height:4px;border-radius:99px;background:var(--b2);margin:0 auto 14px}
+.rv-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:4px}
+.rv-sub{font-size:13px;color:var(--mt);line-height:1.55}
+.rv-summary{margin-top:10px;padding:9px 12px;background:var(--as);border-radius:9px;font-size:12px;color:#4c1d95;line-height:1.6;border:1px solid rgba(109,40,217,.15)}
+.rv-body{overflow-y:auto;flex:1;padding:12px 16px;-webkit-overflow-scrolling:touch}
+.rv-section-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:8px;margin-top:14px}
+.rv-section-lbl:first-child{margin-top:0}
+.rv-item{display:flex;align-items:flex-start;gap:10px;padding:12px 13px;border:1.5px solid var(--bd);border-radius:12px;margin-bottom:8px;cursor:pointer;transition:.15s}
+.rv-item:active{transform:scale(.99)}
+.rv-item.checked{border-color:var(--a);background:var(--ah)}
+.rv-chk{width:22px;height:22px;border-radius:6px;border:2px solid var(--b2);background:var(--sf);display:grid;place-items:center;flex-shrink:0;margin-top:1px;transition:.15s}
+.rv-item.checked .rv-chk{background:var(--a);border-color:var(--a)}
+.rv-emoji{font-size:20px;flex-shrink:0}
+.rv-info{flex:1;min-width:0}
+.rv-name{font-weight:700;font-size:14px;margin-bottom:2px}
+.rv-desc{font-size:12px;color:var(--mt);line-height:1.5;margin-bottom:6px}
+.rv-conf-bar{height:4px;border-radius:99px;background:var(--s3);overflow:hidden;margin-bottom:4px}
+.rv-conf-fill{height:100%;border-radius:99px;transition:width .4s}
+.rv-conf-lbl{font-size:10px;color:var(--m2);font-weight:600}
+.rv-sev{font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;margin-left:4px}
+.sv-high{background:#fee2e2;color:#b91c1c}
+.sv-med{background:#fef3c7;color:#92400e}
+.sv-low{background:#dcfce7;color:#15803d}
+.rv-cost-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.rv-cost-inp{width:78px;border:1.5px solid var(--b2);border-radius:8px;padding:7px 9px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;text-align:right;background:var(--s2);color:var(--tx);outline:none;-webkit-appearance:none;transition:.15s}
+.rv-cost-inp:focus{border-color:var(--a)}
+.rv-add-own{display:flex;align-items:center;gap:8px;padding:11px 12px;border:1.5px dashed var(--b2);border-radius:12px;cursor:pointer;color:var(--mt);font-size:13px;font-weight:600;margin-top:4px}
+.rv-footer{padding:12px 16px;border-top:1px solid var(--bd);display:flex;gap:10px;align-items:center;flex-shrink:0}
+.rv-count{flex:1;font-size:13px;color:var(--mt)}
+.rv-cancel{padding:11px 16px;border:1px solid var(--b2);border-radius:11px;background:var(--sf);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;color:var(--mt)}
+.rv-approve{flex:1;padding:12px;border:none;border-radius:11px;background:var(--a);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:background .3s}
+
+/* ESTIMATE */
+.est-hero{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--d2)}
+.eh-cell{padding:14px 10px;background:var(--d3);text-align:center}
+.eh-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff;letter-spacing:-.5px;margin-bottom:3px}
+.eh-lbl{font-size:9px;font-weight:700;text-transform:uppercase;color:rgba(255,255,255,.32);letter-spacing:.05em}
+.eh-cell.main{background:linear-gradient(135deg,rgba(109,40,217,.65),rgba(139,92,246,.45))}
+.eh-cell.main .eh-val{font-size:20px}
+.line-hdr{display:grid;grid-template-columns:2fr .5fr .7fr .8fr;padding:7px 14px;background:var(--s2);border-bottom:1px solid var(--bd)}
+.line-hdr span{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--m2)}
+.line-hdr span:not(:first-child),.line-row .lc:not(:first-child){text-align:right}
+.line-row{display:grid;grid-template-columns:2fr .5fr .7fr .8fr;padding:9px 14px;border-bottom:1px solid var(--bd);align-items:center;font-size:13px}
+.line-row:last-child{border-bottom:0}
+.lc-name{font-weight:500}.lc{color:var(--mt)}.lc-amt{font-weight:700;text-align:right}
+.price-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--bd)}
+.price-row:last-child{border-bottom:0}
+.price-lbl{font-size:13px;color:var(--mt)}
+.price-inp{width:90px;border:1.5px solid var(--b2);border-radius:9px;padding:8px 11px;font-family:'DM Sans',sans-serif;font-size:14px;text-align:right;background:var(--s2);color:var(--tx);outline:none;-webkit-appearance:none;transition:.15s}
+.price-inp:focus{border-color:var(--a);background:var(--sf)}
+.sum-row{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bd);font-size:14px}
+.sum-row:last-child{border-bottom:0}
+.sum-lbl{color:var(--mt)}.sum-val{font-weight:600}
+.grand-band{margin:12px 14px;padding:16px;border-radius:14px;background:var(--a);display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 14px rgba(109,40,217,.3);transition:background .3s}
+.grand-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.55);margin-bottom:3px}
+.grand-dep{font-size:11px;color:rgba(255,255,255,.6)}
+.grand-val{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:#fff;letter-spacing:-1px}
+/* Financing pill */
+.finance-pill{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(109,40,217,.08);border-top:1px solid rgba(109,40,217,.15)}
+.finance-lbl{font-size:12px;color:var(--a);font-weight:600}
+.finance-val{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--a)}
+
+/* QUOTE */
+.qcard{background:var(--sf);border:1px solid var(--b2);border-radius:16px;overflow:hidden;margin:12px 14px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.q-header{padding:18px 16px;background:linear-gradient(135deg,#0f0e17,#1e1b2e);color:#fff;display:flex;justify-content:space-between;align-items:flex-start}
+.q-logo-wrap{display:flex;align-items:center;gap:10px}
+.q-logo{width:38px;height:38px;border-radius:11px;background:var(--a);display:grid;place-items:center;font-family:'Syne',sans-serif;font-weight:800;font-size:11px;color:#fff;overflow:hidden;flex-shrink:0;transition:background .3s}
+.q-co-name{font-family:'Syne',sans-serif;font-weight:700;font-size:15px}
+.q-co-tag{font-size:10px;color:rgba(255,255,255,.35);margin-top:2px}
+.q-num-wrap{text-align:right}
+.q-num-lbl{font-size:9px;color:rgba(255,255,255,.32);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.q-num{font-family:'Syne',sans-serif;font-weight:800;font-size:15px}
+.q-date{font-size:10px;color:rgba(255,255,255,.25);margin-top:2px}
+.q-parties{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--bd)}
+.q-party{padding:12px 16px}
+.q-party:first-child{border-right:1px solid var(--bd)}
+.q-party-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:5px}
+.q-party-name{font-weight:700;font-size:13px;margin-bottom:2px}
+.q-party-detail{font-size:11px;color:var(--mt);margin-bottom:1px}
+.q-scope{padding:12px 16px;font-size:13px;color:var(--mt);line-height:1.7;border-bottom:1px solid var(--bd)}
+.q-photo{border-bottom:1px solid var(--bd);display:none}
+.q-photo-lbl{padding:7px 16px;background:var(--s2);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--m2)}
+.q-photo img{width:100%;display:block}
+.q-defects{border-bottom:1px solid var(--bd);display:none}
+.q-defect-lbl{padding:7px 16px;background:var(--s2);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--m2)}
+.q-defect-row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--bd)}
+.q-defect-row:last-child{border-bottom:0}
+.q-lines{border-bottom:1px solid var(--bd);display:none}
+.q-lines-lbl{padding:7px 16px;background:var(--s2);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--m2)}
+.q-line-row{display:flex;justify-content:space-between;padding:8px 16px;border-bottom:1px solid var(--bd);font-size:13px}
+.q-line-row:last-child{border-bottom:0}
+.q-total-band{padding:14px 16px;background:var(--as);display:flex;justify-content:space-between;align-items:center;transition:background .3s;border-bottom:1px solid rgba(109,40,217,.15)}
+.q-total-lbl{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--a);transition:color .3s}
+.q-total-sub{font-size:11px;color:var(--mt);margin-top:2px}
+.q-total-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--a);letter-spacing:-1px;transition:color .3s}
+.q-finance-row{padding:10px 16px;background:rgba(109,40,217,.05);border-bottom:1px solid rgba(109,40,217,.1);display:flex;justify-content:space-between;align-items:center}
+.q-finance-lbl{font-size:12px;color:var(--a);font-weight:600}
+.q-finance-val{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--a)}
+.q-footer{padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+.q-footer-txt{font-size:11px;color:var(--m2)}
+.print-btn{padding:7px 13px;background:var(--a);color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:background .3s}
+.send-btns{display:flex;flex-direction:column;gap:9px;margin:12px 14px}
+.sbtn{display:flex;align-items:center;justify-content:center;gap:7px;padding:14px;border-radius:13px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;border:none;width:100%;transition:.18s}
+.sbtn:active{transform:scale(.98)}
+.sbtn-primary{background:var(--a);color:#fff;box-shadow:0 4px 14px rgba(109,40,217,.3);transition:background .3s}
+.sbtn-secondary{background:var(--sf);color:var(--tx);border:1.5px solid var(--b2)}
+.sbtn-ghost{background:var(--s2);color:var(--mt);border:1px solid var(--b2)}
+.success-box{display:none;padding:13px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:11px;font-size:13px;color:#166534;font-weight:600;text-align:center;line-height:1.6;margin:0 14px 12px}
+.success-box.show{display:block}
+
+/* SHEET OVERLAY */
+.sheet-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;display:none;align-items:flex-end;justify-content:center}
+.sheet-ov.show{display:flex}
+.sheet{background:var(--sf);border-radius:22px 22px 0 0;padding:22px 18px calc(22px + var(--sab));width:100%;max-width:430px;max-height:80dvh;overflow-y:auto;box-shadow:0 -8px 32px rgba(0,0,0,.18)}
+.sheet-handle{width:38px;height:4px;border-radius:99px;background:var(--b2);margin:0 auto 18px}
+.sheet-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:4px}
+.sheet-sub{font-size:13px;color:var(--mt);margin-bottom:16px;line-height:1.6}
+.sheet-inp{width:100%;border:1.5px solid var(--b2);border-radius:12px;padding:13px 14px;font-family:'DM Sans',sans-serif;font-size:16px;outline:none;margin-bottom:10px;color:var(--tx);background:var(--s2);transition:.15s;-webkit-appearance:none}
+.sheet-inp:focus{border-color:var(--a);box-shadow:0 0 0 3px var(--ah);background:var(--sf)}
+.sheet-btns{display:flex;gap:10px}
+.sheet-cancel{flex:1;padding:13px;border:1.5px solid var(--b2);border-radius:12px;background:var(--s2);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;color:var(--mt)}
+.sheet-ok{flex:2;padding:13px;border:none;border-radius:12px;background:var(--a);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:background .3s}
+.api-status{font-size:12px;margin-bottom:12px;padding:9px 12px;border-radius:9px}
+.api-set{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+.api-unset{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+
+/* BRANDING SHEET */
+.color-swatches{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:12px}
+.color-swatch{width:38px;height:38px;border-radius:9px;border:3px solid transparent;cursor:pointer;transition:.15s}
+.color-swatch.active{border-color:#fff;transform:scale(1.1)}
+.logo-preview{width:52px;height:52px;border-radius:12px;background:var(--a);display:grid;place-items:center;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:#fff;overflow:hidden;flex-shrink:0;transition:background .3s}
+
+/* PROFILE DROPDOWN */
+.pd-wrap{position:relative}
+.pd-dd{position:fixed;right:14px;top:56px;background:var(--sf);border:1px solid var(--bd);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.18);min-width:220px;display:none;z-index:8000;overflow:hidden}
+.pd-dd.open{display:block}
+.pd-dd-hdr{padding:13px 15px;background:linear-gradient(135deg,var(--dk),var(--d2));color:#fff}
+.pd-dd-name{font-family:'Syne',sans-serif;font-weight:700;font-size:14px}
+.pd-dd-role{font-size:11px;color:rgba(255,255,255,.38);margin-top:2px}
+.pd-div{height:1px;background:var(--bd)}
+.pd-item{display:flex;align-items:center;gap:10px;padding:13px 15px;cursor:pointer;font-size:14px;font-weight:500;color:var(--tx);border:none;background:transparent;width:100%;text-align:left;font-family:'DM Sans',sans-serif;transition:.1s}
+.pd-item:active{background:var(--s2)}
+.pd-item.danger{color:var(--red)}
+.pd-ico{font-size:17px;width:22px;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="safe-top"></div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="tb-row1">
+    <div class="brand">
+      <div class="brand-logo" id="brandLogo">FS</div>
+      <div>
+        <div class="brand-name">FenceScope Pro</div>
+        <div class="brand-sub" id="brandSubName">Andrew Mays</div>
+      </div>
+    </div>
+    <div class="tb-actions">
+      <div class="mode-toggle">
+        <button class="mt-btn on" id="btnRes" onclick="setMode('res')">🏠 Res</button>
+        <button class="mt-btn" id="btnCom" onclick="setMode('com')">🏢 Com</button>
+      </div>
+      <button class="icon-btn" onclick="openSettings()">⚙️</button>
+      <div class="pd-wrap">
+        <button class="avatar-btn" onclick="togglePD()">AM</button>
+        <div class="pd-dd" id="pdDD">
+          <div class="pd-dd-hdr"><div class="pd-dd-name" id="pdName">Andrew Mays</div><div class="pd-dd-role">Fence Contractor</div></div>
+          <button class="pd-item" onclick="closePD();openBranding()"><span class="pd-ico">🎨</span>Brand &amp; Color</button>
+          <button class="pd-item" onclick="closePD();openSettings()"><span class="pd-ico">🔑</span>API Key</button>
+          <div class="pd-div"></div>
+          <button class="pd-item" onclick="closePD();startNew()"><span class="pd-ico">＋</span>New Job</button>
+          <button class="pd-item danger" onclick="closePD()"><span class="pd-ico">🚪</span>Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stepbar">
+    <div class="step-item on" id="s0" onclick="tryNav(0)">
+      <div class="step-dot"><span class="step-num">1</span><svg class="step-chk" width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="step-lbl">Setup</span>
+    </div>
+    <div class="step-item" id="s1" onclick="tryNav(1)">
+      <div class="step-dot"><span class="step-num">2</span><svg class="step-chk" width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="step-lbl">Measure</span>
+    </div>
+    <div class="step-item" id="s2" onclick="tryNav(2)">
+      <div class="step-dot"><span class="step-num">3</span><svg class="step-chk" width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="step-lbl">Sections</span>
+    </div>
+    <div class="step-item" id="s3" onclick="tryNav(3)">
+      <div class="step-dot"><span class="step-num">4</span><svg class="step-chk" width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="step-lbl">Inspect</span>
+    </div>
+    <div class="step-item" id="s4" onclick="tryNav(4)">
+      <div class="step-dot"><span class="step-num">5</span><svg class="step-chk" width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="step-lbl">Quote</span>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ═══ STEP 1: SETUP ═══ -->
+<div class="pane show" id="pane0">
+  <div class="sec-hdr"><div><div class="sec-title">New Job</div><div class="sec-sub">Customer info &amp; project type</div></div></div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">👤 Customer</span></div>
+    <div class="card-body">
+      <div class="grid2">
+        <div class="field"><label>Name</label><input id="cName" placeholder="Jane Smith"/></div>
+        <div class="field"><label>Phone</label><input id="cPhone" type="tel" placeholder="(555) 000-0000"/></div>
+        <div class="field span2">
+          <label>Email <span style="font-size:10px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--m2)">— optional</span></label>
+          <input id="cEmail" type="email" placeholder="jane@email.com"/>
+        </div>
+        <div class="field span2">
+          <label>Property Address</label>
+          <div class="addr-wrap"><input id="jAddr" placeholder="Start typing address…" autocomplete="off"/></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="card-head"><span class="card-title">🏗️ Project Type</span></div>
+    <div class="card-body">
+      <div style="margin-bottom:10px">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:8px">Property Type</div>
+        <div class="type-toggle">
+          <button class="type-btn on" id="btnResType" onclick="setPropType('res')">🏠 Residential</button>
+          <button class="type-btn" id="btnComType" onclick="setPropType('com')">🏢 Commercial</button>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:8px">Project</div>
+        <div class="type-toggle">
+          <button class="type-btn on" id="btnFence" onclick="setProjectType('fence')">🔩 Fence</button>
+          <button class="type-btn" id="btnDeck" onclick="setProjectType('deck')" style="opacity:.45">🪵 Deck</button>
+          <button class="type-btn" id="btnConc" onclick="setProjectType('concrete')" style="opacity:.45">🧱 Concrete</button>
+        </div>
+        <div style="font-size:11px;color:var(--m2);margin-top:6px">Deck &amp; Concrete coming soon</div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:10px;margin-bottom:14px">
+    <div class="card-head"><span class="card-title">🗒 Notes</span><span class="card-sub">optional</span></div>
+    <div class="card-body">
+      <div class="field" style="margin:0"><textarea id="jobNotes" placeholder="e.g. 6ft iron fence, rust on gate, owner says post has been leaning 2 years…"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 2: MEASURE ═══ -->
+<div class="pane right" id="pane1">
+  <div class="sec-hdr"><div><div class="sec-title">Measure</div><div class="sec-sub">Draw fence on satellite map</div></div></div>
+  <div class="map-search-bar">
+    <input id="mapSearch" placeholder="Search address…" onkeydown="if(event.key==='Enter')geocodeMap()"/>
+    <button onclick="geocodeMap()" id="mapGoBtn">Go</button>
+  </div>
+  <div class="map-wrap">
+    <div id="gmap" style="height:calc(100dvh - 340px);min-height:240px"></div>
+    <div class="map-tools">
+      <button class="mtool mtool-draw" onclick="mapDraw()">✏️ Draw Fence</button>
+      <button class="mtool mtool-pan" onclick="mapPan()">✋ Pan</button>
+      <button class="mtool mtool-clear" onclick="mapClear()">🗑</button>
+    </div>
+  </div>
+  <div class="map-stats">
+    <div class="lf-label">Total Linear Footage</div>
+    <div class="lf-display"><span class="lf-num" id="lfNum">0</span><span class="lf-unit">linear ft</span></div>
+    <div class="manual-lf">
+      <label>Manual override:</label>
+      <input type="number" id="manualLF" placeholder="enter ft" min="0" oninput="onManualLF(this.value)"/>
+    </div>
+    <div id="segList" style="margin-top:10px"></div>
+    <div class="map-hint" id="mapHint">Tap <strong>Draw Fence</strong> then tap along the fence line on the map. Tap again to finish each segment.</div>
+    <button class="apply-btn" onclick="applyMeasure()">Apply Measurement → Sections</button>
+  </div>
+</div>
+
+<!-- ═══ STEP 3: SECTIONS ═══ -->
+<div class="pane right" id="pane2">
+  <div class="sec-hdr">
+    <div><div class="sec-title">Sections</div><div class="sec-sub">Add each fence area separately</div></div>
+    <button class="sec-action" onclick="addSection()">＋ Add Section</button>
+  </div>
+  <div style="padding:12px 14px 0" id="sectionsList"></div>
+  <div style="padding:0 14px 14px">
+    <button class="add-section-btn" onclick="addSection()">＋ Add Another Section</button>
+  </div>
+  <!-- Section total -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-head"><span class="card-title">📊 Section Summary</span></div>
+    <div id="sectionSummary" style="padding:14px;font-size:14px;color:var(--mt)">Add sections above to see totals</div>
+  </div>
+</div>
+
+<!-- ═══ STEP 4: INSPECT ═══ -->
+<div class="pane right" id="pane3">
+  <div class="sec-hdr">
+    <div><div class="sec-title">Inspect</div><div class="sec-sub">Photo · mark defects · AI analyze</div></div>
+    <button class="sec-action" onclick="runAI()">📷 Analyze</button>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-head"><span class="card-title">📸 Fence Photo</span><span class="card-sub">optional but powerful</span></div>
+    <div style="padding:14px">
+      <div class="photo-zone" id="photoZone">
+        <div class="photo-zone-icon">📷</div>
+        <div class="photo-zone-text">Tap to take or upload photo</div>
+        <div class="photo-zone-sub">Then mark defects or run AI analysis</div>
+        <input type="file" id="photoInput" accept="image/*" capture="environment"/>
+      </div>
+      <div id="cv-wrap">
+        <canvas id="cv"></canvas>
+        <div class="photo-btns">
+          <label class="pbtn pbtn-rep" for="photoReplace">🔄 Replace<input type="file" id="photoReplace" accept="image/*" capture="environment" style="display:none"/></label>
+          <button class="pbtn pbtn-del" onclick="deletePhoto()">✕</button>
+        </div>
+      </div>
+      <!-- DRAW TOOLS -->
+      <div class="draw-tools">
+        <span class="draw-lbl">Draw:</span>
+        <button class="dtool on" id="dt-circle" onclick="setDrawTool('circle')" title="Circle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><circle cx="12" cy="12" r="9"/></svg>
+        </button>
+        <button class="dtool" id="dt-arrow" onclick="setDrawTool('arrow')" title="Arrow">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+        <button class="dtool" id="dt-rect" onclick="setDrawTool('rect')" title="Box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+        </button>
+      </div>
+      <!-- DEFECT PICKER -->
+      <div class="defect-picker-wrap">
+        <select class="defect-picker" id="defectPicker" onchange="onPickerChange()">
+          <option value="">— Select defect to mark —</option>
+          <option value="Broken Board|340|#ef4444">🪵 Broken Board — $340</option>
+          <option value="Leaning Post|220|#f59e0b">📐 Leaning Post — $220</option>
+          <option value="Wood Rot|280|#f59e0b">🍂 Wood Rot — $280</option>
+          <option value="Sagging Gate|195|#ef4444">🚪 Sagging Gate — $195</option>
+          <option value="Missing Fasteners|95|#22c55e">🔩 Missing Fasteners — $95</option>
+          <option value="Warped Board|140|#f59e0b">〰️ Warped Board — $140</option>
+          <option value="Rust / Corrosion|185|#ef4444">🟠 Rust / Corrosion — $185</option>
+          <option value="Damaged Mesh|165|#f59e0b">🕸 Damaged Mesh — $165</option>
+          <option value="Failed Footing|285|#ef4444">⚠️ Failed Footing — $285</option>
+          <option value="Faded / Needs Paint|120|#22c55e">🎨 Faded / Paint — $120</option>
+          <option value="Board Replacement|150|#ef4444">🔄 Board Replacement — $150</option>
+          <option value="Single Rail Repair|95|#f59e0b">🔧 Single Rail — $95</option>
+          <option value="Gate Hardware|125|#f59e0b">🔩 Gate Hardware — $125</option>
+          <option value="Custom|0|#3b82f6">✏️ Custom…</option>
+        </select>
+        <div class="cost-pill"><span>$</span><input type="number" id="pickCost" placeholder="0" min="0"/></div>
+        <button class="draw-btn" id="drawBtn" onclick="startMarking()">＋ Mark</button>
+      </div>
+      <input id="customDefect" style="display:none;width:100%;border:1.5px solid var(--b2);border-radius:10px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:14px;background:var(--s2);color:var(--tx);outline:none;margin-bottom:8px" placeholder="Custom defect name…"/>
+      <div class="draw-hint" id="drawHint">📌 Tap &amp; drag on photo to place annotation</div>
+      <div class="undo-row">
+        <button class="undo-btn undo-u" onclick="undoAnno()">↩ Undo</button>
+        <button class="undo-btn undo-c" onclick="clearAnnos()">✕ Clear All</button>
+      </div>
+      <div id="aiBar" class="ai-bar"></div>
+      <div class="dl-hdr"><span class="dl-title">Defects Found</span><span class="dl-count" id="defectCount">0</span></div>
+      <div id="defectEmpty" class="d-empty">📋 <span>Mark defects or tap Analyze for AI suggestions</span></div>
+      <div id="defectList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 5: QUOTE ═══ -->
+<div class="pane right" id="pane4">
+  <div class="sec-hdr"><div><div class="sec-title">Quote</div><div class="sec-sub">Review, price &amp; send</div></div></div>
+
+  <!-- ESTIMATE HERO -->
+  <div class="est-hero">
+    <div class="eh-cell"><div class="eh-val" id="eh-lf">0</div><div class="eh-lbl">Lin. Ft</div></div>
+    <div class="eh-cell"><div class="eh-val" id="eh-def">0</div><div class="eh-lbl">Defects</div></div>
+    <div class="eh-cell main" id="ehMain"><div class="eh-val" id="eh-tot">$0</div><div class="eh-lbl">Total</div></div>
+  </div>
+
+  <!-- PRICING CONTROLS -->
+  <div class="card" style="margin-top:12px">
+    <div class="card-head"><span class="card-title">💰 Pricing</span></div>
+    <div class="price-row"><span class="price-lbl">Rate / linear ft ($)</span><input class="price-inp" type="number" id="pRate" value="26" oninput="recalc()"/></div>
+    <div class="price-row"><span class="price-lbl">Gate cost each ($)</span><input class="price-inp" type="number" id="pGate" value="325" oninput="recalc()"/></div>
+    <div class="price-row"><span class="price-lbl">Markup %</span><input class="price-inp" type="number" id="pMarkup" value="15" oninput="recalc()"/></div>
+    <div class="price-row"><span class="price-lbl">Tax %</span><input class="price-inp" type="number" id="pTax" value="8.25" oninput="recalc()"/></div>
+    <div class="price-row"><span class="price-lbl">Permit / misc ($)</span><input class="price-inp" type="number" id="pPermit" value="0" oninput="recalc()"/></div>
+    <div class="price-row"><span class="price-lbl">Discount ($)</span><input class="price-inp" type="number" id="pDisc" value="0" oninput="recalc()"/></div>
+    <div class="price-row"><span class="price-lbl">Deposit %</span><input class="price-inp" type="number" id="pDep" value="30" oninput="recalc()"/></div>
+    <div class="price-row"><span class="price-lbl">Financing rate (monthly %)</span><input class="price-inp" type="number" id="pFinance" value="2.9" oninput="recalc()"/></div>
+  </div>
+
+  <!-- LINE ITEMS -->
+  <div class="card" style="margin-top:10px">
+    <div class="card-head" style="justify-content:space-between"><span class="card-title">Line Items</span><button onclick="recalc()" style="padding:5px 10px;border:1px solid var(--b2);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;cursor:pointer;background:var(--s2);color:var(--mt)">↻ Refresh</button></div>
+    <div class="line-hdr"><span>Description</span><span>Qty</span><span>Rate</span><span>Amt</span></div>
+    <div id="lineItems"><div style="padding:16px;font-size:13px;color:var(--mt);text-align:center">Complete steps 1–3 first</div></div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="card" style="margin-top:10px">
+    <div class="card-head"><span class="card-title">Summary</span></div>
+    <div class="sum-row"><span class="sum-lbl">Subtotal</span><span class="sum-val" id="tSub">$0</span></div>
+    <div class="sum-row"><span class="sum-lbl">Markup</span><span class="sum-val" id="tMkup">$0</span></div>
+    <div class="sum-row"><span class="sum-lbl">Tax</span><span class="sum-val" id="tTax">$0</span></div>
+    <div class="sum-row"><span class="sum-lbl">Discount</span><span class="sum-val" id="tDisc">—</span></div>
+  </div>
+  <div class="grand-band" id="grandBand">
+    <div><div class="grand-lbl">Grand Total</div><div class="grand-dep" id="grandDep">Deposit $0 · Balance $0</div></div>
+    <div class="grand-val" id="tTotal">$0</div>
+  </div>
+  <div class="finance-pill" id="financePill">
+    <span class="finance-lbl">💳 Est. Monthly Payment</span>
+    <span class="finance-val" id="tMonthly">$0/mo</span>
+  </div>
+
+  <!-- QUOTE DOCUMENT -->
+  <div class="qcard">
+    <div class="q-header">
+      <div class="q-logo-wrap">
+        <div class="q-logo" id="qLogo">FS</div>
+        <div>
+          <div class="q-co-name" id="qCoName">Andrew Mays</div>
+          <div class="q-co-tag">Professional Fence Services</div>
+        </div>
+      </div>
+      <div class="q-num-wrap">
+        <div class="q-num-lbl">Quote #</div>
+        <div class="q-num" id="qNum">FS-0001</div>
+        <div class="q-date" id="qDate">—</div>
+      </div>
+    </div>
+    <div class="q-parties">
+      <div class="q-party">
+        <div class="q-party-lbl">From</div>
+        <div class="q-party-name" id="qFromName">Andrew Mays</div>
+        <div class="q-party-detail" id="qFromPhone"></div>
+      </div>
+      <div class="q-party">
+        <div class="q-party-lbl">For</div>
+        <div class="q-party-name" id="qCustName">—</div>
+        <div class="q-party-detail" id="qCustEmail">—</div>
+        <div class="q-party-detail" id="qCustAddr">—</div>
+      </div>
+    </div>
+    <div class="q-scope" id="qScope">Complete steps 1–4 to generate scope of work.</div>
+    <div class="q-photo" id="qPhotoSec">
+      <div class="q-photo-lbl">Fence Inspection Photo</div>
+      <img id="qPhotoImg" style="width:100%;display:block" alt=""/>
+    </div>
+    <div class="q-defects" id="qDefectSec">
+      <div class="q-defect-lbl">Defects Identified</div>
+      <div id="qDefectRows"></div>
+    </div>
+    <div class="q-lines" id="qLinesSec">
+      <div class="q-lines-lbl">Cost Breakdown</div>
+      <div id="qLineRows"></div>
+    </div>
+    <div class="q-total-band" id="qTotalBand">
+      <div>
+        <div class="q-total-lbl" id="qTotalLbl">Total Project Cost</div>
+        <div class="q-total-sub" id="qTotalSub">Deposit $0 · Balance $0</div>
+      </div>
+      <div class="q-total-val" id="qTotalVal">$0</div>
+    </div>
+    <div class="q-finance-row">
+      <span class="q-finance-lbl">💳 Est. Monthly Payment</span>
+      <span class="q-finance-val" id="qMonthly">$0/mo</span>
+    </div>
+    <div class="q-footer"><div class="q-footer-txt">Valid 30 days · Subject to site conditions</div><button class="print-btn" id="printBtn" onclick="window.print()">Print</button></div>
+  </div>
+
+  <!-- SEND BUTTONS -->
+  <div class="field" style="padding:0 14px;margin-top:12px">
+    <label>Customer Email</label>
+    <input id="sendEmail" type="email" placeholder="jane@email.com"/>
+  </div>
+  <div class="send-btns">
+    <button class="sbtn sbtn-primary" id="sendEmailBtn" onclick="sendEmail()">📧 Send by Email</button>
+    <button class="sbtn sbtn-secondary" onclick="sendText()">💬 Send by Text</button>
+    <button class="sbtn sbtn-secondary" onclick="window.print()">🖨️ Print / PDF</button>
+    <button class="sbtn sbtn-ghost" onclick="startNew()">＋ Start New Job</button>
+  </div>
+  <div class="success-box" id="successBox"></div>
+</div>
+
+</div><!-- /content -->
+
+<!-- BOTTOM NAV -->
+<div class="botnav">
+  <button class="btn-back" id="btnBack" onclick="goBack()">← Back</button>
+  <button class="btn-next" id="btnNext" onclick="goNext()">
+    <span id="nextLbl">Next: Measure →</span>
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+  </button>
+</div>
+
+<!-- AI REVIEW OVERLAY -->
+<div class="rv-overlay" id="rvOverlay">
+  <div class="rv-sheet">
+    <div class="rv-top">
+      <div class="rv-handle"></div>
+      <div class="rv-title">🔍 AI Found These</div>
+      <div class="rv-sub"><strong>Tap the ones you actually see</strong> on the fence. AI is a first pass — you decide what's real.</div>
+      <div class="rv-summary" id="rvSummary"></div>
+    </div>
+    <div class="rv-body" id="rvBody"></div>
+    <div class="rv-footer">
+      <div class="rv-count" id="rvCount">0 selected</div>
+      <button class="rv-cancel" onclick="cancelReview()">Discard</button>
+      <button class="rv-approve" onclick="approveReview()">✓ Add to Job →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS SHEET -->
+<div class="sheet-ov" id="settingsSheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">⚙️ API Key</div>
+    <div class="sheet-sub">Powers AI Photo Analysis. Stored only on your device.<br/><a href="https://console.anthropic.com" target="_blank" style="color:var(--a)">Get key → console.anthropic.com</a></div>
+    <div class="api-status api-unset" id="apiStatus">No API key — AI disabled</div>
+    <input class="sheet-inp" type="password" id="apiKeyInp" placeholder="sk-ant-api03-…"/>
+    <div class="sheet-btns">
+      <button class="sheet-cancel" onclick="closeSettings()">Cancel</button>
+      <button class="sheet-ok" onclick="saveKey()">Save Key</button>
+    </div>
+  </div>
+</div>
+
+<!-- LABEL SHEET -->
+<div class="sheet-ov" id="labelSheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Label this defect</div>
+    <div class="sheet-sub">Name it and set a repair cost</div>
+    <input class="sheet-inp" id="labelName" placeholder="e.g. Broken Board, Rust on Rail…"/>
+    <input class="sheet-inp" type="number" id="labelCost" placeholder="Repair cost e.g. 185"/>
+    <div class="sheet-btns">
+      <button class="sheet-cancel" onclick="cancelLabel()">Cancel</button>
+      <button class="sheet-ok" onclick="confirmLabel()">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- BRANDING SHEET -->
+<div class="sheet-ov" id="brandingSheet">
+  <div class="sheet" style="max-height:85dvh;overflow-y:auto">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">🎨 Brand &amp; Color</div>
+    <div class="sheet-sub">Customize how your quotes look</div>
+    <div class="field"><label>Company Name</label><input class="sheet-inp" style="margin:0" id="brandName" placeholder="Andrew Mays"/></div>
+    <div class="field" style="margin-top:10px"><label>Phone</label><input class="sheet-inp" style="margin:0" id="brandPhone" type="tel" placeholder="(555) 000-0000"/></div>
+    <div style="margin:14px 0 8px">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:10px">Logo</div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="logo-preview" id="logoPreview">FS</div>
+        <label style="flex:1;display:flex;align-items:center;gap:7px;padding:11px 13px;border:1.5px dashed var(--b2);border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;color:var(--mt)">📁 Upload Logo<input type="file" id="logoUpload" accept="image/*" style="display:none" onchange="handleLogoUpload(this)"/></label>
+        <button onclick="removeLogo()" style="padding:8px 11px;border:1px solid #fecaca;border-radius:8px;background:#fef2f2;color:var(--red);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer">✕</button>
+      </div>
+    </div>
+    <div style="margin-bottom:14px">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:10px">Brand Color</div>
+      <div class="color-swatches" id="colorSwatches">
+        <div class="color-swatch active" style="background:#6d28d9" onclick="setBrandColor('#6d28d9')"></div>
+        <div class="color-swatch" style="background:#0ea5e9" onclick="setBrandColor('#0ea5e9')"></div>
+        <div class="color-swatch" style="background:#16a34a" onclick="setBrandColor('#16a34a')"></div>
+        <div class="color-swatch" style="background:#dc2626" onclick="setBrandColor('#dc2626')"></div>
+        <div class="color-swatch" style="background:#d97706" onclick="setBrandColor('#d97706')"></div>
+        <div class="color-swatch" style="background:#0f172a" onclick="setBrandColor('#0f172a')"></div>
+        <div class="color-swatch" style="background:#db2777" onclick="setBrandColor('#db2777')"></div>
+        <div class="color-swatch" style="background:#0d9488" onclick="setBrandColor('#0d9488')"></div>
+        <input type="color" id="customColorPicker" value="#6d28d9" oninput="setBrandColor(this.value)" style="width:38px;height:38px;border:1.5px solid var(--b2);border-radius:9px;cursor:pointer;padding:2px"/>
+      </div>
+    </div>
+    <div class="sheet-btns">
+      <button class="sheet-cancel" onclick="closeBranding()">Cancel</button>
+      <button class="sheet-ok" onclick="saveBranding()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Google Maps (replace YOUR_KEY with actual key) -->
+<script>
+// ══════════════════════════════════════════════════════
+// FENCESCOPE PRO v4 — Clean rebuild
+// ══════════════════════════════════════════════════════
+'use strict';
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:0}).format(+n||0);
+const r2=n=>Math.round(((+n)||0)*100)/100;
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
+const GKEY='AIzaSyDv7qvvjkVxLy9etCXVVWyMm8dkKsXi5uk';
+
+/* ── FENCE DATA ── */
+const FD={
+  wood:{types:[{id:'wood_priv',l:'Wood Privacy',r:26},{id:'shadowbox',l:'Shadowbox',r:28},{id:'picket',l:'Picket',r:22},{id:'split_rail',l:'Split Rail',r:18},{id:'tongue_groove',l:'Tongue & Groove',r:27}]},
+  metal:{types:[{id:'wrought_iron',l:'Wrought Iron',r:55},{id:'aluminum',l:'Aluminum',r:38},{id:'steel_panel',l:'Steel Panel',r:44},{id:'chain_link',l:'Chain Link',r:17}]},
+  vinyl:{types:[{id:'vinyl_priv',l:'Vinyl Privacy',r:32},{id:'vinyl_picket',l:'Vinyl Picket',r:24},{id:'composite',l:'Composite',r:42}]},
+  masonry:{types:[{id:'brick',l:'Brick Wall',r:90},{id:'stone',l:'Stone Wall',r:85},{id:'cmu',l:'CMU Block',r:70}]},
+  agricultural:{types:[{id:'farm',l:'Farm / Field',r:10},{id:'ranch_rail',l:'Ranch Rail',r:15},{id:'barbed',l:'Barbed Wire',r:8}]}
+};
+const WM={'':1,cedar:1.12,pine:0.95,pt_pine:1.0,redwood:1.28,cypress:1.10,spruce:0.97,oak:1.18};
+const HM={'4':0.82,'5':0.92,'6':1.0,'8':1.28,'10':1.55};
+const NEXT=['Next: Measure →','Next: Sections →','Next: Inspect →','Next: Quote →','Send Quote ✓'];
+
+/* ── STATE ── */
+const S={
+  step:0,mode:'res',propType:'res',projType:'fence',
+  totalFt:0,segments:[],segCnt:0,
+  sections:[],sectionCnt:0,
+  defects:[],annos:[],
+  imgLoaded:false,imgB64:'',imgMime:'',bg:null,
+  drawTool:'circle',drawColor:'#ef4444',
+  drawing:false,sx:0,sy:0,pending:null,placing:false,pickerDefect:null,
+  dragIdx:-1,dragOffX:0,dragOffY:0
+};
+let canvas,ctx,pendingAI=null;
+
+/* ── NAV ── */
+function gStep(n,markPrev=false){
+  if(markPrev&&S.step!==n)markDone(S.step);
+  S.step=n;
+  for(let i=0;i<6;i++){const p=$('pane'+i);if(p)p.className='pane'+(i===n?' show':i<n?' left':' right');}
+  ['s0','s1','s2','s3','s4'].forEach((id,i)=>{const e=$(id);if(!e)return;if(!e.classList.contains('done')){e.className='step-item'+(i===n?' on':'');}});
+  $('btnBack').style.display=n===0?'none':'block';
+  $('nextLbl').textContent=NEXT[n]||NEXT[NEXT.length-1];
+  $('btnNext').className='btn-next'+(n===4?' finish':'');
+  if(n===1)setTimeout(()=>{if(window._gmap)google.maps.event.trigger(window._gmap,'resize');},300);
+  if(n===4)buildQuote();
+}
+function markDone(n){const e=$('s'+n);if(e){e.classList.remove('on');e.classList.add('done');}}
+function goNext(){if(S.step===4){sendEmail();return;}gStep(S.step+1,true);}
+function goBack(){if(S.step>0)gStep(S.step-1);}
+function tryNav(n){if(n<=S.step||n===S.step)gStep(n);}
+
+/* ── MODE ── */
+function setMode(m){
+  S.mode=m;const r=m==='res';
+  $('btnRes').className='mt-btn'+(r?' on':'');
+  $('btnCom').className='mt-btn'+(r?'':' on');
+  const ac=r?'#6d28d9':'#0ea5e9';
+  applyAccentColor(ac);
+}
+function setPropType(t){
+  S.propType=t;
+  $('btnResType').className='type-btn'+(t==='res'?' on':'');
+  $('btnComType').className='type-btn'+(t==='com'?' on':'');
+}
+function setProjectType(t){
+  S.projType=t;
+  ['fence','deck','concrete'].forEach(x=>{
+    const btn=$('btn'+cap(x));
+    if(btn)btn.className='type-btn'+(t===x?' on':'')+(t!==x&&x!=='fence'?' ':' ');
+  });
+}
+function applyAccentColor(hex){
+  document.documentElement.style.setProperty('--a',hex);
+  const logo=$('brandLogo');if(logo)logo.style.background=hex;
+  const qlogo=$('qLogo');if(qlogo)qlogo.style.background=hex;
+  const sa=$('sec-action');
+  document.querySelectorAll('.sec-action,.apply-btn,.rv-approve,.sheet-ok,.sbtn-primary,.mt-btn.on,.print-btn').forEach(el=>el.style.background=hex);
+  document.querySelectorAll('.map-hint').forEach(el=>el.style.borderLeftColor=hex);
+}
+
+/* ── API KEY ── */
+function getKey(){return(localStorage.getItem('fs_key')||'').replace(/[^\x20-\x7E]/g,'').trim();}
+function openSettings(){
+  const k=getKey();
+  $('apiKeyInp').value=k?'●'.repeat(18):'';
+  $('apiStatus').className='api-status '+(k?'api-set':'api-unset');
+  $('apiStatus').textContent=k?'✅ Key set — AI enabled':'⚠️ No key — AI disabled';
+  $('settingsSheet').classList.add('show');
+}
+function closeSettings(){$('settingsSheet').classList.remove('show');}
+function saveKey(){
+  const v=$('apiKeyInp').value.replace(/[^\x20-\x7E]/g,'').trim();
+  if(v&&!v.startsWith('●'))localStorage.setItem('fs_key',v);
+  $('apiStatus').className='api-status api-set';
+  $('apiStatus').textContent='✅ Key saved — AI enabled';
+  closeSettings();
+}
+
+/* ── BRANDING ── */
+function openBranding(){
+  $('brandName').value=localStorage.getItem('fs_co_name')||'Andrew Mays';
+  $('brandPhone').value=localStorage.getItem('fs_co_phone')||'';
+  const logo=localStorage.getItem('fs_logo');
+  const lp=$('logoPreview');
+  if(logo){lp.innerHTML=`<img src="${logo}" style="width:100%;height:100%;object-fit:cover"/>`;lp.style.padding='0';}
+  else{lp.textContent='FS';lp.style.padding='';}
+  const ac=document.documentElement.style.getPropertyValue('--a')||'#6d28d9';
+  $('customColorPicker').value=ac;
+  $('brandingSheet').classList.add('show');
+}
+function closeBranding(){$('brandingSheet').classList.remove('show');}
+function saveBranding(){
+  const name=$('brandName').value.trim()||'Andrew Mays';
+  const phone=$('brandPhone').value.trim();
+  localStorage.setItem('fs_co_name',name);
+  localStorage.setItem('fs_co_phone',phone);
+  localStorage.setItem('fs_brand_color',document.documentElement.style.getPropertyValue('--a')||'#6d28d9');
+  $('brandSubName').textContent=name;
+  $('pdName').textContent=name;
+  closeBranding();
+}
+function setBrandColor(hex){
+  applyAccentColor(hex);
+  $('customColorPicker').value=hex;
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.toggle('active',s.style.background===hex));
+}
+function handleLogoUpload(inp){
+  const f=inp.files?.[0];if(!f)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    localStorage.setItem('fs_logo',ev.target.result);
+    const lp=$('logoPreview');
+    lp.innerHTML=`<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover"/>`;
+    lp.style.padding='0';
+  };reader.readAsDataURL(f);
+}
+function removeLogo(){localStorage.removeItem('fs_logo');$('logoPreview').textContent='FS';$('logoPreview').style.padding='';}
+function loadBranding(){
+  const color=localStorage.getItem('fs_brand_color');if(color)applyAccentColor(color);
+  const name=localStorage.getItem('fs_co_name');
+  if(name){$('brandSubName').textContent=name;$('pdName').textContent=name;}
+}
+
+/* ── PROFILE DROPDOWN ── */
+function togglePD(){
+  $('pdDD').classList.toggle('open');
+  if($('pdDD').classList.contains('open'))setTimeout(()=>document.addEventListener('click',outsidePD),10);
+}
+function outsidePD(e){if(!$('pdDD').contains(e.target)&&e.target.className!=='avatar-btn'){closePD();}}
+function closePD(){$('pdDD').classList.remove('open');document.removeEventListener('click',outsidePD);}
+
+/* ══ GOOGLE MAPS ══ */
+let gmap,drawingMgr,drawnPolylines=[],placesAC=null;
+
+function initMap(){
+  // Called by Google Maps callback
+  gmap=new google.maps.Map($('gmap'),{
+    center:{lat:29.7604,lng:-95.3698},
+    zoom:18,
+    mapTypeId:'satellite',
+    disableDefaultUI:false,
+    zoomControl:true,
+    mapTypeControl:true,
+    streetViewControl:false,
+    fullscreenControl:false
+  });
+  window._gmap=gmap;
+
+  // Drawing manager
+  drawingMgr=new google.maps.drawing.DrawingManager({
+    drawingMode:null,
+    drawingControl:false,
+    polylineOptions:{
+      strokeColor:'#6d28d9',strokeWeight:4.5,strokeOpacity:.9,
+      clickable:false,editable:false,zIndex:1
+    }
+  });
+  drawingMgr.setMap(gmap);
+  google.maps.event.addListener(drawingMgr,'polylinecomplete',polylineDone);
+
+  // Google Places autocomplete on address input
+  initPlaces();
+}
+
+function initPlaces(){
+  const input=$('jAddr');
+  if(!input||!window.google||!google.maps.places)return;
+  if(placesAC)return;
+  placesAC=new google.maps.places.Autocomplete(input,{
+    componentRestrictions:{country:'us'},
+    fields:['formatted_address','geometry'],
+    types:['address']
+  });
+  placesAC.addListener('place_changed',()=>{
+    const place=placesAC.getPlace();
+    if(!place.geometry)return;
+    const addr=place.formatted_address||input.value;
+    input.value=addr;
+    if($('mapSearch'))$('mapSearch').value=addr;
+    gmap.setCenter(place.geometry.location);
+    gmap.setZoom(19);
+    new google.maps.Marker({position:place.geometry.location,map:gmap,title:addr});
+  });
+}
+
+function polylineDone(poly){
+  const path=poly.getPath();
+  let dist=0;
+  for(let i=1;i<path.getLength();i++)
+    dist+=google.maps.geometry.spherical.computeDistanceBetween(path.getAt(i-1),path.getAt(i));
+  const ft=Math.round(dist*3.28084);
+  S.segCnt++;S.segments.push({id:S.segCnt,ft,poly});
+  drawnPolylines.push(poly);
+  drawingMgr.setDrawingMode(null);
+  updateMapUI();
+}
+function mapDraw(){drawingMgr.setMap(gmap);drawingMgr.setDrawingMode(google.maps.drawing.OverlayType.POLYLINE);}
+function mapPan(){drawingMgr.setDrawingMode(null);}
+function mapClear(){
+  drawnPolylines.forEach(p=>p.setMap(null));
+  drawnPolylines=[];S.segments=[];S.segCnt=0;S.totalFt=0;
+  $('lfNum').textContent='0';$('manualLF').value='';
+  $('segList').innerHTML='';recalc();
+}
+function geocodeMap(){
+  const q=($('mapSearch').value||$('jAddr').value||'').trim();
+  if(!q||!window.google)return;
+  new google.maps.Geocoder().geocode({address:q,componentRestrictions:{country:'US'}},(res,st)=>{
+    if(st==='OK'&&res[0]){
+      gmap.setCenter(res[0].geometry.location);
+      gmap.setZoom(19);
+      new google.maps.Marker({position:res[0].geometry.location,map:gmap,title:q});
+    }
+  });
+}
+function onManualLF(val){
+  const ft=+val||0;S.totalFt=ft;
+  $('lfNum').textContent=ft.toLocaleString();recalc();
+}
+function updateMapUI(){
+  const total=S.segments.reduce((s,seg)=>s+seg.ft,0);
+  S.totalFt=total;
+  $('lfNum').textContent=total.toLocaleString();
+  $('segList').innerHTML=S.segments.map(seg=>`<div class="seg-item"><div><strong>Segment ${seg.id}</strong> · ${seg.ft} linear ft</div><button class="seg-del" onclick="delSeg(${seg.id})">✕</button></div>`).join('');
+  recalc();
+}
+function delSeg(id){
+  const seg=S.segments.find(s=>s.id===id);
+  if(seg?.poly)seg.poly.setMap(null);
+  drawnPolylines=drawnPolylines.filter(p=>p!==seg?.poly);
+  S.segments=S.segments.filter(s=>s.id!==id);
+  updateMapUI();
+}
+function applyMeasure(){
+  markDone(1);gStep(2);
+  // Pre-fill first section with measured LF if no sections yet
+  if(S.sections.length===0)addSection();
+}
+
+/* ══ SECTIONS ══ */
+function addSection(){
+  S.sectionCnt++;
+  const names=['Front Yard','Back Yard','Left Side','Right Side','Gate Area','Custom'];
+  S.sections.push({
+    id:S.sectionCnt,
+    name:names[Math.min(S.sectionCnt-1,5)],
+    family:'wood',ftype:'wood_priv',height:'6',wood:'',
+    lf:S.totalFt>0&&S.sections.length===0?S.totalFt:0,
+    gates:0,tearout:false,slope:false,open:true
+  });
+  renderSections();
+}
+function renderSections(){
+  const el=$('sectionsList');
+  if(!S.sections.length){
+    el.innerHTML='<div style="padding:20px;text-align:center;color:var(--m2);font-size:14px">No sections yet — tap Add Section above</div>';
+    updateSectionSummary();return;
+  }
+  el.innerHTML=S.sections.map((sec,i)=>{
+    const fam=FD[sec.family]||FD.wood;
+    const t=fam.types.find(x=>x.id===sec.ftype)||fam.types[0];
+    const rate=Math.round((t.r)*(WM[sec.wood]||1)*(HM[sec.height]||1)*100)/100;
+    const cost=r2(sec.lf*rate)+(sec.gates*325);
+    return `<div class="section-card${sec.open?' active':''}" id="sec-${sec.id}">
+      <div class="sc-head" onclick="toggleSection(${sec.id})">
+        <div>
+          <div class="sc-name">${sec.name}</div>
+          <div class="sc-meta">${sec.lf} lf · ${t.l} · ${sec.height}ft${sec.gates>0?' · '+sec.gates+' gate'+( sec.gates>1?'s':''):''}${sec.tearout?' · Tear-out':''}</div>
+        </div>
+        <div class="sc-cost">${money(cost)}</div>
+      </div>
+      <div class="sc-body${sec.open?' open':''}">
+        <div class="sc-row">
+          <div class="field"><label>Section Name</label><input value="${sec.name}" oninput="updateSection(${sec.id},'name',this.value)"/></div>
+          <div class="field"><label>Linear Feet</label><input type="number" value="${sec.lf}" min="0" oninput="updateSection(${sec.id},'lf',this.value)"/></div>
+        </div>
+        <div class="sc-row r3">
+          <div class="field"><label>Family</label>
+            <select onchange="updateSection(${sec.id},'family',this.value)">
+              <option value="wood"${sec.family==='wood'?' selected':''}>Wood</option>
+              <option value="metal"${sec.family==='metal'?' selected':''}>Metal / Iron</option>
+              <option value="vinyl"${sec.family==='vinyl'?' selected':''}>Vinyl</option>
+              <option value="masonry"${sec.family==='masonry'?' selected':''}>Masonry</option>
+              <option value="agricultural"${sec.family==='agricultural'?' selected':''}>Agricultural</option>
+            </select>
+          </div>
+          <div class="field"><label>Type</label>
+            <select onchange="updateSection(${sec.id},'ftype',this.value)">
+              ${(FD[sec.family]||FD.wood).types.map(t=>`<option value="${t.id}"${sec.ftype===t.id?' selected':''}>${t.l}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field"><label>Height</label>
+            <select onchange="updateSection(${sec.id},'height',this.value)">
+              ${['4','5','6','8','10'].map(h=>`<option${sec.height===h?' selected':''}>${h} ft</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="sc-row">
+          ${sec.family==='wood'?`<div class="field"><label>Wood Species</label><select onchange="updateSection(${sec.id},'wood',this.value)"><option value="">N/A</option><option value="cedar"${sec.wood==='cedar'?' selected':''}>Cedar</option><option value="pine"${sec.wood==='pine'?' selected':''}>Pine</option><option value="pt_pine"${sec.wood==='pt_pine'?' selected':''}>PT Pine</option><option value="redwood"${sec.wood==='redwood'?' selected':''}>Redwood</option><option value="cypress"${sec.wood==='cypress'?' selected':''}>Cypress</option></select></div>`:'<div class="field"></div>'}
+          <div class="field"><label>Gates</label><input type="number" value="${sec.gates}" min="0" oninput="updateSection(${sec.id},'gates',this.value)"/></div>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-lbl">🧱 Tear-out existing fence</div><div class="toggle-sub">+$3/lf demolition</div></div>
+          <button class="toggle${sec.tearout?' on':''}" onclick="updateSection(${sec.id},'tearout',${!sec.tearout})"></button>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-lbl">📐 Slope / uneven terrain</div><div class="toggle-sub">+$4/lf adjustment</div></div>
+          <button class="toggle${sec.slope?' on':''}" onclick="updateSection(${sec.id},'slope',${!sec.slope})"></button>
+        </div>
+        <button class="sc-del" onclick="deleteSection(${sec.id})">🗑 Remove Section</button>
+      </div>
+    </div>`;
+  }).join('');
+  updateSectionSummary();
+  recalc();
+}
+function toggleSection(id){
+  const sec=S.sections.find(s=>s.id===id);
+  if(sec){sec.open=!sec.open;renderSections();}
+}
+function updateSection(id,key,val){
+  const sec=S.sections.find(s=>s.id===id);
+  if(!sec)return;
+  if(key==='lf'||key==='gates')sec[key]=+val||0;
+  else if(key==='tearout'||key==='slope')sec[key]=val===true||val==='true';
+  else sec[key]=val;
+  if(key==='family'){sec.ftype=(FD[val]||FD.wood).types[0].id;sec.wood='';}
+  renderSections();
+}
+function deleteSection(id){
+  S.sections=S.sections.filter(s=>s.id!==id);
+  renderSections();
+}
+function sectionCost(sec){
+  const fam=FD[sec.family]||FD.wood;
+  const t=fam.types.find(x=>x.id===sec.ftype)||fam.types[0];
+  let rate=(t.r)*(WM[sec.wood]||1)*(HM[sec.height]||1);
+  if(sec.tearout)rate+=3;
+  if(sec.slope)rate+=4;
+  return r2(sec.lf*rate)+(sec.gates*325);
+}
+function updateSectionSummary(){
+  const el=$('sectionSummary');
+  if(!S.sections.length){el.innerHTML='<div style="font-size:13px;color:var(--mt)">Add sections above to see totals</div>';return;}
+  const totalLF=S.sections.reduce((s,sec)=>s+sec.lf,0);
+  const totalGates=S.sections.reduce((s,sec)=>s+sec.gates,0);
+  const totalCost=S.sections.reduce((s,sec)=>s+sectionCost(sec),0);
+  el.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--bd);border-radius:10px;overflow:hidden">
+    <div style="padding:12px;text-align:center;background:var(--sf)"><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--a)">${totalLF}</div><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--m2)">Lin. Ft</div></div>
+    <div style="padding:12px;text-align:center;background:var(--sf)"><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--a)">${totalGates}</div><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--m2)">Gates</div></div>
+    <div style="padding:12px;text-align:center;background:var(--sf)"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--a)">${money(totalCost)}</div><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--m2)">Material+Labor</div></div>
+  </div>`;
+}
+
+/* ══ CANVAS / PHOTO ══ */
+function initCanvas(){
+  canvas=$('cv');ctx=canvas.getContext('2d');
+  function gp(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
+  canvas.addEventListener('mousedown',e=>{
+    if(!S.imgLoaded)return;
+    const p=gp(e);
+    const hit=hitTest(p);
+    if(hit>=0&&!S.placing){S.dragIdx=hit;const a=S.annos[hit];S.dragOffX=p.x-(a.sx+a.ex)/2;S.dragOffY=p.y-(a.sy+a.ey)/2;e.preventDefault();return;}
+    S.drawing=true;S.sx=p.x;S.sy=p.y;
+  });
+  canvas.addEventListener('mousemove',e=>{
+    const p=gp(e);
+    if(S.dragIdx>=0){
+      const a=S.annos[S.dragIdx];const w=(a.ex-a.sx)/2,h=(a.ey-a.sy)/2;
+      const nx=p.x-S.dragOffX,ny=p.y-S.dragOffY;
+      a.sx=nx-w;a.sy=ny-h;a.ex=nx+w;a.ey=ny+h;redraw();return;
+    }
+    if(!S.drawing)return;
+    redraw();drawShape({type:S.drawTool,clr:S.drawColor,sx:S.sx,sy:S.sy,ex:p.x,ey:p.y});
+  });
+  canvas.addEventListener('mouseup',e=>{
+    if(S.dragIdx>=0){S.dragIdx=-1;redraw();return;}
+    if(!S.drawing)return;S.drawing=false;
+    const p=gp(e);if(Math.hypot(p.x-S.sx,p.y-S.sy)<8)return;
+    const clr=S.placing&&S.pickerDefect?S.pickerDefect.color:S.drawColor;
+    const anno={type:S.drawTool,clr,sx:S.sx,sy:S.sy,ex:p.x,ey:p.y,lbl:'',cost:0};
+    if(S.placing&&S.pickerDefect){
+      anno.lbl=S.pickerDefect.name;anno.cost=S.pickerDefect.cost;
+      S.annos.push(anno);redraw();addDefect(anno.lbl,anno.cost,'medium','Manually marked','🔧');stopPlacing();
+    }else{
+      S.pending=anno;$('labelSheet').classList.add('show');
+      $('labelName').value='';$('labelCost').value='';
+      setTimeout(()=>$('labelName').focus(),80);
+    }
+  });
+  canvas.addEventListener('dblclick',e=>{
+    if(!S.imgLoaded)return;
+    const hit=hitTest(gp(e));
+    if(hit>=0)removeAnno(hit);
+  });
+  // Touch
+  function mkT(type){return function(e){e.preventDefault();const t=(type==='mouseup'?e.changedTouches:e.touches)[0];canvas.dispatchEvent(new MouseEvent(type,{clientX:t.clientX,clientY:t.clientY,bubbles:true}));};}
+  let lastTap=0,lastTapAnno=-1;
+  canvas.addEventListener('touchstart',mkT('mousedown'),{passive:false});
+  canvas.addEventListener('touchmove',mkT('mousemove'),{passive:false});
+  canvas.addEventListener('touchend',e=>{
+    e.preventDefault();
+    const t=e.changedTouches[0];
+    const r=canvas.getBoundingClientRect();
+    const p={x:(t.clientX-r.left)*canvas.width/r.width,y:(t.clientY-r.top)*canvas.height/r.height};
+    const hit=hitTest(p);const now=Date.now();
+    if(hit>=0&&hit===lastTapAnno&&now-lastTap<400){removeAnno(hit);lastTapAnno=-1;lastTap=0;}
+    else{lastTapAnno=hit;lastTap=now;}
+    canvas.dispatchEvent(new MouseEvent('mouseup',{clientX:t.clientX,clientY:t.clientY,bubbles:true}));
+  },{passive:false});
+}
+function hitTest(p){
+  for(let i=S.annos.length-1;i>=0;i--){
+    const a=S.annos[i];
+    const cx=(a.sx+a.ex)/2,cy=(a.sy+a.ey)/2;
+    if(Math.hypot(p.x-cx,p.y-cy)<Math.max(Math.abs(a.ex-a.sx)/2+14,26))return i;
+  }return -1;
+}
+function removeAnno(idx){
+  const name=S.annos[idx]?.lbl;S.annos.splice(idx,1);
+  if(name)S.defects=S.defects.filter(d=>d.name!==name);
+  renderDefects();recalc();redraw();
+}
+function redraw(){
+  if(!canvas)return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(S.bg)ctx.drawImage(S.bg,0,0,canvas.width,canvas.height);
+  S.annos.forEach(a=>drawShape(a));
+}
+function drawShape(a){
+  ctx.save();ctx.strokeStyle=a.clr;ctx.lineWidth=3;ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=8;
+  if(a.type==='circle'){
+    const rx=Math.max(Math.abs(a.ex-a.sx)/2,5),ry=Math.max(Math.abs(a.ey-a.sy)/2,5);
+    const cx=(a.sx+a.ex)/2,cy=(a.sy+a.ey)/2;
+    ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();
+    if(a.lbl){ctx.shadowBlur=0;paintBadge(ctx,a.emoji||'',a.lbl,a.clr,cx,cy+ry+5);}
+  }else if(a.type==='rect'){
+    ctx.strokeRect(a.sx,a.sy,a.ex-a.sx,a.ey-a.sy);
+    if(a.lbl){ctx.shadowBlur=0;paintBadge(ctx,a.emoji||'',a.lbl,a.clr,a.sx,a.sy-26,true);}
+  }else if(a.type==='arrow'){
+    const ang=Math.atan2(a.ey-a.sy,a.ex-a.sx);
+    ctx.beginPath();ctx.moveTo(a.sx,a.sy);ctx.lineTo(a.ex,a.ey);ctx.stroke();
+    ctx.shadowBlur=0;const h=15;
+    ctx.beginPath();ctx.moveTo(a.ex,a.ey);ctx.lineTo(a.ex-h*Math.cos(ang-.4),a.ey-h*Math.sin(ang-.4));
+    ctx.moveTo(a.ex,a.ey);ctx.lineTo(a.ex-h*Math.cos(ang+.4),a.ey-h*Math.sin(ang+.4));ctx.stroke();
+    if(a.lbl){ctx.shadowBlur=0;paintBadge(ctx,a.emoji||'',a.lbl,a.clr,a.ex+10,a.ey-10,true);}
+  }
+  ctx.restore();
+}
+function paintBadge(ctx,emoji,name,clr,x,y,tl=false){
+  const txt=(emoji?emoji+' ':'')+name;
+  ctx.font='bold 11px DM Sans,sans-serif';
+  const bw=ctx.measureText(txt).width+16;
+  if(!tl)x=x-bw/2;
+  ctx.fillStyle=clr;
+  if(ctx.roundRect)ctx.roundRect(x,y,bw,22,6);
+  else{ctx.beginPath();ctx.rect(x,y,bw,22);}
+  ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.92)';ctx.textBaseline='top';ctx.fillText(txt,x+8,y+5);
+}
+function setDrawTool(t){
+  S.drawTool=t;S.drawColor={circle:'#ef4444',arrow:'#3b82f6',rect:'#f59e0b'}[t]||'#ef4444';
+  ['circle','arrow','rect'].forEach(id=>{const e=$('dt-'+id);if(e)e.classList.toggle('on',id===t);});
+}
+function undoAnno(){S.annos.pop();redraw();renderDefects();}
+function clearAnnos(){S.annos=[];S.defects=[];redraw();renderDefects();recalc();}
+function handlePhotoFile(f){
+  if(!f)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      const maxW=900,sc=Math.min(1,maxW/img.naturalWidth);
+      if(!canvas)initCanvas();
+      canvas.width=Math.round(img.naturalWidth*sc);canvas.height=Math.round(img.naturalHeight*sc);
+      S.bg=img;S.imgLoaded=true;redraw();
+      $('photoZone').style.display='none';$('cv-wrap').style.display='block';
+      const ac=document.createElement('canvas');
+      const ms=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
+      ac.width=Math.round(img.naturalWidth*ms);ac.height=Math.round(img.naturalHeight*ms);
+      ac.getContext('2d').drawImage(img,0,0,ac.width,ac.height);
+      const comp=ac.toDataURL('image/jpeg',0.85);
+      S.imgB64=comp.split(',')[1];S.imgMime='image/jpeg';
+    };img.src=ev.target.result;
+  };reader.readAsDataURL(f);
+}
+function deletePhoto(){
+  S.imgLoaded=false;S.imgB64='';S.bg=null;S.annos=[];S.defects=[];
+  if(canvas)redraw();
+  $('cv-wrap').style.display='none';$('photoZone').style.display='flex';
+  $('photoInput').value='';$('photoReplace').value='';
+  $('aiBar').className='ai-bar';renderDefects();recalc();
+}
+$('photoInput').addEventListener('change',e=>handlePhotoFile(e.target.files?.[0]));
+$('photoReplace').addEventListener('change',e=>{
+  S.annos=[];S.defects=[];renderDefects();handlePhotoFile(e.target.files?.[0]);
+});
+
+/* ── DEFECT PICKER ── */
+function onPickerChange(){
+  const v=$('defectPicker').value;
+  const isCustom=v.startsWith('Custom');
+  $('customDefect').style.display=isCustom?'block':'none';
+  if(!v){$('drawBtn').classList.remove('show');return;}
+  if(!isCustom){const p=v.split('|');$('pickCost').value=p[1]||'';}
+  else $('pickCost').value='';
+  $('drawBtn').classList.add('show');
+}
+function startMarking(){
+  if(!S.imgLoaded){alert('Upload a fence photo first.');return;}
+  const v=$('defectPicker').value;if(!v){alert('Select a defect type first.');return;}
+  let name,cost,color;
+  if(v.startsWith('Custom')){
+    name=$('customDefect').value.trim()||'Custom';
+    cost=+$('pickCost').value||0;color='#3b82f6';
+  }else{
+    const p=v.split('|');name=p[0];cost=+$('pickCost').value||+p[1]||0;color=p[2]||'#ef4444';
+  }
+  S.pickerDefect={name,cost,color};S.placing=true;
+  $('drawHint').style.display='block';
+}
+function stopPlacing(){S.placing=false;S.pickerDefect=null;$('drawHint').style.display='none';}
+
+/* ── DEFECTS ── */
+function addDefect(name,cost,sev,desc,emoji,x_pct,y_pct){
+  if(S.defects.find(d=>d.name===name))return;
+  S.defects.push({name,repair_cost:+cost||0,severity:sev||'medium',description:desc||'',emoji:emoji||'🔧',x_pct:x_pct??null,y_pct:y_pct??null});
+  renderDefects();recalc();
+}
+function deleteDefect(idx){
+  const name=S.defects[idx]?.name;if(!name)return;
+  S.defects.splice(idx,1);S.annos=S.annos.filter(a=>a.lbl!==name);
+  renderDefects();recalc();redraw();
+}
+function updateDefectCost(idx,val){
+  if(!S.defects[idx])return;
+  S.defects[idx].repair_cost=+val||0;
+  const a=S.annos.find(x=>x.lbl===S.defects[idx].name);if(a){a.cost=+val||0;redraw();}
+  recalc();
+}
+function renderDefects(){
+  const n=S.defects.length;
+  $('defectCount').textContent=n;
+  if($('eh-def'))$('eh-def').textContent=n;
+  if(!n){$('defectEmpty').style.display='flex';$('defectList').innerHTML='';return;}
+  $('defectEmpty').style.display='none';
+  $('defectList').innerHTML=S.defects.map((d,i)=>`<div class="d-row">
+    <div class="d-emoji">${d.emoji||'🔧'}</div>
+    <div class="d-info"><div class="d-name">${d.name}</div><div class="d-desc">${d.description}</div></div>
+    <div class="d-right">
+      <div class="d-cost-wrap"><span>$</span><input class="d-cost-inp" type="number" value="${d.repair_cost||0}" onchange="updateDefectCost(${i},this.value)" onclick="event.stopPropagation()"/></div>
+      <button class="d-del" onclick="deleteDefect(${i})">✕</button>
+    </div>
+  </div>`).join('');
+}
+
+/* ── LABEL SHEET ── */
+$('labelName').addEventListener('keydown',e=>{if(e.key==='Enter')confirmLabel();if(e.key==='Escape')cancelLabel();});
+function confirmLabel(){
+  if(S.pending){
+    const lbl=$('labelName').value.trim()||'Defect';const cost=+$('labelCost').value||0;
+    const cols=['#ef4444','#f59e0b','#3b82f6','#22c55e','#a855f7'];
+    S.pending.lbl=lbl;S.pending.cost=cost;S.pending.clr=cols[S.annos.length%cols.length];
+    S.annos.push(S.pending);S.pending=null;redraw();addDefect(lbl,cost,'medium','Manual annotation','🔧');
+  }
+  $('labelSheet').classList.remove('show');
+}
+function cancelLabel(){S.pending=null;$('labelSheet').classList.remove('show');redraw();}
+
+/* ── AI ANALYSIS ── */
+async function runAI(){
+  const key=getKey();
+  if(!key){openSettings();return;}
+  if(!S.imgLoaded){const b=$('aiBar');b.className='ai-bar warn';b.textContent='⚠️ Upload a fence photo first';return;}
+  const b=$('aiBar');
+  b.className='ai-bar loading';
+  b.innerHTML='<div style="font-weight:700">📷 Analyzing photo…</div><div class="ai-progress"><div class="ai-progress-bar"></div></div><div style="font-size:11px;margin-top:2px">Identifying fence type &amp; issues…</div>';
+  const notes=$('jobNotes').value||'';
+  const prompt=`You are an expert fence inspector. Scan this image carefully.
+
+Find EVERY visible defect. Check: post bases, rails (top and bottom), all hardware, welds, pickets/boards, gate alignment, coating/paint, ground contact.
+
+For each defect give x_pct (0=left, 1=right) and y_pct (0=top, 1=bottom) for placement.
+
+IMPORTANT: Respond ONLY with raw JSON. No text outside the JSON. First char must be {, last must be }.
+
+{"fence_type":"Wrought Iron","family":"metal","condition":"fair","condition_score":5.5,"estimated_rate_per_lf":55,"defects":[{"name":"Rust on Gate Latch","severity":"high","description":"Heavy rust corrosion on latch hardware","repair_cost":185,"emoji":"🟠","confidence":0.96,"x_pct":0.52,"y_pct":0.42}],"summary":"Two sentence professional summary."}
+
+Inspector notes: ${notes||'none'}`;
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2000,system:'You are a fence inspection API. Output only raw JSON. Never add text outside the JSON object.',messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:S.imgMime,data:S.imgB64}},{type:'text',text:prompt}]}]})
+    });
+    if(!resp.ok){const e=await resp.json();throw new Error(e.error?.message||`HTTP ${resp.status}`);}
+    const data=await resp.json();
+    let raw=(data.content||[]).map(x=>x.text||'').join('').replace(/```json|```/g,'').trim();
+    const j1=raw.indexOf('{'),j2=raw.lastIndexOf('}');
+    if(j1<0||j2<0)throw new Error('No JSON in response — try again');
+    raw=raw.slice(j1,j2+1).replace(/,\s*}/g,'}').replace(/,\s*]/g,']').replace(/[\x00-\x1F\x7F]/g,' ');
+    const p=JSON.parse(raw);
+    pendingAI=p;
+    b.className='ai-bar done';
+    b.innerHTML=`✅ AI found <strong>${(p.defects||[]).length} potential issues</strong> — review below`;
+    showAIReview(p);
+    // Auto-set fence type in sections if we have one
+    if(p.family&&S.sections.length>0){
+      const sec=S.sections[0];
+      sec.family=p.family.toLowerCase().replace('/','_');
+      if(p.fence_type){
+        const fam=FD[sec.family]||FD.wood;
+        const ft=p.fence_type.toLowerCase();
+        const match=fam.types.find(t=>ft.includes(t.l.toLowerCase().split(' ')[0]));
+        if(match)sec.ftype=match.id;
+      }
+      renderSections();
+    }
+  }catch(err){
+    b.className='ai-bar err';
+    b.innerHTML=`❌ ${err.message}<br/><small>Check API key · tap ⚙️</small>`;
+  }
+}
+
+/* ── AI REVIEW ── */
+function showAIReview(p){
+  $('rvSummary').textContent=p.summary||'';
+  const defects=(p.defects||[]).slice().sort((a,b)=>(b.confidence||0)-(a.confidence||0));
+  const high=defects.filter(d=>(d.confidence||0)>=0.7);
+  const low=defects.filter(d=>(d.confidence||0)<0.7);
+  let html='';
+  if(high.length){html+=`<div class="rv-section-lbl">✅ Tap the ones you see (${high.length} found)</div>`;html+=high.map((d,i)=>rvItem(d,i)).join('');}
+  if(low.length){html+=`<div class="rv-section-lbl">🔍 Less certain — add only if you see it (${low.length})</div>`;html+=low.map((d,i)=>rvItem(d,high.length+i)).join('');}
+  html+='<div class="rv-add-own" onclick="addOwnFromReview()">＋ I see something not listed</div>';
+  $('rvBody').innerHTML=html;
+  updateRvCount();
+  $('rvOverlay').classList.add('show');
+}
+function rvItem(d,idx){
+  const c=d.confidence||0,cp=Math.round(c*100);
+  const cc=c>=0.8?'#16a34a':c>=0.6?'#d97706':'#dc2626';
+  const sc=d.severity==='high'?'sv-high':d.severity==='medium'?'sv-med':'sv-low';
+  const sl=d.severity==='high'?'High':d.severity==='medium'?'Medium':'Low';
+  return `<div class="rv-item" id="rvi-${idx}" onclick="toggleRv(${idx})">
+    <div class="rv-chk" id="rvchk-${idx}"></div>
+    <div class="rv-emoji">${d.emoji||'🔧'}</div>
+    <div class="rv-info">
+      <div class="rv-name">${d.name}</div>
+      <div class="rv-desc">${d.description}</div>
+      <div class="rv-conf-bar"><div class="rv-conf-fill" style="width:${cp}%;background:${cc}"></div></div>
+      <div class="rv-conf-lbl"><span class="rv-sev ${sc}">${sl}</span> · AI confidence: ${cp}%</div>
+    </div>
+    <div class="rv-cost-wrap" onclick="event.stopPropagation()">
+      <div style="font-size:9px;color:var(--m2);margin-bottom:3px">Repair $</div>
+      <input class="rv-cost-inp" type="number" id="rvcost-${idx}" value="${d.repair_cost||0}" oninput="updateRvCount()"/>
+    </div>
+  </div>`;
+}
+const SVG_CHK='<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function toggleRv(idx){
+  const item=$('rvi-'+idx),chk=$('rvchk-'+idx);
+  const on=item.classList.toggle('checked');
+  chk.innerHTML=on?SVG_CHK:'';
+  updateRvCount();
+}
+function updateRvCount(){
+  const n=document.querySelectorAll('.rv-item.checked').length;
+  $('rvCount').innerHTML=`<strong>${n}</strong> defect${n!==1?'s':''} selected`;
+}
+function approveReview(){
+  if(!pendingAI)return;
+  const defects=(pendingAI.defects||[]).slice().sort((a,b)=>(b.confidence||0)-(a.confidence||0));
+  document.querySelectorAll('.rv-item').forEach((item,idx)=>{
+    if(!item.classList.contains('checked'))return;
+    const d=defects[idx];if(!d)return;
+    const cost=+($('rvcost-'+idx)?.value||d.repair_cost||0);
+    addDefect(d.name,cost,d.severity,d.description,d.emoji,d.x_pct,d.y_pct);
+  });
+  cancelReview();
+  placeAIAnnos();
+  const n=S.defects.length;
+  const b=$('aiBar');b.className='ai-bar done';
+  b.innerHTML=`✅ ${n} defect${n!==1?'s':''} added · Drag circles to reposition · Double-tap to delete`;
+}
+function cancelReview(){$('rvOverlay').classList.remove('show');pendingAI=null;}
+function addOwnFromReview(){cancelReview();$('aiBar').className='ai-bar warn';$('aiBar').textContent='📌 Use the defect picker to mark what you see';}
+function placeAIAnnos(){
+  if(!canvas)return;
+  const cols=['#ef4444','#f59e0b','#3b82f6','#22c55e','#a855f7'];
+  const cw=canvas.width,ch=canvas.height;
+  S.defects.forEach((d,i)=>{
+    if(S.annos.find(a=>a.lbl===d.name))return;
+    const col=cols[i%cols.length];
+    let cx=d.x_pct!=null?cw*d.x_pct:cw*.5;
+    let cy=d.y_pct!=null?ch*d.y_pct:ch*.5;
+    const rx=Math.min(52,cw/9),ry=Math.min(34,ch/8);
+    cx=Math.max(rx,Math.min(cw-rx,cx));cy=Math.max(ry,Math.min(ch-ry,cy));
+    S.annos.push({type:'circle',clr:col,sx:cx-rx,sy:cy-ry,ex:cx+rx,ey:cy+ry,lbl:d.name,cost:d.repair_cost||0,emoji:d.emoji||'',ai:true});
+  });
+  redraw();
+}
+
+/* ── RECALC ── */
+function recalc(){
+  // Get LF and gates from sections (preferred) or fallback
+  const totalLF=S.sections.length?S.sections.reduce((s,sec)=>s+sec.lf,0):(S.totalFt||0);
+  const totalGates=S.sections.length?S.sections.reduce((s,sec)=>s+sec.gates,0):0;
+  const sectionBase=S.sections.length?S.sections.reduce((s,sec)=>s+sectionCost(sec),0):0;
+
+  const rate=+$('pRate').value||0;
+  const gRate=+$('pGate').value||0;
+  const markup=(+$('pMarkup').value||0)/100;
+  const tax=(+$('pTax').value||0)/100;
+  const permit=+$('pPermit').value||0;
+  const disc=+$('pDisc').value||0;
+  const dep=(+$('pDep').value||0)/100;
+  const finRate=(+$('pFinance').value||2.9)/100;
+
+  const items=[];
+  if(S.sections.length){
+    S.sections.forEach(sec=>{
+      const fam=FD[sec.family]||FD.wood;
+      const t=fam.types.find(x=>x.id===sec.ftype)||fam.types[0];
+      let r=(t.r)*(WM[sec.wood]||1)*(HM[sec.height]||1);
+      if(sec.tearout)r+=3;if(sec.slope)r+=4;
+      if(sec.lf>0)items.push({l:`${sec.name} — ${t.l} (${sec.lf}lf)`,q:sec.lf,r:r2(r),a:r2(sec.lf*r)});
+      if(sec.gates>0)items.push({l:`${sec.name} Gates ×${sec.gates}`,q:sec.gates,r:gRate,a:r2(sec.gates*gRate)});
+    });
+  }else if(totalLF>0){
+    items.push({l:`Fence Installation (${totalLF} lf)`,q:totalLF,r:rate,a:r2(totalLF*rate)});
+    if(totalGates>0)items.push({l:`Gates ×${totalGates}`,q:totalGates,r:gRate,a:r2(totalGates*gRate)});
+  }
+  S.defects.forEach(d=>{if((d.repair_cost||0)>0)items.push({l:`${d.emoji||''} ${d.name} repair`,q:1,r:d.repair_cost,a:d.repair_cost});});
+  if(permit>0)items.push({l:'Permit / Misc',q:1,r:permit,a:permit});
+
+  const sub=r2(items.reduce((s,i)=>s+i.a,0));
+  const mkAmt=r2(sub*markup);
+  const preTax=r2(Math.max(0,sub+mkAmt-disc));
+  const taxAmt=r2(preTax*tax);
+  const total=r2(preTax+taxAmt);
+  const deposit=r2(total*dep);
+  const balance=r2(total-deposit);
+  const monthly=total>0?r2(total*(finRate/12)/(1-Math.pow(1+finRate/12,-36))):0;
+
+  // Update UI
+  $('eh-lf').textContent=totalLF;
+  $('eh-tot').textContent=money(total);
+  $('tSub').textContent=money(sub);
+  $('tMkup').textContent=money(mkAmt);
+  $('tTax').textContent=money(taxAmt);
+  $('tDisc').textContent=disc>0?'−'+money(disc):'—';
+  $('tTotal').textContent=money(total);
+  $('grandDep').textContent=`Deposit ${money(deposit)} · Balance ${money(balance)}`;
+  $('tMonthly').textContent=`${money(monthly)}/mo`;
+  $('qTotalVal').textContent=money(total);
+  $('qTotalSub').textContent=`Deposit ${money(deposit)} · Balance ${money(balance)}`;
+  $('qMonthly').textContent=`${money(monthly)}/mo`;
+
+  $('lineItems').innerHTML=items.length?items.map(i=>`<div class="line-row"><div class="lc-name">${i.l}</div><div class="lc">${i.q}</div><div class="lc">${money(i.r)}</div><div class="lc-amt">${money(i.a)}</div></div>`).join(''):'<div style="padding:14px;font-size:13px;color:var(--mt);text-align:center">Add sections to see line items</div>';
+}
+
+/* ── QUOTE BUILDER ── */
+function buildQuote(){
+  recalc();
+  const cust=$('cName').value||'Client';
+  const email=$('cEmail').value||$('sendEmail').value||'—';
+  const addr=$('jAddr').value||'—';
+  const phone=$('cPhone').value||'';
+  const notes=$('jobNotes').value||'';
+  const date=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const coName=localStorage.getItem('fs_co_name')||'Andrew Mays';
+  const coPhone=localStorage.getItem('fs_co_phone')||'';
+  const logo=localStorage.getItem('fs_logo');
+
+  $('qNum').textContent='FS-'+(Date.now()+'').slice(-4);
+  $('qDate').textContent=date;
+  $('qCustName').textContent=cust;
+  $('qCustEmail').textContent=email;
+  $('qCustAddr').textContent=addr;
+  $('qCoName').textContent=coName;
+  $('qFromName').textContent=coName;
+  $('qFromPhone').textContent=coPhone;
+  if($('sendEmail')&&!$('sendEmail').value&&$('cEmail').value)$('sendEmail').value=$('cEmail').value;
+
+  const qLogo=$('qLogo');
+  if(logo){qLogo.innerHTML=`<img src="${logo}" style="width:100%;height:100%;object-fit:cover"/>`;qLogo.style.padding='0';}
+  else{qLogo.textContent='FS';qLogo.style.padding='';}
+
+  // Scope
+  const secDesc=S.sections.length?S.sections.map(s=>`${s.name}: ${(FD[s.family]||FD.wood).types.find(t=>t.id===s.ftype)?.l||''} ${s.height}ft ${s.lf}lf`).join(' · '):'';
+  $('qScope').innerHTML=`<strong>${$('jType')?$('jType').value||'Fence':'Fence'} — ${S.propType==='com'?'Commercial':'Residential'}</strong><br/>${secDesc||addr}${notes?`<br/><em>${notes}</em>`:''}`;
+
+  // Photo
+  const ps=$('qPhotoSec'),pi=$('qPhotoImg');
+  if(canvas&&S.imgLoaded){ps.style.display='block';pi.src=canvas.toDataURL('image/jpeg',0.85);}
+  else ps.style.display='none';
+
+  // Defects
+  const ds=$('qDefectSec'),dr=$('qDefectRows');
+  if(S.defects.length){
+    ds.style.display='block';
+    dr.innerHTML=S.defects.map(d=>`<div class="q-defect-row"><div style="font-size:20px;flex-shrink:0">${d.emoji||'🔧'}</div><div style="flex:1"><div style="font-weight:600;font-size:13px">${d.name}</div><div style="font-size:11px;color:var(--mt)">${d.description}</div></div><div style="font-weight:700;font-size:13px;color:var(--red)">$${(d.repair_cost||0).toLocaleString()}</div></div>`).join('');
+  }else ds.style.display='none';
+
+  // Lines
+  const ls=$('qLinesSec'),lr=$('qLineRows');
+  const items=[];
+  S.sections.forEach(sec=>{
+    const fam=FD[sec.family]||FD.wood;
+    const t=fam.types.find(x=>x.id===sec.ftype)||fam.types[0];
+    let r=(t.r)*(WM[sec.wood]||1)*(HM[sec.height]||1);
+    if(sec.tearout)r+=3;if(sec.slope)r+=4;
+    if(sec.lf>0)items.push({l:`${sec.name} — ${t.l} (${sec.lf}lf × $${r2(r)}/lf)`,a:r2(sec.lf*r)});
+    if(sec.gates>0)items.push({l:`${sec.name} Gates ×${sec.gates}`,a:r2(sec.gates*(+$('pGate').value||325))});
+  });
+  S.defects.forEach(d=>{if((d.repair_cost||0)>0)items.push({l:`${d.emoji||''} ${d.name} repair`,a:d.repair_cost});});
+  if(items.length){
+    ls.style.display='block';
+    lr.innerHTML=items.map(i=>`<div class="q-line-row"><span style="color:var(--mt)">${i.l}</span><span style="font-weight:600">$${i.a.toLocaleString()}</span></div>`).join('');
+  }else ls.style.display='none';
+}
+
+/* ── SEND ── */
+function sendEmail(){
+  // Sync email fields
+  const emailEl=$('sendEmail');
+  if(!emailEl.value&&$('cEmail').value)emailEl.value=$('cEmail').value;
+  const email=emailEl.value.trim();
+  if(!email){emailEl.focus();emailEl.style.borderColor='var(--red)';return;}
+  emailEl.style.borderColor='';
+  const cust=$('cName').value||'there';
+  const total=$('qTotalVal').textContent;
+  const monthly=$('qMonthly').textContent;
+  const coName=localStorage.getItem('fs_co_name')||'Andrew Mays';
+  const coPhone=localStorage.getItem('fs_co_phone')||'';
+  const body=`Hi ${cust},\n\nThank you for the opportunity to quote your fence project.\n\nTotal: ${total}\nEst. monthly payment: ${monthly}\n\n${S.sections.map(s=>`${s.name}: ${(FD[s.family]||FD.wood).types.find(t=>t.id===s.ftype)?.l||''}, ${s.height}ft, ${s.lf} linear ft`).join('\n')}\n\nDeposit required to start: ${$('grandDep').textContent.split('·')[0].replace('Deposit','').trim()}\n\nValid 30 days. Questions? ${coPhone||'Reply to this email.'}\n\nThank you!\n${coName}`;
+  window.open(`mailto:${email}?subject=${encodeURIComponent('Fence Quote from '+coName)}&body=${encodeURIComponent(body)}`,'_blank');
+  $('successBox').classList.add('show');
+  $('successBox').innerHTML=`✅ Quote ready to send to ${email}<br/><span style="font-weight:400;font-size:12px">Your email app should open — tap Send.</span>`;
+}
+function sendText(){
+  const phone=($('cPhone').value||'').replace(/\D/g,'');
+  const total=$('qTotalVal').textContent;
+  const coName=localStorage.getItem('fs_co_name')||'Andrew Mays';
+  const msg=`Hi! Here's your fence quote from ${coName}.\n\nTotal: ${total}\nEst. monthly: ${$('qMonthly').textContent}\n\nValid 30 days. Reply with any questions!`;
+  window.open(`sms:${phone}?body=${encodeURIComponent(msg)}`,'_blank');
+}
+function startNew(){
+  if(!confirm('Start a new job? Current data will be cleared.'))return;
+  Object.assign(S,{step:0,totalFt:0,segments:[],segCnt:0,sections:[],sectionCnt:0,defects:[],annos:[],imgLoaded:false,imgB64:'',imgMime:'',bg:null,drawing:false,pending:null,placing:false,pickerDefect:null,dragIdx:-1});
+  ['cName','cPhone','cEmail','jAddr','jobNotes','mapSearch','sendEmail'].forEach(id=>{const e=$(id);if(e)e.value='';});
+  if(canvas)redraw();
+  $('photoZone').style.display='flex';$('cv-wrap').style.display='none';
+  $('aiBar').className='ai-bar';
+  $('successBox').classList.remove('show');
+  ['s0','s1','s2','s3','s4'].forEach((id,i)=>{const e=$(id);if(e)e.className='step-item'+(i===0?' on':'');});
+  renderDefects();renderSections();
+  if(window._gmap)setTimeout(()=>{google.maps.event.trigger(window._gmap,'resize');},300);
+  gStep(0);
+}
+
+/* ── INIT ── */
+window.addEventListener('DOMContentLoaded',()=>{
+  loadBranding();
+  renderSections();
+  renderDefects();
+  recalc();
+  if(!getKey()){
+    const b=$('aiBar');b.className='ai-bar warn';
+    b.innerHTML='⚠️ <strong>Add your API key</strong> to enable AI Analysis — tap ⚙️';
+  }
+  // Prevent double-tap zoom on iOS
+  let lt=0;
+  document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<300)e.preventDefault();lt=n;},{passive:false});
+});
+</script>
+<!-- Load Google Maps last so initMap callback works -->
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDv7qvvjkVxLy9etCXVVWyMm8dkKsXi5uk&libraries=places,drawing,geometry&callback=initMap" async defer></script>
+</body>
+</html>

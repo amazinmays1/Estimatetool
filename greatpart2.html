@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ProScope Field</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#edf2f7;
+      --navy:#1f376d;
+      --navy-2:#294a94;
+      --purple:#6d28d9;
+      --purple-soft:#ede9fe;
+      --text:#334155;
+      --muted:#7b8794;
+      --line:#d7dee7;
+      --card:#ffffff;
+      --soft:#f7f9fc;
+      --green:#16a34a;
+      --red:#dc2626;
+      --amber:#b7791f;
+      --shadow:0 8px 24px rgba(31,55,109,.08);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;background:#111827;font-family:'DM Sans',sans-serif;color:var(--text)}
+    body{overflow:hidden}
+    .app{max-width:430px;margin:0 auto;height:100vh;background:var(--bg);position:relative;overflow:hidden}
+    .screen{display:none;height:100%;overflow:auto;padding-bottom:104px}
+    .screen.active{display:block}
+    .topbar{height:86px;display:flex;align-items:flex-end;justify-content:space-between;padding:18px 18px 16px;background:#f3f6fa;border-bottom:1px solid rgba(0,0,0,.04);position:sticky;top:0;z-index:10}
+    .title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text);margin:0}
+    .sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .icon-btn{width:42px;height:42px;border:none;border-radius:14px;background:#fff;color:var(--text);font-size:20px;cursor:pointer;box-shadow:var(--shadow)}
+    .stack{display:grid;gap:12px;padding:14px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+    .card-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .card-head h3{margin:0;font-size:13px;font-family:'Syne',sans-serif}
+    .card-body{padding:14px 16px}
+    .metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .metric{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;min-height:92px}
+    .metric .label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+    .metric .value{font-family:'Syne',sans-serif;font-size:28px;line-height:1.05;color:var(--navy);margin-top:8px}
+    .metric .sub{margin-top:6px;font-size:11px;color:var(--muted)}
+    .metric.highlight{background:linear-gradient(135deg,var(--navy),var(--navy-2));border-color:transparent}
+    .metric.highlight .label,.metric.highlight .sub,.metric.highlight .value{color:#fff}
+    .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .button{border:none;border-radius:16px;padding:14px 16px;font-weight:800;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .button.primary{background:var(--navy);color:#fff}
+    .button.secondary{background:#fff;color:var(--text);border:1px solid var(--line)}
+    .button.ghost{background:#f8fafc;color:var(--muted);border:1px solid var(--line)}
+    .donut-row{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center}
+    .donut{width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--navy) 0 205deg,#aeb8c9 205deg 305deg,#e8edf3 305deg 360deg);display:grid;place-items:center;margin:auto}
+    .donut-inner{width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-size:11px;font-weight:700;color:var(--navy)}
+    .legend{display:grid;gap:8px}
+    .legend-item{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
+    .sw{width:14px;height:14px;border-radius:5px;flex-shrink:0}
+    .row-list{display:grid}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+    .row:first-child{border-top:none}
+    .left{display:flex;align-items:center;gap:12px;min-width:0}
+    .avatar{width:42px;height:42px;border-radius:14px;background:#ebf1fb;color:var(--navy);display:grid;place-items:center;font-weight:800;flex-shrink:0}
+    .name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .meta{font-size:11px;color:var(--muted);margin-top:3px}
+    .amt{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--navy)}
+    .tag{padding:6px 9px;border-radius:999px;background:#eef2f6;color:#475569;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+    .tag.good{background:#e8f7ef;color:var(--green)}
+    .tag.warn{background:#fff6e5;color:var(--amber)}
+    .tag.bad{background:#fef2f2;color:var(--red)}
+
+    .bottom-nav{position:absolute;left:0;right:0;bottom:0;background:#f3f6fa;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 86px 1fr 1fr;align-items:center;padding:10px 8px 14px;z-index:50}
+    .nav-btn{background:none;border:none;color:#64748b;display:grid;gap:4px;place-items:center;padding:6px;cursor:pointer;font-size:10px;font-weight:800;text-transform:uppercase}
+    .nav-btn.active{color:var(--navy)}
+    .plus-wrap{display:grid;place-items:center}
+    .plus-btn{width:68px;height:68px;border:none;border-radius:50%;background:var(--navy);color:#fff;font-size:34px;cursor:pointer;box-shadow:0 12px 30px rgba(31,55,109,.22)}
+
+    .drawer-backdrop{position:absolute;inset:0;background:rgba(17,24,39,.35);display:none;z-index:80}
+    .drawer-backdrop.show{display:block}
+    .drawer{position:absolute;left:0;top:0;bottom:0;width:min(84%,360px);background:#eef2f7;border-radius:0 26px 26px 0;transform:translateX(-102%);transition:.25s ease;z-index:81;box-shadow:16px 0 40px rgba(15,23,42,.18);overflow:auto}
+    .drawer.show{transform:translateX(0)}
+    .drawer-top{padding:22px 18px 14px;border-bottom:1px solid var(--line)}
+    .drawer-company{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+    .drawer-logo{width:42px;height:42px;border-radius:12px;background:#111827;color:#f2b94b;display:grid;place-items:center;font-weight:800;font-size:20px}
+    .drawer-badge{display:inline-block;margin-left:auto;padding:8px 12px;border:2px solid #d9a9ef;color:#b04fd6;border-radius:14px;font-weight:700;font-size:12px}
+    .drawer-item,.drawer-sub{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border:none;background:transparent;width:100%;text-align:left;font:inherit;color:var(--text);cursor:pointer}
+    .drawer-item .left,.drawer-sub .left{gap:14px}
+    .drawer-item.active{background:linear-gradient(90deg,rgba(31,55,109,.08),rgba(31,55,109,.02));border-radius:14px;margin:0 10px}
+    .drawer-group{padding:8px 0;border-bottom:1px solid var(--line)}
+    .drawer-subwrap{padding:0 0 6px 22px;display:none}
+    .drawer-subwrap.open{display:block}
+    .drawer-foot{padding:18px;display:grid;gap:12px}
+    .drawer-ghost{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:center;font-weight:700;color:#64748b}
+
+    .fab-menu{position:absolute;left:0;right:0;bottom:88px;padding:0 16px;z-index:70;display:none}
+    .fab-menu.show{display:block}
+    .fab-close{width:72px;height:72px;border-radius:50%;border:none;background:#ff4b3a;color:#fff;font-size:34px;display:block;margin:0 auto 14px;box-shadow:0 14px 30px rgba(239,68,68,.28);cursor:pointer}
+    .fab-list{display:grid;gap:12px}
+    .fab-item{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 18px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:14px;cursor:pointer;box-shadow:var(--shadow)}
+
+    .wizard{position:absolute;inset:0;background:var(--bg);display:none;z-index:60;overflow:auto}
+    .wizard.active{display:block}
+    .wizard-header{background:#f3f6fa;padding:16px 16px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
+    .wizard-top{display:flex;align-items:center;gap:12px}
+    .close-btn{width:42px;height:42px;border:none;border-radius:14px;background:#fff;font-size:18px;cursor:pointer;color:var(--text)}
+    .wizard-title{font-size:18px;font-weight:800;color:var(--text)}
+    .wizard-sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .progress{height:6px;border-radius:999px;background:#dfe6ef;overflow:hidden;margin-top:12px}
+    .progress-bar{height:100%;width:16%;background:var(--navy);transition:width .2s}
+    .wizard-step{display:none;padding-bottom:104px}
+    .wizard-step.active{display:block}
+    .section-banner{background:var(--navy);color:#fff;padding:16px}
+    .section-banner h2{margin:0;font-size:20px;font-family:'Syne',sans-serif}
+    .section-banner p{margin:4px 0 0;font-size:12px;color:rgba(255,255,255,.7)}
+    .pad{padding:14px 16px}
+    .field{margin-bottom:12px}
+    .field label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:#94a3b8;margin-bottom:6px}
+    .field input,.field textarea,.field select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:#fff;font:inherit;color:var(--text)}
+    .field textarea{min-height:88px;resize:vertical}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .toggle-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .pill{border:1px solid var(--line);background:#fff;border-radius:16px;padding:13px 12px;text-align:center;font-weight:800;color:var(--text);cursor:pointer}
+    .pill.active{border-color:#c7d5f7;background:#edf4ff;color:var(--navy)}
+
+    .service-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .service{background:linear-gradient(135deg,#171829,#10111d);border:1px solid rgba(255,255,255,.05);border-radius:20px;padding:14px;cursor:pointer;transition:.15s;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .service.active{outline:2px solid #8aa7ff;background:linear-gradient(135deg,#1c1e33,#141625)}
+    .service-left{display:flex;align-items:center;gap:12px;min-width:0}
+    .service-icon{font-size:24px;flex-shrink:0}
+    .service-name{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .service-check{width:26px;height:26px;border:2px solid rgba(255,255,255,.22);border-radius:9px;display:grid;place-items:center;flex-shrink:0}
+    .service.active .service-check{background:#243f82;border-color:#243f82}
+
+    .service-tabs{display:flex;gap:8px;overflow:auto;padding-bottom:2px}
+    .service-tab{padding:10px 14px;border:none;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:800;cursor:pointer;white-space:nowrap}
+    .service-tab.active{background:var(--navy);border-color:var(--navy);color:#fff}
+
+    .area-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px}
+    .area-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+    .mini-btn{border:none;border-radius:12px;background:#eef2f6;color:#475569;padding:9px 12px;font-weight:800;cursor:pointer}
+    .mini-btn.danger{background:#fef2f2;color:#b91c1c}
+    .mini-btn.primary{background:#edf4ff;color:var(--navy)}
+
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#475569;font-size:12px;font-weight:700;cursor:pointer}
+    .chip.active{border-color:#bdd0f6;background:#edf4ff;color:var(--navy)}
+
+    .map-launch{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;border-radius:22px;padding:16px;box-shadow:var(--shadow)}
+    .map-page-overlay{position:absolute;inset:0;background:var(--bg);display:none;z-index:90}
+    .map-page-overlay.show{display:block}
+    .map-shell{display:flex;flex-direction:column;height:100%}
+    .map-topbar{height:86px;display:flex;align-items:flex-end;justify-content:space-between;padding:18px 18px 16px;background:#f3f6fa;border-bottom:1px solid rgba(0,0,0,.04)}
+    .map-box{flex:1;background:linear-gradient(180deg,#c9d8c0,#bcd0b4);position:relative;overflow:hidden}
+    .map-box::before{content:' ';position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.55),transparent 22%),radial-gradient(circle at 75% 65%,rgba(255,255,255,.35),transparent 18%),linear-gradient(135deg,rgba(0,0,0,.07),rgba(255,255,255,.04))}
+    .map-pin{position:absolute;left:42%;top:46%;width:42px;height:42px;border-radius:50%;background:#ff4b3a;border:5px solid rgba(255,255,255,.86);display:grid;place-items:center;color:#fff;font-weight:800;box-shadow:0 10px 22px rgba(255,75,58,.28)}
+    .map-search{position:absolute;right:18px;top:18px;width:68px;height:68px;border-radius:50%;border:none;background:rgba(31,55,109,.92);color:#fff;font-size:30px;box-shadow:var(--shadow)}
+    .map-bottom{position:absolute;left:0;right:0;bottom:0;padding:14px;background:linear-gradient(180deg,rgba(15,23,42,0),rgba(15,23,42,.78) 16%,rgba(15,23,42,.92));color:#fff}
+    .map-metrics{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:end}
+    .map-metric .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.6)}
+    .map-metric .v{font-family:'Syne',sans-serif;font-size:34px;line-height:1;margin-top:6px}
+    .map-add{width:72px;height:72px;border:none;border-radius:50%;background:var(--navy);color:#fff;font-size:36px;box-shadow:0 12px 30px rgba(31,55,109,.28)}
+    .map-bottom-actions{display:flex;gap:10px;margin-top:10px}
+    .map-bottom-actions .button{flex:1}
+
+    .photo-zone{background:#111827;color:#fff;border-radius:22px;padding:14px}
+    .photo-toolbar{display:flex;gap:10px;margin-top:12px}
+    .photo-toolbar .button{flex:1}
+    .photo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+    .photo-card{aspect-ratio:1;border-radius:18px;background:linear-gradient(135deg,#dbe8ff,#eff5ff);border:1px solid #cfdaf4;padding:10px;color:#334155;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+    .photo-card.active{outline:2px solid var(--purple)}
+    .photo-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .photo-badge{font-size:10px;font-weight:800;background:#fff;border:1px solid #d7dee9;border-radius:999px;padding:6px 8px}
+    .photo-actions{display:flex;gap:6px;margin-top:8px}
+    .tiny-btn{flex:1;border:none;border-radius:12px;padding:8px 10px;font-size:11px;font-weight:800;cursor:pointer;background:#eef2f6;color:#334155}
+    .tiny-btn.primary{background:var(--navy);color:#fff}
+
+    .editor-grid{display:grid;gap:14px}
+    .editor-canvas-wrap{background:#101726;border-radius:22px;padding:12px;color:#fff}
+    .editor-canvas-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+    .editor-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+    .editor-tool{border:none;border-radius:14px;padding:12px 10px;background:#0f172a;color:#9fb3d9;font-weight:800;cursor:pointer}
+    .editor-tool.active{background:#14d8b4;color:#083344}
+    .photo-editor{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#374151,#111827);height:240px}
+    .photo-editor img{width:100%;height:100%;object-fit:cover;display:block;opacity:.95}
+    .photo-editor canvas{position:absolute;inset:0;width:100%;height:100%}
+    .editor-row{display:grid;grid-template-columns:1.5fr .8fr auto;gap:10px;margin-top:10px}
+    .editor-row select,.editor-row input{width:100%;padding:12px 13px;border-radius:14px;border:1px solid var(--line);font:inherit}
+
+    .issue-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px}
+    .issue-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .check{border:1px solid var(--line);background:#f7f9fc;border-radius:12px;padding:10px;font-size:12px;font-weight:700;color:#334155;cursor:pointer}
+    .check.active{background:#edf4ff;border-color:#bdd0f6;color:var(--navy)}
+
+    .quote-total{background:var(--navy);color:#fff;border-radius:24px;padding:20px 16px;display:flex;justify-content:space-between;align-items:flex-end;box-shadow:0 12px 32px rgba(31,55,109,.22)}
+    .quote-total strong{font-family:'Syne',sans-serif;font-size:34px;line-height:1}
+    .line-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+    .line-item:first-child{border-top:none}
+    .quote-photo-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+    .quote-photo{width:78px;height:78px;border-radius:14px;background:linear-gradient(135deg,#dbe8ff,#eff5ff);border:1px solid #cfdaf4;flex-shrink:0;display:grid;place-items:center;font-size:12px;font-weight:800;color:#334155}
+
+    .wizard-footer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 14px 16px;display:flex;gap:10px;z-index:65}
+    .wizard-footer .button{flex:1}
+    .hidden{display:none!important}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+    <aside class="drawer" id="drawer">
+      <div class="drawer-top">
+        <div class="drawer-company">
+          <div class="drawer-logo">↪</div>
+          <div>
+            <div style="font-weight:800;font-size:14px">ProScope Field</div>
+            <div class="meta">andrew@example.com</div>
+          </div>
+          <span class="drawer-badge">Free Trial · Pro</span>
+        </div>
+      </div>
+      <div class="drawer-group">
+        <button class="drawer-item active"><span class="left">🏠 Dashboard</span></button>
+        <button class="drawer-item"><span class="left">📈 Analytics</span></button>
+        <button class="drawer-item"><span class="left">👥 Employees</span></button>
+        <button class="drawer-item"><span class="left">🔎 Find Contacts</span></button>
+      </div>
+      <div class="drawer-group">
+        <button class="drawer-item" onclick="toggleDrawerGroup('crmGroup')"><span class="left">💼 CRM</span><span>⌄</span></button>
+        <div class="drawer-subwrap open" id="crmGroup">
+          <button class="drawer-sub"><span class="left">Estimates</span></button>
+          <button class="drawer-sub"><span class="left">Invoices</span></button>
+          <button class="drawer-sub"><span class="left">Contacts</span></button>
+          <button class="drawer-sub"><span class="left">Job List</span></button>
+        </div>
+      </div>
+      <div class="drawer-group">
+        <button class="drawer-item" onclick="toggleDrawerGroup('toolsGroup')"><span class="left">🧰 Tools</span><span>⌄</span></button>
+        <div class="drawer-subwrap" id="toolsGroup">
+          <button class="drawer-sub" onclick="openWizard();closeDrawer()"><span class="left">AI Estimates</span></button>
+          <button class="drawer-sub" onclick="openMapPage();closeDrawer()"><span class="left">Map Measure Pro</span></button>
+          <button class="drawer-sub"><span class="left">Client Portal</span></button>
+          <button class="drawer-sub"><span class="left">Inventory</span></button>
+          <button class="drawer-sub"><span class="left">Reminders & Tasks</span></button>
+        </div>
+      </div>
+      <div class="drawer-group">
+        <button class="drawer-item" onclick="toggleDrawerGroup('acctGroup')"><span class="left">💳 Account</span><span>⌄</span></button>
+        <div class="drawer-subwrap" id="acctGroup">
+          <button class="drawer-sub"><span class="left">Setup Stripe</span></button>
+          <button class="drawer-sub"><span class="left">Setup Acorn</span></button>
+          <button class="drawer-sub"><span class="left">Resources</span></button>
+          <button class="drawer-sub"><span class="left">Support</span></button>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <div class="drawer-ghost">Contact Support</div>
+        <div class="drawer-ghost">Suggest Feature</div>
+      </div>
+    </aside>
+
+    <div id="homeScreen" class="screen active">
+      <div class="topbar">
+        <button class="icon-btn" onclick="openDrawer()">☰</button>
+        <div style="text-align:center">
+          <h1 class="title">ProScope Field</h1>
+          <div class="sub">Contractor dashboard</div>
+        </div>
+        <button class="icon-btn">🔔</button>
+      </div>
+      <div class="stack">
+        <div class="metric-grid">
+          <div class="metric highlight"><div class="label">YTD Sales</div><div class="value" id="statsRevenue">$0</div><div class="sub">Live total</div></div>
+          <div class="metric"><div class="label">Close Ratio</div><div class="value" id="closeRatio">42%</div><div class="sub">Won vs sent</div></div>
+          <div class="metric"><div class="label">Open Quotes</div><div class="value" id="statsOpen">0</div><div class="sub">Pipeline</div></div>
+          <div class="metric"><div class="label">Avg Ticket</div><div class="value" id="avgTicket">$0</div><div class="sub">Per quote</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Sales By Service</h3><span class="tag">Last 30 Days</span></div>
+          <div class="card-body">
+            <div class="donut-row">
+              <div class="donut"><div class="donut-inner"><div id="dashboardTotal">$0</div><div>Total</div></div></div>
+              <div class="legend">
+                <div class="legend-item"><span class="sw" style="background:#1f376d"></span><span>Fence</span></div>
+                <div class="legend-item"><span class="sw" style="background:#aeb8c9"></span><span>Roof</span></div>
+                <div class="legend-item"><span class="sw" style="background:#e8edf3"></span><span>Concrete</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Leads By Source</h3><span class="tag">Google: 2</span></div>
+          <div class="card-body row-list">
+            <div class="row"><div class="left"><div class="avatar">G</div><div><div class="name">Google Search</div><div class="meta">7 active leads</div></div></div><span class="tag good">Top</span></div>
+            <div class="row"><div class="left"><div class="avatar">R</div><div><div class="name">Referral</div><div class="meta">4 active leads</div></div></div><span class="tag">Warm</span></div>
+            <div class="row"><div class="left"><div class="avatar">P</div><div><div class="name">Past Customer</div><div class="meta">3 repeat opportunities</div></div></div><span class="tag warn">Follow Up</span></div>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="button primary" onclick="openWizard()">Start Quote</button>
+          <button class="button secondary" onclick="showScreen('quotesScreen')">View Quotes</button>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Lead Hub</h3><span class="tag">Recent</span></div>
+          <div id="recentQuotes" class="card-body row-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="quotesScreen" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="openDrawer()">☰</button>
+        <div style="text-align:center"><h1 class="title">Estimates</h1><div class="sub">All saved quotes</div></div>
+        <button class="icon-btn" onclick="toggleFabMenu()">＋</button>
+      </div>
+      <div class="stack"><div class="card"><div id="quoteList" class="card-body row-list"></div></div></div>
+    </div>
+
+    <div id="scheduleScreen" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="openDrawer()">☰</button>
+        <div style="text-align:center"><h1 class="title">Schedule</h1><div class="sub">Jobs and site visits</div></div>
+        <button class="icon-btn" onclick="toggleFabMenu()">＋</button>
+      </div>
+      <div class="stack"><div class="card"><div class="card-head"><h3>Today</h3><span class="tag">3 jobs</span></div><div class="card-body row-list">
+        <div class="row"><div><div class="name">Fence repair · Townsend Residence</div><div class="meta">9:00 AM · North Dallas</div></div><span class="tag good">Confirmed</span></div>
+        <div class="row"><div><div class="name">Roof walkthrough · Legacy Retail Pad</div><div class="meta">1:30 PM · Plano</div></div><span class="tag">Pending</span></div>
+        <div class="row"><div><div class="name">Concrete estimate · Miller Backyard</div><div class="meta">4:00 PM · Frisco</div></div><span class="tag warn">Needs Call</span></div>
+      </div></div></div>
+    </div>
+
+    <div id="cameraScreen" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="openDrawer()">☰</button>
+        <div style="text-align:center"><h1 class="title">Quote Cam</h1><div class="sub">Inspection archive and photo tools</div></div>
+        <button class="icon-btn" onclick="toggleFabMenu()">＋</button>
+      </div>
+      <div class="stack">
+        <div class="card"><div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <button class="button" style="height:150px;background:linear-gradient(135deg,#56a8f5,#6cb9ff);color:#fff" onclick="openWizard();setWizardStep(3)">Create Inspection Form</button>
+          <button class="button" style="height:150px;background:linear-gradient(135deg,#315db4,#5e89d7);color:#fff">Inspection Archive</button>
+          <button class="button" style="height:150px;background:linear-gradient(135deg,#f5ae2d,#f0bb60);color:#fff">Create Job Form</button>
+          <button class="button" style="height:150px;background:linear-gradient(135deg,#e86e22,#ec9158);color:#fff">Job Archive</button>
+          <button class="button" style="height:150px;background:linear-gradient(135deg,#61bf6c,#8ad18f);color:#fff">Create Before & After</button>
+          <button class="button" style="height:150px;background:linear-gradient(135deg,#3d8b43,#76a478);color:#fff">Before & After Archive</button>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="fab-menu" id="fabMenu">
+      <button class="fab-close" onclick="toggleFabMenu()">×</button>
+      <div class="fab-list">
+        <button class="fab-item">👤 Create Contact</button>
+        <button class="fab-item" onclick="openWizard();toggleFabMenu()">🧾 Create Estimate</button>
+        <button class="fab-item">📄 Create Invoice</button>
+        <button class="fab-item">💸 Create Expense</button>
+        <button class="fab-item" onclick="openMapPage();toggleFabMenu()">🗺️ Map Measure Pro</button>
+        <button class="fab-item">📇 Client Hub</button>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-btn active" data-screen="homeScreen" onclick="showScreen('homeScreen')">🏠<span>Home</span></button>
+      <button class="nav-btn" data-screen="quotesScreen" onclick="showScreen('quotesScreen')">📋<span>Estimates</span></button>
+      <div class="plus-wrap"><button class="plus-btn" onclick="openWizard()">＋</button></div>
+      <button class="nav-btn" data-screen="scheduleScreen" onclick="showScreen('scheduleScreen')">📅<span>Schedule</span></button>
+      <button class="nav-btn" data-screen="cameraScreen" onclick="showScreen('cameraScreen')">📷<span>Quote Cam</span></button>
+    </div>
+
+    <div id="wizard" class="wizard">
+      <div class="wizard-header">
+        <div class="wizard-top">
+          <button class="close-btn" onclick="closeWizard()">✕</button>
+          <div><div class="wizard-title">New Quote</div><div class="wizard-sub" id="stepLabel">Step 1 of 5</div></div>
+        </div>
+        <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+      </div>
+
+      <div id="step0" class="wizard-step active">
+        <div class="section-banner"><h2>Customer Info</h2><p>Start the estimate without burying the user in setup.</p></div>
+        <div class="pad">
+          <div class="grid-2">
+            <div class="field"><label>Name</label><input id="customerName" placeholder="Jane Smith"></div>
+            <div class="field"><label>Phone</label><input id="customerPhone" placeholder="(555) 555-5555"></div>
+          </div>
+          <div class="field"><label>Email</label><input id="customerEmail" placeholder="jane@email.com"></div>
+          <div class="field"><label>Property Address</label><input id="customerAddress" placeholder="123 Main St"></div>
+          <div class="field"><label>Job Notes</label><textarea id="jobNotes" placeholder="Scope, urgency, access, customer concerns..."></textarea></div>
+          <div class="field"><label>Property Type</label><div class="toggle-row"><button class="pill active" id="propRes" onclick="setPropertyType('Residential')">Residential</button><button class="pill" id="propCom" onclick="setPropertyType('Commercial')">Commercial</button></div></div>
+        </div>
+      </div>
+
+      <div id="step1" class="wizard-step">
+        <div class="section-banner"><h2>Select Services</h2><p>Pick one or many services for this quote.</p></div>
+        <div class="pad">
+          <div class="service-grid" id="serviceGrid"></div>
+        </div>
+      </div>
+
+      <div id="step2" class="wizard-step">
+        <div class="section-banner"><h2>Sections & Types</h2><p>Choose service tabs, types, and sections. Map opens on its own page.</p></div>
+        <div class="pad">
+          <div class="service-tabs" id="svcTabs"></div>
+          <div class="field" style="margin-top:12px"><label>Material / Type</label><div class="chips" id="materialChips"></div></div>
+          <div class="field"><label>Sections</label><div class="chips" id="sectionChips"></div></div>
+          <div class="card" style="margin:0 0 12px"><div class="card-head"><h3>Estimate-First Scope</h3><span class="tag">Fast</span></div><div class="card-body" id="detailBlocks"></div></div>
+          <div class="map-launch"><div><div style="font-weight:800;font-size:16px">Map Measure Pro</div><div style="font-size:12px;color:rgba(255,255,255,.78)" id="mapBannerUnit">Open full map page to measure</div></div><button class="button secondary" onclick="openMapPage()">Open Map</button></div>
+        </div>
+      </div>
+
+      <div id="step3" class="wizard-step">
+        <div class="section-banner"><h2>Photos & AI Review</h2><p>Analyze one or all, accept 85%+ AI defects, or add your own and draw circles.</p></div>
+        <div class="pad editor-grid">
+          <div class="photo-zone">
+            <div style="display:flex;justify-content:space-between;align-items:center"><strong>Photo Inspection</strong><span id="photoCount">0 / 8</span></div>
+            <div class="photo-toolbar"><button class="button primary" onclick="addMockPhoto()">Add Photo</button><button class="button secondary" onclick="runMockAIAll()">Analyze All</button></div>
+            <div class="photo-grid" id="photoGrid"></div>
+          </div>
+          <div class="editor-canvas-wrap">
+            <div class="editor-canvas-top"><strong>Mark Defects</strong><span id="activePhotoLabel">No photo selected</span></div>
+            <div class="editor-tools">
+              <button class="editor-tool active" id="tool-circle" onclick="setDrawTool('circle')">Circle</button>
+              <button class="editor-tool" id="tool-arrow" onclick="setDrawTool('arrow')">Arrow</button>
+              <button class="editor-tool" id="tool-box" onclick="setDrawTool('box')">Box</button>
+              <button class="editor-tool" onclick="clearMarks()">Clear</button>
+            </div>
+            <div class="photo-editor" id="photoEditorWrap">
+              <img id="editorImg" alt="Selected photo" src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80" />
+              <canvas id="markCanvas"></canvas>
+            </div>
+            <div class="editor-row">
+              <select id="manualDefectSelect"></select>
+              <input id="manualDefectPrice" type="number" placeholder="0" />
+              <button class="button primary" style="padding:12px 14px" onclick="addManualDefect()">Add</button>
+            </div>
+          </div>
+          <div class="card"><div class="card-head"><h3>Per-Photo Defects</h3><span id="issueCount" class="tag">0 items</span></div><div class="card-body" id="issueList"><div class="meta">No issues yet.</div></div></div>
+        </div>
+      </div>
+
+      <div id="step4" class="wizard-step">
+        <div class="section-banner"><h2>Quote Summary</h2><p>Fast quote first, photos and AI included in support.</p></div>
+        <div class="stack" style="padding-top:14px">
+          <div class="card"><div class="card-head"><h3>Pricing</h3></div><div class="card-body"><div class="line-item"><span>Base scope</span><strong id="baseScope">$0</strong></div><div class="line-item"><span>Issues / repairs</span><strong id="issueScope">$0</strong></div><div class="line-item"><span>Markup (15%)</span><strong id="markupScope">$0</strong></div><div class="line-item"><span>Tax (8.25%)</span><strong id="taxScope">$0</strong></div></div></div>
+          <div class="quote-total"><div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.65)">Grand Total</div><div style="font-size:12px;color:rgba(255,255,255,.65)" id="quoteMeta">Deposit $0 · Balance $0</div></div><strong id="grandTotal">$0</strong></div>
+          <div class="card"><div class="card-head"><h3>Quote Images</h3><span class="tag">Supported</span></div><div class="card-body"><div class="quote-photo-strip" id="quotePhotoStrip"></div></div></div>
+          <div class="card"><div class="card-head"><h3>Customer Preview</h3></div><div class="card-body" id="customerPreview"></div></div>
+        </div>
+      </div>
+      <div class="wizard-footer"><button id="backBtn" class="button secondary hidden" onclick="prevStep()">Back</button><button id="nextBtn" class="button primary" onclick="nextStep()">Next</button></div>
+    </div>
+
+    <div class="map-page-overlay" id="mapOverlay">
+      <div class="map-shell">
+        <div class="map-topbar">
+          <button class="icon-btn" onclick="closeMapPage()">‹</button>
+          <div style="text-align:center"><h1 class="title">Map</h1><div class="sub">Dedicated measure page</div></div>
+          <button class="icon-btn">☰</button>
+        </div>
+        <div class="map-box">
+          <button class="map-search">⌕</button>
+          <div class="map-pin">8</div>
+          <div class="map-bottom">
+            <div class="map-metrics">
+              <div class="map-metric"><div class="k">Perimeter</div><div class="v" id="measuredFeet">0</div></div>
+              <button class="map-add" onclick="mockMeasure(true)">＋</button>
+              <div class="map-metric"><div class="k">Dollars</div><div class="v" id="mapDollars">$0</div></div>
+            </div>
+            <div class="map-bottom-actions"><button class="button secondary" onclick="mockMeasure()">Measure</button><button class="button primary" onclick="applyMapToActiveService()">Apply</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const serviceCatalog = [
+      { id:'fence', name:'Fence, Gates & Walls', icon:'🚧', unit:'LF', rate:45, materials:['Wood','Metal','Chain Link','Vinyl','Composite','Wrought Iron','Privacy','Split Rail'], sections:['Front','Left Side','Right Side','Back'], defects:[['Rust / Corrosion',180],['Rot / Decay',220],['Impact Damage',280],['Storm Damage',380],['Leaning / Bowed',320],['Loose Hardware',80],['Missing Boards / Blocks',150],['Paint / Coating Failure',120],['Post Reset',260]] },
+      { id:'roof', name:'Roofing', icon:'🏠', unit:'SQ', rate:180, materials:['Asphalt','Metal','Tile','Flat','TPO','Modified Bitumen'], sections:['Front Slope','Rear Slope','Valley','Ridge'], defects:[['Missing Shingles',240],['Hail Damage',380],['Lifted Flashing',160],['Ponding',290],['Cracked Tile',220],['Vent Damage',125]] },
+      { id:'pool', name:'Pool', icon:'🏊', unit:'LF', rate:65, materials:['Plaster','Pebble','Tile'], sections:['Coping','Decking','Equipment','Tile Band'], defects:[['Crack',260],['Tile Loss',180],['Pump Issue',320],['Deck Damage',210]] },
+      { id:'deck', name:'Deck', icon:'🏗️', unit:'SF', rate:28, materials:['Wood','Composite','PVC','Metal Rail'], sections:['Surface','Stairs','Rails','Posts'], defects:[['Rot / Decay',220],['Loose Rail',150],['Post Failure',320],['Board Split',140]] },
+      { id:'concrete', name:'Driveways & Concrete', icon:'🧱', unit:'SF', rate:18, materials:['Broom Finish','Stamped','Repair','Exposed Aggregate'], sections:['Driveway','Walkway','Patio'], defects:[['Crack',120],['Spalling',160],['Settlement',240],['Trip Hazard',150]] },
+      { id:'landscape', name:'Landscaping', icon:'🌿', unit:'EA', rate:95, materials:['Turf','Bed','Stone','Irrigation'], sections:['Front Yard','Back Yard','Beds','Drainage'], defects:[['Drainage Issue',220],['Dead Zone',85],['Broken Head',55],['Erosion',180]] },
+      { id:'windows', name:'Windows', icon:'🪟', unit:'EA', rate:240, materials:['Vinyl','Wood','Aluminum','Fiberglass'], sections:['Front','Rear','Left','Right'], defects:[['Cracked Glass',190],['Seal Failure',220],['Frame Rot',260],['Latch Issue',95]] },
+      { id:'doors', name:'Doors & Garage', icon:'🚪', unit:'EA', rate:210, materials:['Wood','Steel','Fiberglass','Garage Sectional'], sections:['Front','Back','Garage Left','Garage Right'], defects:[['Hinge Failure',80],['Panel Damage',220],['Track Issue',180],['Spring Issue',260]] },
+      { id:'floors', name:'Floors & Stairs', icon:'🪵', unit:'SF', rate:14, materials:['Hardwood','LVP','Tile','Carpet'], sections:['Entry','Hall','Living','Stairs'], defects:[['Scratch',60],['Broken Tile',120],['Loose Tread',150],['Water Damage',220]] },
+      { id:'paint', name:'Painting', icon:'🎨', unit:'SF', rate:4, materials:['Interior','Exterior','Trim','Cabinets'], sections:['Walls','Trim','Doors','Ceiling'], defects:[['Peeling',80],['Cracking',95],['Water Stain',110],['Fading',65]] },
+      { id:'outdoor', name:'Outdoor Structures', icon:'⛺', unit:'EA', rate:320, materials:['Pergola','Gazebo','Shed','Awning'], sections:['Roof','Posts','Panels','Floor'], defects:[['Rot',220],['Storm Damage',340],['Loose Panel',110],['Hardware Issue',70]] },
+      { id:'moving', name:'Moving Services', icon:'📦', unit:'HR', rate:120, materials:['Local','Long Distance','Packing'], sections:['Load','Transport','Unload'], defects:[['Damage Claim',160],['Packing Issue',75],['Lost Item',220]] },
+      { id:'plumbing', name:'Plumbing', icon:'🔧', unit:'EA', rate:185, materials:['PVC','Copper','PEX','Cast Iron'], sections:['Kitchen','Bath','Laundry','Exterior'], defects:[['Leak',190],['Clog',120],['Broken Valve',95],['Pipe Corrosion',240]] },
+      { id:'hvac', name:'HVAC', icon:'❄️', unit:'EA', rate:260, materials:['Split System','Mini Split','Package Unit'], sections:['Condenser','Air Handler','Ducting','Thermostat'], defects:[['Capacitor',95],['Coil Damage',240],['Drain Issue',105],['Duct Leak',180]] },
+      { id:'maintenance', name:'Maintenance', icon:'🧹', unit:'HR', rate:95, materials:['General','Preventive','Repair'], sections:['Interior','Exterior','Roof','Grounds'], defects:[['Wear Item',55],['Loose Fastener',40],['Sealant Failure',75],['General Repair',110]] }
+    ];
+
+    const appState = {
+      currentScreen:'homeScreen', step:0, propertyType:'Residential', quotes:[
+        { customer:'Townsend Residence', total:2480, date:'Apr 9', status:'draft' },
+        { customer:'Legacy Retail Pad', total:6120, date:'Apr 8', status:'sent' },
+        { customer:'Miller Backyard Fence', total:1890, date:'Apr 7', status:'won' }
+      ],
+      selectedServices:[], serviceStates:{}, activeServiceId:null, activePhotoId:nul

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Request a Quote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset ── */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --a:#6d28d9;
+  --ah:rgba(109,40,217,.09);
+  --ag:rgba(109,40,217,.3);
+  --tx:#0f0e1a;
+  --mt:#6b6880;
+  --m2:#9895aa;
+  --sf:#fff;
+  --bg:#f6f5ff;
+  --bd:#e8e6f8;
+  --bd2:#d4d0f0;
+  --grn:#16a34a;
+  --red:#ef4444;
+}
+body{font-family:'DM Sans',sans-serif;color:var(--tx);background:var(--bg);min-height:100vh}
+
+/* ── Hero ── */
+.hero{
+  background:linear-gradient(160deg,#0a0912 0%,#160d2e 50%,#0a0912 100%);
+  padding:52px 20px 64px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(109,40,217,.5) 0%,transparent 70%);
+}
+.hero::after{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%236d28d9' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-inner{position:relative;z-index:1}
+.hero-logo{display:inline-flex;align-items:center;gap:12px;margin-bottom:28px}
+.logo-mark{
+  width:48px;height:48px;border-radius:13px;
+  background:var(--a);display:grid;place-items:center;
+  font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;color:#fff;
+  box-shadow:0 4px 20px rgba(109,40,217,.5);
+}
+.logo-name{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:#fff;letter-spacing:.04em}
+.hero h1{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(32px,6vw,52px);font-weight:800;
+  color:#fff;margin-bottom:14px;line-height:1.1;letter-spacing:.01em;
+}
+.hero h1 span{color:var(--a)}
+.hero p{
+  font-size:clamp(15px,2vw,17px);color:rgba(255,255,255,.55);
+  max-width:520px;margin:0 auto 28px;line-height:1.6;
+}
+.hero-cta{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:14px 28px;background:var(--a);color:#fff;
+  border-radius:12px;font-family:'Barlow Condensed',sans-serif;
+  font-size:18px;font-weight:800;letter-spacing:.04em;
+  box-shadow:0 6px 24px rgba(109,40,217,.5);cursor:pointer;
+  text-decoration:none;transition:.15s;
+}
+.hero-cta:hover{background:#7c3aed;transform:translateY(-1px)}
+
+/* ── Trust bar ── */
+.trust{
+  background:var(--sf);border-bottom:1px solid var(--bd);
+  padding:14px 20px;
+  display:flex;justify-content:center;align-items:center;gap:32px;flex-wrap:wrap;
+}
+.trust-item{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--mt)}
+.trust-item .ti{font-size:19px}
+
+/* ── Wrap ── */
+.wrap{max-width:720px;margin:0 auto;padding:36px 16px 80px}
+
+/* ── Steps indicator ── */
+.steps-bar{
+  display:flex;align-items:center;justify-content:center;gap:0;
+  margin-bottom:32px;
+}
+.step-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:default}
+.step-circ{
+  width:32px;height:32px;border-radius:50%;
+  border:2px solid var(--bd2);background:var(--sf);
+  display:grid;place-items:center;
+  font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;
+  color:var(--m2);transition:.2s;
+}
+.step-item.on  .step-circ{border-color:var(--a);background:var(--a);color:#fff}
+.step-item.done .step-circ{border-color:var(--grn);background:var(--grn);color:#fff}
+.step-item.done .step-circ::after{content:'✓'}
+.step-item.done .step-circ span{display:none}
+.step-name{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--m2)}
+.step-item.on  .step-name{color:var(--a)}
+.step-item.done .step-name{color:var(--grn)}
+.step-connector{width:48px;height:2px;background:var(--bd2);margin:0;align-self:flex-start;margin-top:15px;flex-shrink:0}
+.step-connector.done{background:var(--grn)}
+
+/* ── Section cards ── */
+.section{
+  background:var(--sf);border:1px solid var(--bd);
+  border-radius:16px;padding:24px;margin-bottom:20px;
+  animation:fadein .25s ease;
+}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.section-title{
+  font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;
+  color:var(--tx);margin-bottom:4px;display:flex;align-items:center;gap:8px;
+}
+.section-title .ico{font-size:20px}
+.section-sub{font-size:13px;color:var(--mt);margin-bottom:20px}
+
+/* ── Nav buttons ── */
+.sec-nav-row{display:flex;gap:10px;margin-top:24px}
+.btn-back{
+  padding:13px 20px;border-radius:11px;border:1.5px solid var(--bd2);
+  background:var(--sf);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;
+  color:var(--mt);cursor:pointer;transition:.13s;
+}
+.btn-back:hover{background:var(--bg)}
+.btn-next{
+  flex:1;padding:14px;border-radius:11px;border:none;
+  background:var(--a);color:#fff;
+  font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;
+  letter-spacing:.03em;cursor:pointer;transition:.15s;
+  box-shadow:0 4px 16px var(--ag);
+}
+.btn-next:hover{background:#7c3aed}
+.btn-next.dim{background:var(--bd2);color:var(--m2);box-shadow:none}
+
+/* ── Form fields ── */
+.f{margin-bottom:14px}
+.f label{
+  display:block;font-size:10px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.08em;color:var(--m2);margin-bottom:5px;
+}
+.f input,.f select,.f textarea{
+  width:100%;background:var(--bg);border:1.5px solid var(--bd2);
+  border-radius:10px;padding:11px 13px;
+  font-family:'DM Sans',sans-serif;font-size:14px;color:var(--tx);
+  outline:none;transition:.15s;
+}
+.f input:focus,.f select:focus,.f textarea:focus{
+  border-color:var(--a);background:#fff;box-shadow:0 0 0 3px var(--ah);
+}
+.f.err input,.f.err select{border-color:var(--red)}
+.f .err-msg{font-size:12px;color:var(--red);margin-top:4px;display:none}
+.f.err .err-msg{display:block}
+.f textarea{resize:vertical;min-height:90px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:540px){.grid2{grid-template-columns:1fr}}
+
+/* ── Service grid ── */
+.svc-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+  gap:10px;margin-bottom:8px;
+}
+.svc-card{
+  border:2px solid var(--bd2);border-radius:13px;padding:14px 8px;
+  text-align:center;cursor:pointer;background:var(--sf);
+  transition:.14s;user-select:none;position:relative;
+}
+.svc-card:hover{border-color:var(--a);transform:translateY(-1px)}
+.svc-card.on{border-color:var(--a);background:var(--ah)}
+.svc-icon{font-size:28px;margin-bottom:6px}
+.svc-name{font-size:11px;font-weight:700;color:var(--tx);line-height:1.3}
+.svc-check{
+  position:absolute;top:8px;right:8px;
+  width:18px;height:18px;border-radius:50%;
+  border:2px solid var(--bd2);background:var(--sf);
+  display:grid;place-items:center;font-size:10px;transition:.13s;
+}
+.svc-card.on .svc-check{background:var(--a);border-color:var(--a);color:#fff}
+.svc-err{font-size:12px;color:var(--red);display:none;margin-top:4px}
+.svc-err.show{display:block}
+
+/* ── Pills ── */
+.pill-group{display:flex;flex-wrap:wrap;gap:8px}
+.pill{
+  padding:8px 16px;border:1.5px solid var(--bd2);border-radius:99px;
+  font-size:13px;font-weight:600;cursor:pointer;background:var(--sf);
+  color:var(--mt);transition:.13s;user-select:none;
+}
+.pill:hover{border-color:var(--a)}
+.pill.on{border-color:var(--a);background:var(--ah);color:var(--a);font-weight:700}
+
+/* ── Financing cards ── */
+.fin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:540px){.fin-grid{grid-template-columns:1fr}}
+.fin-card{
+  border:2px solid var(--bd2);border-radius:13px;padding:18px 14px;
+  cursor:pointer;background:var(--sf);text-align:center;transition:.14s;
+}
+.fin-card:hover,.fin-card.on{border-color:var(--a);background:var(--ah)}
+.fin-title{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:var(--tx);margin-bottom:4px}
+.fin-detail{font-size:12px;color:var(--mt);line-height:1.5}
+.fin-badge{
+  display:inline-block;margin-top:8px;
+  padding:3px 10px;border-radius:99px;font-size:10px;font-weight:800;
+  background:rgba(22,163,74,.1);color:var(--grn);
+}
+.fin-info{
+  display:none;margin-top:14px;padding:16px;
+  background:var(--ah);border:1px solid rgba(109,40,217,.2);
+  border-radius:12px;font-size:13px;color:var(--mt);line-height:1.7;
+}
+.fin-info.show{display:block}
+.fin-info strong{color:var(--a)}
+
+/* ── Submit button ── */
+.submit-btn{
+  width:100%;padding:17px;border-radius:13px;border:none;
+  background:var(--a);color:#fff;
+  font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;
+  letter-spacing:.04em;cursor:pointer;
+  box-shadow:0 6px 24px var(--ag);transition:.15s;margin-top:8px;
+}
+.submit-btn:hover{background:#7c3aed;transform:translateY(-1px)}
+
+/* ── Success state ── */
+#successState{display:none;text-align:center;padding:64px 24px 80px}
+.success-ring{
+  width:90px;height:90px;border-radius:50%;
+  background:rgba(22,163,74,.1);border:3px solid rgba(22,163,74,.3);
+  display:grid;place-items:center;margin:0 auto 20px;
+  font-size:40px;animation:pop .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.success-code{
+  font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;
+  letter-spacing:.12em;color:var(--a);
+  background:var(--ah);border:1.5px solid rgba(109,40,217,.2);
+  border-radius:12px;padding:12px 24px;display:inline-block;margin:16px 0 24px;
+}
+.success-phone{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 24px;border-radius:10px;background:var(--sf);border:1.5px solid var(--bd);
+  font-size:15px;font-weight:700;color:var(--tx);text-decoration:none;margin-top:10px;
+}
+
+/* ── Progress bar (multi-step) ── */
+.progress-bar{
+  height:3px;background:var(--bd);border-radius:99px;margin-bottom:32px;overflow:hidden;
+}
+.progress-fill{height:100%;background:var(--a);border-radius:99px;transition:.3s ease}
+
+/* ── Misc ── */
+.note{font-size:12px;color:var(--m2);text-align:center;margin-top:10px;line-height:1.6}
+.divider{height:1px;background:var(--bd);margin:16px 0}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-logo">
+      <div class="logo-mark" id="heroLogo">PS</div>
+      <div class="logo-name" id="heroName">ProScope</div>
+    </div>
+    <h1>Get Your Free<br/><span>Project Quote</span></h1>
+    <p>Tell us about your project and we'll have a detailed estimate ready within 2 hours.</p>
+    <a class="hero-cta" href="#quoteForm">📋 Start Your Quote →</a>
+  </div>
+</div>
+
+<!-- TRUST BAR -->
+<div class="trust">
+  <div class="trust-item"><span class="ti">✅</span>Licensed &amp; Insured</div>
+  <div class="trust-item"><span class="ti">⚡</span>2-Hour Response</div>
+  <div class="trust-item"><span class="ti">💳</span>Financing Available</div>
+  <div class="trust-item"><span class="ti">⭐</span>5-Star Rated</div>
+  <div class="trust-item"><span class="ti">🔒</span>No Obligation</div>
+</div>
+
+<!-- FORM -->
+<div class="wrap" id="quoteForm">
+
+  <!-- Progress -->
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:25%"></div></div>
+
+  <!-- Step indicator -->
+  <div class="steps-bar">
+    <div class="step-item on" id="si0"><div class="step-circ"><span>1</span></div><div class="step-name">Contact</div></div>
+    <div class="step-connector" id="sc0"></div>
+    <div class="step-item" id="si1"><div class="step-circ"><span>2</span></div><div class="step-name">Services</div></div>
+    <div class="step-connector" id="sc1"></div>
+    <div class="step-item" id="si2"><div class="step-circ"><span>3</span></div><div class="step-name">Details</div></div>
+    <div class="step-connector" id="sc2"></div>
+    <div class="step-item" id="si3"><div class="step-circ"><span>4</span></div><div class="step-name">Payment</div></div>
+  </div>
+
+  <!-- STEP 0: Contact Info -->
+  <div id="step0">
+    <div class="section">
+      <div class="section-title"><span class="ico">👤</span>Your Contact Info</div>
+      <div class="section-sub">We'll use this to send your quote — no spam, ever</div>
+      <div class="grid2">
+        <div class="f" id="f-firstName"><label>First Name *</label><input id="firstName" placeholder="Jane"/><div class="err-msg">Please enter your first name</div></div>
+        <div class="f" id="f-lastName"><label>Last Name *</label><input id="lastName" placeholder="Smith"/><div class="err-msg">Please enter your last name</div></div>
+      </div>
+      <div class="grid2">
+        <div class="f" id="f-phone"><label>Phone *</label><input id="phone" type="tel" placeholder="(555) 000-0000" oninput="fmtPhone(this)"/><div class="err-msg">Please enter your phone number</div></div>
+        <div class="f"><label>Email</label><input id="email" type="email" placeholder="jane@email.com"/></div>
+      </div>
+      <div class="f" id="f-address"><label>Property Address *</label><input id="address" placeholder="123 Main St, Little Elm, TX"/><div class="err-msg">Please enter your property address</div></div>
+      <div class="f">
+        <label>Property Type</label>
+        <div class="pill-group" style="margin-top:2px">
+          <div class="pill on" onclick="setPill(this,'proptype')">🏠 Residential</div>
+          <div class="pill" onclick="setPill(this,'proptype')">🏢 Commercial</div>
+          <div class="pill" onclick="setPill(this,'proptype')">🏘️ Multi-Unit</div>
+        </div>
+      </div>
+      <div class="sec-nav-row">
+        <button class="btn-next" onclick="nextStep(0)">Next: Services →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1: Services -->
+  <div id="step1" style="display:none">
+    <div class="section">
+      <div class="section-title"><span class="ico">🛠</span>Services Needed</div>
+      <div class="section-sub">Select everything you need — we handle all of it</div>
+      <div class="svc-grid" id="svcGrid"></div>
+      <div class="svc-err" id="svcErr">Please select at least one service</div>
+      <div class="sec-nav-row">
+        <button class="btn-back" onclick="prevStep(1)">← Back</button>
+        <button class="btn-next" onclick="nextStep(1)">Next: Details →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: Project Details -->
+  <div id="step2" style="display:none">
+    <div class="section">
+      <div class="section-title"><span class="ico">📋</span>Project Details</div>
+      <div class="section-sub">The more detail, the more accurate your quote</div>
+      <div class="f">
+        <label>Project Type</label>
+        <div class="pill-group">
+          <div class="pill on" onclick="setPill(this,'ptype')">✨ New Install</div>
+          <div class="pill" onclick="setPill(this,'ptype')">🔧 Repair</div>
+          <div class="pill" onclick="setPill(this,'ptype')">🔄 Replacement</div>
+          <div class="pill" onclick="setPill(this,'ptype')">🔍 Inspection</div>
+        </div>
+      </div>
+      <div class="f" style="margin-top:14px">
+        <label>How Soon?</label>
+        <div class="pill-group">
+          <div class="pill on" onclick="setPill(this,'timeline')">🚨 ASAP</div>
+          <div class="pill" onclick="setPill(this,'timeline')">📅 Within 2 weeks</div>
+          <div class="pill" onclick="setPill(this,'timeline')">🗓 Next month</div>
+          <div class="pill" onclick="setPill(this,'timeline')">💭 Just planning</div>
+        </div>
+      </div>
+      <div class="f" style="margin-top:14px">
+        <label>Project Size</label>
+        <div class="pill-group">
+          <div class="pill" onclick="setPill(this,'size')">Small (under $2k)</div>
+          <div class="pill on" onclick="setPill(this,'size')">Medium ($2k–$10k)</div>
+          <div class="pill" onclick="setPill(this,'size')">Large ($10k+)</div>
+        </div>
+      </div>
+      <div class="f" style="margin-top:14px">
+        <label>Notes for the Estimator</label>
+        <textarea id="notes" placeholder="HOA requirements, gate locations, access restrictions, photos available, any other details that will help us quote accurately…"></textarea>
+      </div>
+      <div class="f">
+        <label>How Did You Hear About Us?</label>
+        <select id="referral">
+          <option value="">Select one…</option>
+          <option>Google Search</option>
+          <option>Google Maps</option>
+          <option>Facebook</option>
+          <option>Instagram</option>
+          <option>Nextdoor</option>
+          <option>Friend or Neighbor</option>
+          <option>Yard Sign</option>
+          <option>Repeat Customer</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="sec-nav-row">
+        <button class="btn-back" onclick="prevStep(2)">← Back</button>
+        <button class="btn-next" onclick="nextStep(2)">Next: Payment →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: Payment & Submit -->
+  <div id="step3" style="display:none">
+    <div class="section">
+      <div class="section-title"><span class="ico">💳</span>Payment Preference</div>
+      <div class="section-sub">Choose how you'd like to handle payment — no commitment yet</div>
+      <div class="fin-grid">
+        <div class="fin-card on" id="fin-full" onclick="selectFin('full')">
+          <div class="fin-title">Pay in Full</div>
+          <div class="fin-detail">Cash, check, or card at completion</div>
+          <div class="fin-badge">✓ Most Common</div>
+        </div>
+        <div class="fin-card" id="fin-deposit" onclick="selectFin('deposit')">
+          <div class="fin-title">50% Deposit</div>
+          <div class="fin-detail">Half upfront, balance due on completion</div>
+          <div class="fin-badge">✓ Popular</div>
+        </div>
+        <div class="fin-card" id="fin-finance" onclick="selectFin('finance')">
+          <div class="fin-title">Finance It</div>
+          <div class="fin-detail">Low monthly payments, 0% options</div>
+          <div class="fin-badge">0% APR Available</div>
+        </div>
+      </div>
+
+      <div class="fin-info" id="finInfo">
+        <strong>Financing through GreenSky &amp; Synchrony Bank</strong><br/>
+        We partner with two of the nation's top home improvement lenders:<br/><br/>
+        • <strong>0% interest</strong> for 12 or 18 months on approved credit<br/>
+        • Monthly payments starting at <strong>$49/month</strong><br/>
+        • Quick online application — decision in minutes<br/>
+        • No prepayment penalties<br/>
+        • Available on projects $1,000 and up
+      </div>
+    </div>
+
+    <!-- Summary review -->
+    <div class="section">
+      <div class="section-title"><span class="ico">📝</span>Review Your Request</div>
+      <div id="summaryBlock" style="font-size:14px;line-height:2;color:var(--mt)"></div>
+    </div>
+
+    <div class="section">
+      <button class="submit-btn" onclick="submitForm()">🚀 Send My Quote Request</button>
+      <p class="note">No commitment required. We'll reach out within 2 hours during business hours.<br/>Your info is never shared or sold.</p>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- SUCCESS STATE -->
+<div id="successState">
+  <div class="success-ring">🎉</div>
+  <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:800;margin-bottom:8px">Request Received!</h2>
+  <p style="color:var(--mt);font-size:15px;max-width:420px;margin:0 auto">We'll review your project and reach out within 2 business hours. Here's your reference number:</p>
+  <div class="success-code" id="successCode">PS-0000</div>
+  <p style="font-size:13px;color:var(--m2);margin-bottom:16px">Save this number — we'll use it when we contact you</p>
+  <a class="success-phone" id="successPhoneLink" href="tel:5550000000">
+    📞 <span id="successPhoneText">(555) 000-0000</span>
+  </a>
+  <p style="font-size:13px;color:var(--m2);margin-top:12px">Questions? Call or text us anytime</p>
+  <div style="margin-top:40px">
+    <a href="#" onclick="location.reload()" style="font-size:14px;font-weight:700;color:var(--a);text-decoration:none">← Submit another request</a>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   PROSCOPE CLIENT BOOKING PAGE — v3 CLEAN
+   Fresh from scratch.
+════════════════════════════════════════ */
+
+const SERVICES = [
+  {id:'fence',       name:'Fence & Walls',      icon:'🪟'},
+  {id:'roofing',     name:'Roofing',             icon:'🏠'},
+  {id:'flooring',    name:'Floors & Stairs',     icon:'🪵'},
+  {id:'deck',        name:'Deck',                icon:'🏗️'},
+  {id:'windows',     name:'Windows',             icon:'🔲'},
+  {id:'doors',       name:'Doors',               icon:'🚪'},
+  {id:'pool',        name:'Pool',                icon:'🏊'},
+  {id:'outdoor',     name:'Outdoor Structures',  icon:'⛺'},
+  {id:'painting',    name:'Painting',            icon:'🎨'},
+  {id:'maintenance', name:'Maintenance',         icon:'🧹'},
+];
+
+const $ = id => document.getElementById(id);
+let currentStep = 0;
+let selectedSvcs = [];
+let selectedFin  = 'full';
+
+/* ── Build service grid ── */
+(function buildGrid(){
+  const g = $('svcGrid');
+  if(!g) return;
+  g.innerHTML = SERVICES.map(s =>
+    `<div class="svc-card" id="sc-${s.id}" onclick="toggleSvc('${s.id}')">
+      <div class="svc-check" id="sck-${s.id}"></div>
+      <div class="svc-icon">${s.icon}</div>
+      <div class="svc-name">${s.name}</div>
+    </div>`
+  ).join('');
+})();
+
+function toggleSvc(id){
+  const el  = $('sc-'+id);
+  const chk = $('sck-'+id);
+  const on  = el.classList.toggle('on');
+  if(on){
+    selectedSvcs.push(id);
+    if(chk) chk.innerHTML = '✓';
+    chk.style.background   = 'var(--a)';
+    chk.style.borderColor  = 'var(--a)';
+    chk.style.color        = '#fff';
+  } else {
+    selectedSvcs = selectedSvcs.filter(s => s !== id);
+    if(chk) chk.innerHTML = '';
+    chk.style.background   = 'var(--sf)';
+    chk.style.borderColor  = 'var(--bd2)';
+  }
+  $('svcErr').classList.remove('show');
+}
+
+/* ── Pills ── */
+function setPill(btn, group){
+  btn.closest('.pill-group').querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+/* ── Financing ── */
+function selectFin(type){
+  selectedFin = type;
+  ['full','deposit','finance'].forEach(t => {
+    $('fin-'+t).classList.toggle('on', t === type);
+  });
+  const fi = $('finInfo');
+  if(fi) fi.classList.toggle('show', type === 'finance');
+}
+
+/* ── Phone formatter ── */
+function fmtPhone(inp){
+  let v = inp.value.replace(/\D/g,'');
+  if(v.length >= 6)      v = '(' + v.slice(0,3) + ') ' + v.slice(3,6) + '-' + v.slice(6,10);
+  else if(v.length >= 3) v = '(' + v.slice(0,3) + ') ' + v.slice(3);
+  inp.value = v;
+}
+
+/* ── Step navigation ── */
+function nextStep(from){
+  if(from === 0){
+    const errs = validateStep0();
+    if(errs.length){ errs.forEach(id => $(id)?.classList.add('err')); scrollTop(); return; }
+  }
+  if(from === 1){
+    if(!selectedSvcs.length){ $('svcErr').classList.add('show'); scrollTop(); return; }
+  }
+  if(from === 2){
+    buildSummary();
+  }
+  showStep(from + 1);
+}
+
+function prevStep(from){
+  showStep(from - 1);
+}
+
+function showStep(n){
+  for(let i=0;i<4;i++){
+    const s = $('step'+i);
+    if(s) s.style.display = i===n ? 'block' : 'none';
+  }
+  // Update step indicators
+  for(let i=0;i<4;i++){
+    const si  = $('si'+i);
+    const sc  = $('sc'+i);
+    if(si) si.className = 'step-item' + (i===n?' on':i<n?' done':'');
+    if(sc) sc.className = 'step-connector' + (i<n?' done':'');
+  }
+  // Progress bar
+  const fill = $('progressFill');
+  if(fill) fill.style.width = (25 + n*25) + '%';
+  currentStep = n;
+  scrollTop();
+}
+
+function scrollTop(){
+  const wrap = $('quoteForm');
+  if(wrap) wrap.scrollIntoView({behavior:'smooth', block:'start'});
+  else window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ── Validate step 0 ── */
+function validateStep0(){
+  const errs = [];
+  [['firstName','f-firstName'],['lastName','f-lastName'],['phone','f-phone'],['address','f-address']].forEach(([inp,fid])=>{
+    const el = $(inp); const f = $(fid);
+    if(f) f.classList.remove('err');
+    if(!el?.value?.trim()) errs.push(fid);
+  });
+  return errs;
+}
+
+/* ── Build summary for step 3 review ── */
+function buildSummary(){
+  const name  = `${$('firstName')?.value||''} ${$('lastName')?.value||''}`.trim();
+  const phone = $('phone')?.value   || '—';
+  const email = $('email')?.value   || '—';
+  const addr  = $('address')?.value || '—';
+  const svcs  = selectedSvcs.map(id => SERVICES.find(s=>s.id===id)?.name||id).join(', ') || '—';
+  const ptype  = document.querySelector('[onclick*="ptype"].on')?.textContent.trim() || '—';
+  const timeline = document.querySelector('[onclick*="timeline"].on')?.textContent.trim() || '—';
+  const fin    = {full:'Pay in Full', deposit:'50% Deposit', finance:'Finance It'}[selectedFin];
+
+  $('summaryBlock').innerHTML = `
+    <div style="display:grid;grid-template-columns:130px 1fr;gap:4px 12px;font-size:13px">
+      <span style="font-weight:700;color:var(--tx)">Name</span><span>${name}</span>
+      <span style="font-weight:700;color:var(--tx)">Phone</span><span>${phone}</span>
+      <span style="font-weight:700;color:var(--tx)">Email</span><span>${email||'—'}</span>
+      <span style="font-weight:700;color:var(--tx)">Address</span><span>${addr}</span>
+      <span style="font-weight:700;color:var(--tx)">Services</span><span>${svcs}</span>
+      <span style="font-weight:700;color:var(--tx)">Project Type</span><span>${ptype}</span>
+      <span style="font-weight:700;color:var(--tx)">Timeline</span><span>${timeline}</span>
+      <span style="font-weight:700;color:var(--tx)">Payment</span><span>${fin}</span>
+    </div>
+  `;
+}
+
+/* ── Submit ── */
+function submitForm(){
+  const name   = `${$('firstName')?.value||''} ${$('lastName')?.value||''}`.trim();
+  const phone  = $('phone')?.value   || '';
+  const email  = $('email')?.value   || '';
+  const addr   = $('address')?.value || '';
+  const notes  = $('notes')?.value   || '';
+  const ref    = $('referral')?.value || '';
+  const ptype  = document.querySelector('[onclick*="ptype"].on')?.textContent.trim()    || 'New Install';
+  const timeline = document.querySelector('[onclick*="timeline"].on')?.textContent.trim() || 'ASAP';
+  const size   = document.querySelector('[onclick*="size"].on')?.textContent.trim()     || '';
+  const proptype = document.querySelector('[onclick*="proptype"].on')?.textContent.trim() || 'Residential';
+  const code   = 'PS-' + (Date.now()%10000).toString().padStart(4,'0');
+
+  const payload = {
+    code, name, phone, email, addr,
+    services: selectedSvcs,
+    serviceNames: selectedSvcs.map(id=>SERVICES.find(s=>s.id===id)?.name||id),
+    propType: proptype, projectType: ptype,
+    timeline, size, notes, referral: ref,
+    financing: selectedFin,
+    submittedAt: new Date().toISOString(),
+  };
+
+  // Save to localStorage — CRM reads this
+  try {
+    const existing = JSON.parse(localStorage.getItem('ps_client_leads') || '[]');
+    existing.unshift(payload);
+    localStorage.setItem('ps_client_leads', JSON.stringify(existing));
+  } catch(e){}
+
+  // Show success
+  $('quoteForm').style.display  = 'none';
+  $('successState').style.display = 'block';
+  $('successCode').textContent  = code;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ── Load branding from localStorage (set by contractor in CRM) ── */
+(function loadBranding(){
+  try {
+    const s = JSON.parse(localStorage.getItem('ps3_settings') || '{}');
+    if(s.coName){
+      $('heroName').textContent = s.coName;
+      $('heroLogo').textContent = s.coName.slice(0,2).toUpperCase();
+      document.title = s.coName + ' — Request a Quote';
+    }
+    if(s.color){
+      document.documentElement.style.setProperty('--a', s.color);
+    }
+    const phone = s.coPhone || '';
+    if(phone){
+      $('successPhoneText').textContent = phone;
+      $('successPhoneLink').href = 'tel:' + phone.replace(/\D/g,'');
+    }
+  } catch(e){}
+})();
+</script>
+</body>
+</html>

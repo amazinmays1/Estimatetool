@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ProScope Field</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#edf2f7;
+      --navy:#1f376d;
+      --navy-2:#294a94;
+      --purple:#6d28d9;
+      --purple-soft:#ede9fe;
+      --text:#334155;
+      --muted:#7b8794;
+      --line:#d7dee7;
+      --card:#ffffff;
+      --soft:#f7f9fc;
+      --green:#16a34a;
+      --red:#dc2626;
+      --amber:#b7791f;
+      --shadow:0 8px 24px rgba(31,55,109,.08);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:#111827;font-family:'DM Sans',sans-serif;color:var(--text)}
+    .app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;overflow:hidden}
+    .screen{display:none;min-height:100vh;padding-bottom:104px}
+    .screen.active{display:block}
+    .topbar{height:86px;display:flex;align-items:flex-end;justify-content:space-between;padding:18px 18px 16px;background:#f3f6fa;border-bottom:1px solid rgba(0,0,0,.04)}
+    .title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text);margin:0}
+    .sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .icon-btn{width:42px;height:42px;border:none;border-radius:14px;background:#fff;color:var(--text);font-size:20px;cursor:pointer;box-shadow:var(--shadow)}
+    .stack{display:grid;gap:12px;padding:14px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+    .card-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+    .card-head h3{margin:0;font-size:13px;font-family:'Syne',sans-serif}
+    .card-body{padding:14px 16px}
+    .metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .metric{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;min-height:92px}
+    .metric .label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+    .metric .value{font-family:'Syne',sans-serif;font-size:28px;line-height:1.05;color:var(--navy);margin-top:8px}
+    .metric .sub{margin-top:6px;font-size:11px;color:var(--muted)}
+    .metric.highlight{background:linear-gradient(135deg,var(--navy),var(--navy-2));border-color:transparent}
+    .metric.highlight .label,.metric.highlight .sub,.metric.highlight .value{color:#fff}
+    .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .button{border:none;border-radius:16px;padding:14px 16px;font-weight:800;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .button.primary{background:var(--navy);color:#fff}
+    .button.secondary{background:#fff;color:var(--text);border:1px solid var(--line)}
+    .button.ghost{background:#f8fafc;color:var(--muted);border:1px solid var(--line)}
+    .donut-row{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center}
+    .donut{width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--navy) 0 205deg,#aeb8c9 205deg 305deg,#e8edf3 305deg 360deg);display:grid;place-items:center;margin:auto}
+    .donut-inner{width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-size:11px;font-weight:700;color:var(--navy)}
+    .legend{display:grid;gap:8px}
+    .legend-item{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
+    .sw{width:14px;height:14px;border-radius:5px;flex-shrink:0}
+    .row-list{display:grid}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+    .row:first-child{border-top:none}
+    .left{display:flex;align-items:center;gap:12px;min-width:0}
+    .avatar{width:42px;height:42px;border-radius:14px;background:#ebf1fb;color:var(--navy);display:grid;place-items:center;font-weight:800;flex-shrink:0}
+    .name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .meta{font-size:11px;color:var(--muted);margin-top:3px}
+    .amt{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--navy)}
+    .tag{padding:6px 9px;border-radius:999px;background:#eef2f6;color:#475569;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+    .tag.good{background:#e8f7ef;color:var(--green)}
+    .tag.warn{background:#fff6e5;color:var(--amber)}
+    .bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);background:#f3f6fa;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 86px 1fr 1fr;align-items:center;padding:10px 8px 14px;z-index:50}
+    .nav-btn{background:none;border:none;color:#64748b;display:grid;gap:4px;place-items:center;padding:6px;cursor:pointer;font-size:10px;font-weight:800;text-transform:uppercase}
+    .nav-btn.active{color:var(--navy)}
+    .plus-wrap{display:grid;place-items:center}
+    .plus-btn{width:68px;height:68px;border:none;border-radius:50%;background:var(--navy);color:#fff;font-size:34px;cursor:pointer;box-shadow:0 12px 30px rgba(31,55,109,.22)}
+
+    .wizard{position:absolute;inset:0;background:var(--bg);display:none;z-index:60}
+    .wizard.active{display:block}
+    .wizard-header{background:#f3f6fa;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+    .wizard-top{display:flex;align-items:center;gap:12px}
+    .close-btn{width:42px;height:42px;border:none;border-radius:14px;background:#fff;font-size:18px;cursor:pointer;color:var(--text)}
+    .wizard-title{font-size:18px;font-weight:800;color:var(--text)}
+    .wizard-sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .progress{height:6px;border-radius:999px;background:#dfe6ef;overflow:hidden;margin-top:12px}
+    .progress-bar{height:100%;width:20%;background:var(--navy);transition:width .2s}
+    .wizard-step{display:none;padding-bottom:104px}
+    .wizard-step.active{display:block}
+    .section-banner{background:var(--navy);color:#fff;padding:16px}
+    .section-banner h2{margin:0;font-size:20px;font-family:'Syne',sans-serif}
+    .section-banner p{margin:4px 0 0;font-size:12px;color:rgba(255,255,255,.7)}
+    .pad{padding:14px 16px}
+    .field{margin-bottom:12px}
+    .field label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:#94a3b8;margin-bottom:6px}
+    .field input,.field textarea,.field select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:#fff;font:inherit;color:var(--text)}
+    .field textarea{min-height:88px;resize:vertical}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .toggle-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .pill{border:1px solid var(--line);background:#fff;border-radius:16px;padding:13px 12px;text-align:center;font-weight:800;color:var(--text);cursor:pointer}
+    .pill.active{border-color:#c7d5f7;background:#edf4ff;color:var(--navy)}
+
+    .service-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .service{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;cursor:pointer;transition:.15s}
+    .service.active{border-color:#bdd0f6;background:#f4f7fd}
+    .service-icon{width:44px;height:44px;border-radius:14px;background:#edf4ff;display:grid;place-items:center;font-size:21px;color:var(--navy)}
+    .service-name{font-weight:800;margin-top:10px;font-size:13px}
+    .service-rate{font-size:11px;color:var(--muted);margin-top:4px}
+
+    .area-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px}
+    .area-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+    .mini-btn{border:none;border-radius:12px;background:#eef2f6;color:#475569;padding:9px 12px;font-weight:800;cursor:pointer}
+    .mini-btn.danger{background:#fef2f2;color:#b91c1c}
+
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#475569;font-size:12px;font-weight:700;cursor:pointer}
+    .chip.active{border-color:#bdd0f6;background:#edf4ff;color:var(--navy)}
+
+    .map-page{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+    .map-box{height:260px;background:linear-gradient(180deg,#d8e6ce,#c9dbc0);display:grid;place-items:center;color:#335;position:relative}
+    .map-box::after{content:'Map page';font-weight:800;font-size:18px;opacity:.55}
+    .map-tools{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+    .map-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;border-top:1px solid var(--line)}
+    .map-stat{background:#f7f9fc;border:1px solid var(--line);border-radius:18px;padding:13px}
+    .map-stat .k{font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--muted)}
+    .map-stat .v{font-family:'Syne',sans-serif;font-size:28px;color:var(--navy);margin-top:6px}
+
+    .photo-zone{background:#111827;color:#fff;border-radius:22px;padding:14px}
+    .photo-toolbar{display:flex;gap:10px;margin-top:12px}
+    .photo-toolbar .button{flex:1}
+    .photo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+    .photo-card{aspect-ratio:1;border-radius:18px;background:linear-gradient(135deg,#dbe8ff,#eff5ff);border:1px solid #cfdaf4;padding:10px;color:#334155;display:flex;flex-direction:column;justify-content:space-between}
+    .photo-card.active{outline:2px solid var(--purple)}
+    .photo-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .photo-badge{font-size:10px;font-weight:800;background:#fff;border:1px solid #d7dee9;border-radius:999px;padding:6px 8px}
+    .photo-actions{display:flex;gap:6px;margin-top:8px}
+    .tiny-btn{flex:1;border:none;border-radius:12px;padding:8px 10px;font-size:11px;font-weight:800;cursor:pointer;background:#eef2f6;color:#334155}
+    .tiny-btn.primary{background:var(--navy);color:#fff}
+
+    .issue-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px}
+    .issue-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .check{border:1px solid var(--line);background:#f7f9fc;border-radius:12px;padding:10px;font-size:12px;font-weight:700;color:#334155;cursor:pointer}
+    .check.active{background:#edf4ff;border-color:#bdd0f6;color:var(--navy)}
+
+    .quote-total{background:var(--navy);color:#fff;border-radius:24px;padding:20px 16px;display:flex;justify-content:space-between;align-items:flex-end;box-shadow:0 12px 32px rgba(31,55,109,.22)}
+    .quote-total strong{font-family:'Syne',sans-serif;font-size:34px;line-height:1}
+    .line-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+    .line-item:first-child{border-top:none}
+    .quote-photo-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+    .quote-photo{width:78px;height:78px;border-radius:14px;background:linear-gradient(135deg,#dbe8ff,#eff5ff);border:1px solid #cfdaf4;flex-shrink:0;display:grid;place-items:center;font-size:12px;font-weight:800;color:#334155}
+
+    .wizard-footer{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);background:#fff;border-top:1px solid var(--line);padding:12px 14px 16px;display:flex;gap:10px;z-index:65}
+    .wizard-footer .button{flex:1}
+    .hidden{display:none!important}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="homeScreen" class="screen active">
+      <div class="topbar">
+        <button class="icon-btn">☰</button>
+        <div style="text-align:center">
+          <h1 class="title">ProScope Field</h1>
+          <div class="sub">Contractor dashboard</div>
+        </div>
+        <button class="icon-btn">🔔</button>
+      </div>
+
+      <div class="stack">
+        <div class="metric-grid">
+          <div class="metric highlight"><div class="label">YTD Sales</div><div class="value" id="statsRevenue">$0</div><div class="sub">Live total</div></div>
+          <div class="metric"><div class="label">Close Ratio</div><div class="value" id="closeRatio">42%</div><div class="sub">Won vs sent</div></div>
+          <div class="metric"><div class="label">Open Quotes</div><div class="value" id="statsOpen">0</div><div class="sub">Pipeline</div></div>
+          <div class="metric"><div class="label">Avg Ticket</div><div class="value" id="avgTicket">$0</div><div class="sub">Per quote</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Sales By Service</h3><span class="tag">Last 30 Days</span></div>
+          <div class="card-body">
+            <div class="donut-row">
+              <div class="donut"><div class="donut-inner"><div id="dashboardTotal">$0</div><div>Total</div></div></div>
+              <div class="legend">
+                <div class="legend-item"><span class="sw" style="background:#1f376d"></span><span>Fence</span></div>
+                <div class="legend-item"><span class="sw" style="background:#aeb8c9"></span><span>Roof</span></div>
+                <div class="legend-item"><span class="sw" style="background:#e8edf3"></span><span>Concrete</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Leads By Source</h3><span class="tag">Google: 2</span></div>
+          <div class="card-body row-list">
+            <div class="row"><div class="left"><div class="avatar">G</div><div><div class="name">Google Search</div><div class="meta">7 active leads</div></div></div><span class="tag good">Top</span></div>
+            <div class="row"><div class="left"><div class="avatar">R</div><div><div class="name">Referral</div><div class="meta">4 active leads</div></div></div><span class="tag">Warm</span></div>
+            <div class="row"><div class="left"><div class="avatar">P</div><div><div class="name">Past Customer</div><div class="meta">3 repeat opportunities</div></div></div><span class="tag warn">Follow Up</span></div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button class="button primary" onclick="openWizard()">Start Quote</button>
+          <button class="button secondary" onclick="showScreen('quotesScreen')">View Quotes</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Lead Hub</h3><span class="tag">Recent</span></div>
+          <div id="recentQuotes" class="card-body row-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="quotesScreen" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="showScreen('homeScreen')">‹</button>
+        <div style="text-align:center">
+          <h1 class="title">Estimates</h1>
+          <div class="sub">All saved quotes</div>
+        </div>
+        <button class="icon-btn" onclick="openWizard()">＋</button>
+      </div>
+      <div class="stack">
+        <div class="card"><div id="quoteList" class="card-body row-list"></div></div>
+      </div>
+    </div>
+
+    <div id="scheduleScreen" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="showScreen('homeScreen')">‹</button>
+        <div style="text-align:center">
+          <h1 class="title">Schedule</h1>
+          <div class="sub">Jobs and site visits</div>
+        </div>
+        <button class="icon-btn">📅</button>
+      </div>
+      <div class="stack">
+        <div class="card"><div class="card-head"><h3>Today</h3><span class="tag">3 jobs</span></div><div class="card-body row-list">
+          <div class="row"><div><div class="name">Fence repair · Townsend Residence</div><div class="meta">9:00 AM · North Dallas</div></div><span class="tag good">Confirmed</span></div>
+          <div class="row"><div><div class="name">Roof walkthrough · Legacy Retail Pad</div><div class="meta">1:30 PM · Plano</div></div><span class="tag">Pending</span></div>
+          <div class="row"><div><div class="name">Concrete estimate · Miller Backyard</div><div class="meta">4:00 PM · Frisco</div></div><span class="tag warn">Needs Call</span></div>
+        </div></div>
+      </div>
+    </div>
+
+    <div id="cameraScreen" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="showScreen('homeScreen')">‹</button>
+        <div style="text-align:center">
+          <h1 class="title">Camera</h1>
+          <div class="sub">Quick site capture</div>
+        </div>
+        <button class="icon-btn">📷</button>
+      </div>
+      <div class="stack">
+        <div class="card"><div class="card-head"><h3>QuoteIQ-style camera space</h3><span class="tag">Cleaner</span></div><div class="card-body">
+          <div class="photo-zone">
+            <div style="display:flex;justify-content:space-between;align-items:center"><strong>Capture Area</strong><span id="cameraPhotoCount">0 photos</span></div>
+            <div class="photo-toolbar">
+              <button class="button primary" onclick="openWizard();setWizardStep(3)">Use In Quote</button>
+              <button class="button secondary">Take Photo</button>
+            </div>
+            <div class="photo-grid" id="cameraGrid"></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-btn active" data-screen="homeScreen" onclick="showScreen('homeScreen')">🏠<span>Home</span></button>
+      <button class="nav-btn" data-screen="quotesScreen" onclick="showScreen('quotesScreen')">📋<span>Estimates</span></button>
+      <div class="plus-wrap"><button class="plus-btn" onclick="openWizard()">＋</button></div>
+      <button class="nav-btn" data-screen="scheduleScreen" onclick="showScreen('scheduleScreen')">📅<span>Schedule</span></button>
+      <button class="nav-btn" data-screen="cameraScreen" onclick="showScreen('cameraScreen')">📷<span>Camera</span></button>
+    </div>
+
+    <div id="wizard" class="wizard">
+      <div class="wizard-header">
+        <div class="wizard-top">
+          <button class="close-btn" onclick="closeWizard()">✕</button>
+          <div>
+            <div class="wizard-title">New Quote</div>
+            <div class="wizard-sub" id="stepLabel">Step 1 of 5</div>
+          </div>
+        </div>
+        <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+      </div>
+
+      <div id="step0" class="wizard-step active">
+        <div class="section-banner"><h2>Customer Info</h2><p>Start the estimate without burying the user in setup.</p></div>
+        <div class="pad">
+          <div class="grid-2">
+            <div class="field"><label>Name</label><input id="customerName" placeholder="Jane Smith"></div>
+            <div class="field"><label>Phone</label><input id="customerPhone" placeholder="(555) 555-5555"></div>
+          </div>
+          <div class="field"><label>Email</label><input id="customerEmail" placeholder="jane@email.com"></div>
+          <div class="field"><label>Property Address</label><input id="customerAddress" placeholder="123 Main St"></div>
+          <div class="field"><label>Job Notes</label><textarea id="jobNotes" placeholder="Scope, urgency, access, customer concerns..."></textarea></div>
+          <div class="field"><label>Property Type</label><div class="toggle-row">
+            <button class="pill active" id="propRes" onclick="setPropertyType('Residential')">Residential</button>
+            <button class="pill" id="propCom" onclick="setPropertyType('Commercial')">Commercial</button>
+          </div></div>
+        </div>
+      </div>
+
+      <div id="step1" class="wizard-step">
+        <div class="section-banner"><h2>Select Services</h2><p>Pick the trade, then move straight into estimating.</p></div>
+        <div class="pad service-grid" id="serviceGrid"></div>
+      </div>
+
+      <div id="step2" class="wizard-step">
+        <div class="section-banner"><h2>Sections, Type & Map</h2><p>Choose sections and material before opening the map page.</p></div>
+        <div class="pad">
+          <div class="field"><label>Fence / Roof Type</label><div class="chips" id="materialChips"></div></div>
+          <div class="field"><label>Sections</label><div class="chips" id="sectionChips"></div></div>
+
+          <div class="card" style="margin:0 0 12px">
+            <div class="card-head"><h3>Estimate-First Scope</h3><span class="tag">Fast</span></div>
+            <div class="card-body" id="detailBlocks"></div>
+          </div>
+
+          <div class="map-page">
+            <div class="map-box"></div>
+            <div class="map-tools">
+              <button class="button primary" style="flex:1" onclick="mockMeasure()">Measure</button>
+              <button class="button secondary" style="flex:1" onclick="mockMeasure(true)">Recalculate</button>
+            </div>
+            <div class="map-stat-grid">
+              <div class="map-stat"><div class="k">Measured Feet</div><div class="v" id="measuredFeet">0</div></div>
+              <div class="map-stat"><div class="k">Map Dollars</div><div class="v" id="mapDollars">$0</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="step3" class="wizard-step">
+        <div class="section-banner"><h2>Photos & AI Review</h2><p>Up to 8 photos per service. Analyze one or all. Select defects per photo.</p></div>
+        <div class="pad">
+          <div class="photo-zone">
+            <div style="display:flex;justify-content:space-between;align-items:center"><strong>Photo Inspection</strong><span id="photoCount">0 / 8</span></div>
+            <div class="photo-toolbar">
+              <button class="button primary" onclick="addMockPhoto()">Add Photo</button>
+              <button class="button secondary" onclick="runMockAIAll()">Analyze All</button>
+            </div>
+            <div class="photo-grid" id="photoGrid"></div>
+          </div>
+
+          <div class="card" style="margin:14px 0 0">
+            <div class="card-head"><h3>Per-Photo Defects</h3><span id="issueCount" class="tag">0 items</span></div>
+            <div class="card-body" id="issueList"><div class="meta">No issues yet.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="step4" class="wizard-step">
+        <div class="section-banner"><h2>Quote Summary</h2><p>Fast quote first, photos and AI included in support.</p></div>
+        <div class="stack" style="padding-top:14px">
+          <div class="card"><div class="card-head"><h3>Pricing</h3></div><div class="card-body">
+            <div class="line-item"><span>Base scope</span><strong id="baseScope">$0</strong></div>
+            <div class="line-item"><span>Issues / repairs</span><strong id="issueScope">$0</strong></div>
+            <div class="line-item"><span>Markup (15%)</span><strong id="markupScope">$0</strong></div>
+            <div class="line-item"><span>Tax (8.25%)</span><strong id="taxScope">$0</strong></div>
+          </div></div>
+
+          <div class="quote-total"><div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.65)">Grand Total</div><div style="font-size:12px;color:rgba(255,255,255,.65)" id="quoteMeta">Deposit $0 · Balance $0</div></div><strong id="grandTotal">$0</strong></div>
+
+          <div class="card"><div class="card-head"><h3>Quote Images</h3><span class="tag">Supported</span></div><div class="card-body"><div class="quote-photo-strip" id="quotePhotoStrip"></div></div></div>
+          <div class="card"><div class="card-head"><h3>Customer Preview</h3></div><div class="card-body" id="customerPreview"></div></div>
+        </div>
+      </div>
+
+      <div class="wizard-footer">
+        <button id="backBtn" class="button secondary hidden" onclick="prevStep()">Back</button>
+        <button id="nextBtn" class="button primary" onclick="nextStep()">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  const appState = {
+    currentScreen: 'homeScreen',
+    step: 0,
+    propertyType: 'Residential',
+    services: [
+      { id: 'fence', name: 'Fence', icon: '🪵', unit: 'LF', rate: 45, materials:['Wood','Metal','Chain Link','Vinyl'], sections:['Front','Left Side','Right Side','Back'] },
+      { id: 'roof', name: 'Roof', icon: '🏠', unit: 'SQ', rate: 180, materials:['Asphalt','Metal','Tile','Flat'], sections:['Front Slope','Rear Slope','Valley','Ridge'] },
+      { id: 'concrete', name: 'Concrete', icon: '🧱', unit: 'SF', rate: 18, materials:['Broom Finish','Stamped','Repair'], sections:['Driveway','Walkway','Patio'] },
+      { id: 'paint', name: 'Paint', icon: '🎨', unit: 'SF', rate: 4, materials:['Interior','Exterior'], sections:['Walls','Trim','Doors'] }
+    ],
+    selectedServices: [],
+    selectedMaterial: '',
+    selectedSections: [],
+    measuredFeet: 0,
+    areas: [],
+    photos: [],
+    activePhoto: null,
+    photoIssues: {},
+    quotes: [
+      { customer: 'Townsend Residence', total: 2480, date: 'Apr 9', status: 'draft' },
+      { customer: 'Legacy Retail Pad', total: 6120, date: 'Apr 8', status: 'sent' },
+      { customer: 'Miller Backyard Fence', total: 1890, date: 'Apr 7', status: 'won' }
+    ]
+  };
+
+  function money(n){
+    return '$' + Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
+  }
+
+  function refreshNav(id){
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+    const active = document.querySelector(`.nav-btn[data-screen="${id}"]`);
+    if (active) active.classList.add('active');
+  }
+
+  function showScreen(id){
+    appState.currentScreen = id;
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById(id);
+    if (el) el.classList.add('active');
+    refreshNav(id);
+    renderCameraGrid();
+  }
+
+  function renderDashboard(){
+    const recent = document.getElementById('recentQuotes');
+    const quoteList = document.getElementById('quoteList');
+    if (recent) recent.innerHTML = '';
+    if (quoteList) quoteList.innerHTML = '';
+
+    appState.quotes.forEach(q => {
+      const statusClass = q.status === 'won' ? 'good' : q.status === 'sent' ? '' : 'warn';
+      const row = `
+        <div class="row">
+          <div class="left">
+            <div class="avatar">${q.customer.charAt(0)}</div>
+            <div><div class="name">${q.customer}</div><div class="meta">${q.date}</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="tag ${statusClass}">${q.status}</span><span class="amt">${money(q.total)}</span></div>
+        </div>`;
+      if (recent) recent.insertAdjacentHTML('beforeend', row);
+      if (quoteList) quoteList.insertAdjacentHTML('beforeend', row);
+    });
+
+    const rev = appState.quotes.reduce((a,b)=>a+b.total,0);
+    const sent = appState.quotes.filter(q => q.status === 'sent' || q.status === 'won').length;
+    const won = appState.quotes.filter(q => q.status === 'won').length;
+
+    const statsRevenue = document.getElementById('statsRevenue');
+    const dashboardTotal = document.getElementById('dashboardTotal');
+    const statsOpen = document.getElementById('statsOpen');
+    const avgTicket = document.getElementById('avgTicket');
+    const closeRatio = document.getElementById('closeRatio');
+
+    if (statsRevenue) statsRevenue.textContent = money(rev);
+    if (dashboardTotal) dashboardTotal.textContent = money(rev);
+    if (statsOpen) statsOpen.textContent = appState.quotes.filter(q => q.status !== 'won').length;
+    if (avgTicket) avgTicket.textContent = money(appState.quotes.length ? rev / appState.quotes.length : 0);
+    if (closeRatio) closeRatio.textContent = sent ? Math.round((won / sent) * 100) + '%' : '0%';
+  }
+
+  function openWizard(){
+    const wiz = document.getElementById('wizard');
+    if (!wiz) return;
+    wiz.classList.add('active');
+    appState.step = 0;
+    syncWizard();
+  }
+
+  function closeWizard(){
+    const wiz = document.getElementById('wizard');
+    if (wiz) wiz.classList.remove('active');
+  }
+
+  function setWizardStep(step){
+    const wiz = document.getElementById('wizard');
+    if (!wiz) return;
+    appState.step = step;
+    wiz.classList.add('active');
+    syncWizard();
+  }
+
+  function syncWizard(){
+    document.querySelectorAll('.wizard-step').forEach((stepEl, idx) => stepEl.classList.toggle('active', idx === appState.step));
+    const stepLabel = document.getElementById('stepLabel');
+    const progressBar = document.getElementById('progressBar');
+    const backBtn = document.getElementById('backBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    if (stepLabel) stepLabel.textContent = `Step ${appState.step + 1} of 5`;
+    if (progressBar) progressBar.style.width = `${((appState.step + 1) / 5) * 100}%`;
+    if (backBtn) backBtn.classList.toggle('hidden', appState.step === 0);
+    if (nextBtn) nextBtn.textContent = appState.step === 4 ? 'Save Quote' : 'Next';
+
+    renderServiceGrid();
+    renderMaterials();
+    renderSections();
+    renderDetailBlocks();
+    renderPhotos();
+    renderIssues();
+    renderSummary();
+  }
+
+  function nextStep(){
+    if (appState.step < 4){
+      appState.step += 1;
+      syncWizard();
+    } else {
+      saveQuote();
+    }
+  }
+
+  function prevStep(){
+    if (appState.step > 0){
+      appState.step -= 1;
+      syncWizard();
+    }
+  }
+
+  function setPropertyType(type){
+    appState.propertyType = type;
+    const res = document.getElementById('propRes');
+    const com = document.getElementById('propCom');
+    if (res) res.classList.toggle('active', type === 'Residential');
+    if (com) com.classList.toggle('active', type === 'Commercial');
+  }
+
+  function renderServiceGrid(){
+    const el = document.getElementById('serviceGrid');
+    if(!el) return;
+    el.innerHTML = appState.services.map(s => `
+      <button class="service ${appState.selectedServices.includes(s.id) ? 'active' : ''}" onclick="toggleService('${s.id}')">
+        <div class="service-icon">${s.icon}</div>
+        <div class="service-name">${s.name}</div>
+        <div class="service-rate">${money(s.rate)} / ${s.unit}</div>
+      </button>`).join('');
+  }
+
+  function toggleService(id){
+    const svc = appState.services.find(s => s.id === id);
+    if(!svc) return;
+    if(appState.selectedServices.includes(id)){
+      appState.selectedServices = appState.selectedServices.filter(x => x !== id);
+      appState.areas = appState.areas.filter(a => a.serviceId !== id);
+    } else {
+      appState.selectedServices = [id];
+      appState.selectedMaterial = '';
+      appState.selectedSections = [];
+      appState.measuredFeet = 0;
+      appState.photos = [];
+      appState.activePhoto = null;
+      appState.photoIssues = {};
+      appState.areas = [{ id: crypto.randomUUID(), serviceId: id, name: svc.name + ' Scope', qty: 1, note: '', rate: svc.rate }];
+    }
+    renderServiceGrid();
+    renderMaterials();
+    renderSections();
+    renderDetailBlocks();
+    renderPhotos();
+    renderIssues();
+    renderSummary();
+  }
+
+  function currentService(){
+    return appState.services.find(s => s.id === appState.selectedServices[0]);
+  }
+
+  function renderMaterials(){
+    const target = document.getElementById('materialChips');
+    if(!target) return;
+    const svc = currentService();
+    if(!svc){
+      target.innerHTML = '<div class="meta">Select a service first.</div>';
+      return;
+    }
+    target.innerHTML = svc.materials.map(mat => `<button class="chip ${appState.selectedMaterial === mat ? 'active' : ''}" onclick="selectMaterial('${mat}')">${mat}</button>`).join('');
+  }
+
+  function selectMaterial(mat){
+    appState.selectedMaterial = mat;
+    renderMaterials();
+    renderSummary();
+  }
+
+  function renderSections(){
+    const target = document.getElementById('sectionChips');
+    if(!target) return;
+    const svc = currentService();
+    if(!svc){
+      target.innerHTML = '';
+      return;
+    }
+    target.innerHTML = svc.sections.map(sec => `<button class="chip ${appState.selectedSections.includes(sec) ? 'active' : ''}" onclick="toggleSection('${sec}')">${sec}</button>`).join('');
+  }
+
+  function toggleSection(sec){
+    if(appState.selectedSections.includes(sec)) appState.selectedSections = appState.selectedSections.filter(s => s !== sec);
+    else appState.selectedSections.push(sec);
+    renderSections();
+    renderSummary();
+  }
+
+  function renderDetailBlocks(){
+    const wrap = document.getElementById('detailBlocks');
+    if(!wrap) return;
+    const svc = currentService();
+    if(!svc){
+      wrap.innerHTML = '<div class="meta">Select a service first.</div>';
+      return;
+    }
+    wrap.innerHTML = appState.areas.map(area => `
+      <div class="area-card">
+        <div class="area-top"><div><div class="name">${svc.name}</div><div class="meta">${money(area.rate)} / ${svc.unit}</div></div><button class="mini-btn danger" onclick="deleteArea('${area.id}')">Remove</button></div>
+        <div class="field"><label>Scope Name</label><input value="${area.name}" oninput="updateArea('${area.id}','name',this.value)"></div>
+        <div class="grid-2">
+          <div class="field"><label>Quantity (${svc.unit})</label><input type="number" value="${area.qty}" oninput="updateArea('${area.id}','qty',this.value)"></div>
+          <div class="field"><label>Rate</label><input type="number" value="${area.rate}" oninput="updateArea('${area.id}','rate',this.value)"></div>
+        </div>
+        <div class="field"><label>Notes</label><textarea oninput="updateArea('${area.id}','note',this.value)">${area.note || ''}</textarea></div>
+      </div>`).join('') + '<button class="button secondary" onclick="addArea()">＋ Add Section / Scope</button>';
+  }
+
+  function addArea(){
+    const svc = currentService();
+    if(!svc) return;
+    appState.areas.push({ id: crypto.randomUUID(), serviceId: svc.id, name: svc.name + ' Scope', qty: 1, note: '', rate: svc.rate });
+    renderDetailBlocks();
+    renderSummary();
+  }
+
+  function updateArea(id,key,value){
+    const area = appState.areas.find(a => a.id === id);
+    if(!area) return;
+    area[key] = (key === 'qty' || key === 'rate') ? Number(value || 0) : value;
+    renderSummary();
+  }
+
+  function deleteArea(id){
+    appState.areas = appState.areas.filter(a => a.id !== id);
+    renderDetailBlocks();
+    renderSummary();
+  }
+
+  function mockMeasure(recalc=false){
+    const svc = currentService();
+    if(!svc) return;
+    const base = svc.id === 'fence' ? 96 : svc.id === 'roof' ? 24 : 180;
+    const variance = recalc ? 12 : 0;
+    appState.measuredFeet = base + variance;
+    const measured = document.getElementById('measuredFeet');
+    const dollars = document.getElementById('mapDollars');
+    if (measured) measured.textContent = appState.measuredFeet;
+    if (dollars) dollars.textContent = money(appState.measuredFeet * svc.rate);
+    if(appState.areas[0]) appState.areas[0].qty = appState.measuredFeet;
+    renderDetailBlocks();
+    renderSummary();
+  }
+
+  function addMockPhoto(){
+    if(appState.photos.length >= 8) return;
+    const n = appState.photos.length + 1;
+    appState.photos.push({ id: crypto.randomUUID(), label: `Photo ${n}`, analyzed: false });
+    renderPhotos();
+    renderSummary();
+    renderCameraGrid();
+  }
+
+  function renderPhotos(){
+    const grid = document.getElementById('photoGrid');
+    const count = document.getElementById('photoCount');
+    if(!grid || !count) return;
+    count.textContent = `${appState.photos.length} / 8`;
+    grid.innerHTML = appState.photos.map(p => `
+      <div class="photo-card ${appState.activePhoto === p.id ? 'active' : ''}">
+        <div>
+          <div class="photo-top"><span class="photo-badge">${p.label}</span><span class="photo-badge">${p.analyzed ? 'AI Ready' : 'Raw'}</span></div>
+          <div style="font-weight:800;margin-top:14px">${currentService()?.name || 'Service'} image</div>
+          <div class="meta" style="color:#475569;margin-top:6px">Select defects per photo after AI.</div>
+        </div>
+        <div class="photo-actions">
+          <button class="tiny-btn" onclick="selectPhoto('${p.id}')">Open</button>
+          <button class="tiny-btn primary" onclick="runMockAI('${p.id}')">Analyze</button>
+        </div>
+      </div>`).join('');
+    renderQuotePhotoStrip();
+  }
+
+  function renderCameraGrid(){
+    const grid = document.getElementById('cameraGrid');
+    const count = document.getElementById('cameraPhotoCount');
+    if(!grid || !count) return;
+    count.textContent = `${appState.photos.length} photos`;
+    grid.innerHTML = appState.photos.length
+      ? appState.photos.map(p => `<div class="photo-card"><div class="photo-top"><span class="photo-badge">${p.label}</span><span class="photo-badge">${p.analyzed ? 'AI' : 'New'}</span></div><div style="font-weight:800">${p.label}</div><div class="meta" style="color:#475569">Ready for estimate use</div></div>`).join('')
+      : '<div class="meta" style="color:rgba(255,255,255,.7)">No photos yet. Start a quote to add photos.</div>';
+  }
+
+  function selectPhoto(id){
+    appState.activePhoto = id;
+    renderPhotos();
+    if(!appState.photoIssues[id]) appState.photoIssues[id] = defaultIssueSet();
+    renderIssues(id);
+  }
+
+  function defaultIssueSet(){
+    return [
+      { name:'Loose panel / section damage', cost:350, selected:false },
+      { name:'Post reset / alignment', cost:225, selected:false },
+      { name:'Touch-up and finish work', cost:140, selected:false },
+      { name:'Hardware / fastener replacement', cost:95, selected:false }
+    ];
+  }
+
+  function runMockAI(photoId){
+    const id = photoId || appState.activePhoto || appState.photos[0]?.id;
+    if(!id) return;
+    const photo = appState.photos.find(p => p.id === id);
+    if(photo) photo.analyzed = true;
+    if(!appState.photoIssues[id]) appState.photoIssues[id] = defaultIssueSet();
+    appState.activePhoto = id;
+    renderPhotos();
+    renderIssues(id);
+    renderSummary();
+    renderCameraGrid();
+  }
+
+  function runMockAIAll(){
+    appState.photos.forEach(p => {
+      p.analyzed = true;
+      if(!appState.photoIssues[p.id]) appState.photoIssues[p.id] = defaultIssueSet();
+    });
+    if(appState.photos[0]) appState.activePhoto = appState.photos[0].id;
+    renderPhotos();
+    renderIssues(appState.activePhoto);
+    renderSummary();
+    renderCameraGrid();
+  }
+
+  function toggleIssue(photoId, idx){
+    const list = appState.photoIssues[photoId];
+    if(!list) return;
+    list[idx].selected = !list[idx].selected;
+    renderIssues(photoId);
+    renderSummary();
+  }
+
+  function updateIssueCost(photoId, idx, val){
+    const list = appState.photoIssues[photoId];
+    if(!list) return;
+    list[idx].cost = Number(val || 0);
+    renderSummary();
+  }
+
+  function renderIssues(photoId = appState.activePhoto){
+    const wrap = document.getElementById('issueList');
+    const count = document.getElementById('issueCount');
+    if(!wrap || !count) return;
+    if(!photoId){
+      wrap.innerHTML = '<div class="meta">Analyze a photo to select defects.</div>';
+      count.textContent = '0 items';
+      return;
+    }
+    const list = appState.photoIssues[photoId] || [];
+    count.textContent = `${list.length} options`;
+    wrap.innerHTML = list.map((issue, idx) => `
+      <div class="issue-card">
+        <div class="issue-head">
+          <div><div class="name">${issue.name}</div><div class="meta">Photo-specific defect choice</div></div>
+          <input style="width:84px;padding:10px;border:1px solid var(--line);border-radius:12px" type="number" value="${issue.cost}" oninput="updateIssueCost('${photoId}', ${idx}, this.value)">
+        </div>
+        <div class="check-grid">
+          <button class="check ${issue.selected ? 'active' : ''}" onclick="toggleIssue('${photoId}', ${idx})">${issue.selected ? 'Selected' : 'Tap to Select'}</button>
+          <button class="check">Confidence ${80 - idx * 7}%</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function getTotals(){
+    const base = appState.areas.reduce((sum, a) => sum + (Number(a.qty || 0) * Number(a.rate || 0)), 0);
+    const issueTotal = Object.values(appState.photoIssues).flat().filter(i => i.selected).reduce((sum, i) => sum + Number(i.cost || 0), 0);
+    const subtotal = base + issueTotal;
+    const markup = subtotal * 0.15;
+    const tax = (subtotal + markup) * 0.0825;
+    const total = subtotal + markup + tax;
+    return { base, issues: issueTotal, markup, tax, total };
+  }
+
+  function renderSummary(){
+    const totals = getTotals();
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setText('baseScope', money(totals.base));
+    setText('issueScope', money(totals.issues));
+    setText('markupScope', money(totals.markup));
+    setText('taxScope', money(totals.tax));
+    setText('grandTotal', money(totals.total));
+    setText('quoteMeta', `Deposit ${money(totals.total * .3)} · Balance ${money(totals.total * .7)}`);
+
+    const name = document.getElementById('customerName')?.value || 'New Customer';
+    const address = document.getElementById('customerAddress')?.value || 'No address entered yet';
+    const preview = document.getElementById('customerPreview');
+    if (preview) {
+      preview.innerHTML = `
+        <div style="font-weight:800;font-size:16px">${name}</div>
+        <div class="meta" style="margin-top:6px">${address}</div>
+        <div class="meta" style="margin-top:12px">${currentService()?.name || 'No service'} · ${appState.selectedMaterial || 'No material selected'} · ${appState.selectedSections.length} section(s) · ${appState.photos.length} photo(s)</div>`;
+    }
+    renderDashboard();
+  }
+
+  function renderQuotePhotoStrip(){
+    const strip = document.getElementById('quotePhotoStrip');
+    if(!strip) return;
+    strip.innerHTML = appState.photos.length ? appState.photos.map(p => `<div class="quote-photo">${p.label}</div>`).join('') : '<div class="meta">No quote images yet.</div>';
+  }
+
+  function saveQuote(){
+    const totals = getTotals();
+    const customer = document.getElementById('customerName')?.value || 'Untitled Quote';
+    const status = totals.total > 2500 ? 'sent' : 'draft';
+    appState.quotes.unshift({ customer, total: Math.round(totals.total), date: 'Today', status });
+    renderDashboard();
+    closeWizard();
+    showScreen('quotesScreen');
+  }
+
+  renderDashboard();
+  renderServiceGrid();
+  renderMaterials();
+  renderSections();
+  renderDetailBlocks();
+  renderPhotos();
+  renderIssues();
+  renderSummary();
+  renderCameraGrid();
+</script>
+</body>
+</html>

@@ -1,0 +1,802 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ProScope</title>
+<link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);max-width:430px;margin:0 auto;min-height:100vh;}
+:root{--gold:#f5a623;--gold2:#e8961a;--bg:#0a0a0a;--bg2:#141414;--bg3:#1c1c1c;--border:#282828;--text:#f0f0f0;--muted:#666;--red:#e05252;--green:#4caf7d;}
+input,select,textarea,button{font-family:inherit;}
+.scr{display:none;flex-direction:column;min-height:100vh;}.scr.on{display:flex;}
+#lgScr{background:var(--bg);justify-content:center;align-items:center;padding:40px 20px;}
+.logo h1{font-size:42px;font-weight:900;color:var(--gold);letter-spacing:-2px;text-align:center;}
+.logo p{font-size:11px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;text-align:center;margin-top:5px;margin-bottom:44px;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:26px 22px;width:100%;}
+.f{margin-bottom:13px;}.f label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.f input,.f select,.f textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:11px 13px;font-size:15px;color:var(--text);outline:none;}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--gold);}
+.f textarea{resize:vertical;min-height:68px;}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.lerr{color:var(--red);font-size:13px;text-align:center;margin-top:9px;display:none;}
+.hint{font-size:11px;color:var(--muted);text-align:center;margin-top:7px;}
+.rst{background:none;border:none;color:#333;font-size:11px;cursor:pointer;text-decoration:underline;display:block;margin:5px auto 0;}
+.bg{background:var(--gold);color:#000;border:none;border-radius:10px;padding:13px 18px;font-size:15px;font-weight:800;cursor:pointer;width:100%;}
+.bg:active{background:var(--gold2);}
+.bsm{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;}
+.bi{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:5px;line-height:1;}
+.bi:active{color:var(--gold);}
+#tb{height:54px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 15px;position:sticky;top:0;z-index:50;}
+.tb-t{font-size:20px;font-weight:900;color:var(--gold);letter-spacing:-.5px;}
+.tb-r{display:flex;gap:4px;}
+.hbody{flex:1;padding:16px;display:flex;flex-direction:column;gap:16px;}
+.bnew{background:var(--gold);color:#000;border:none;border-radius:14px;padding:17px;font-size:17px;font-weight:900;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;}
+.bnew:active{background:var(--gold2);}
+.slbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:9px;}
+.jcard{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;margin-bottom:7px;}
+.jcard:active{border-color:var(--gold);}
+.jn{font-size:15px;font-weight:700;margin-bottom:3px;}
+.jm{font-size:12px;color:var(--muted);}
+.pill{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:9px;text-transform:uppercase;float:right;}
+.pq{background:#f5a62320;color:var(--gold);}.ps{background:#4caf7d20;color:var(--green);}.pc{background:#66666620;color:var(--muted);}
+.empty{text-align:center;padding:36px 16px;color:var(--muted);font-size:14px;}
+.shdr{display:flex;align-items:center;padding:12px 15px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:40;}
+.bbk{background:none;border:none;color:var(--gold);font-size:15px;font-weight:600;cursor:pointer;margin-right:11px;padding:3px 0;}
+.stit{font-size:16px;font-weight:800;}
+.sbody{flex:1;padding:16px;overflow-y:auto;}
+.sftr{padding:13px 15px;border-top:1px solid var(--border);background:var(--bg);}
+.fsec{margin-bottom:18px;}.fstit{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:9px;}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.scard{background:var(--bg2);border:2px solid var(--border);border-radius:11px;padding:14px 11px;cursor:pointer;text-align:center;position:relative;}
+.scard.on{border-color:var(--gold);background:#f5a62310;}
+.schk{position:absolute;top:6px;right:7px;font-size:11px;font-weight:800;color:var(--gold);}
+.sico{font-size:24px;display:block;margin-bottom:6px;}.snm{font-size:12px;font-weight:700;}
+.tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);}
+.tab{flex:1;padding:11px 4px;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.5px;}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold);}
+.tab.lk{color:#333;cursor:not-allowed;}
+.tc{display:none;flex:1;flex-direction:column;}.tc.on{display:flex;}
+.pr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;}
+.op{background:var(--bg3);border:1px solid var(--border);border-radius:18px;padding:5px 11px;font-size:12px;cursor:pointer;color:var(--muted);}
+.op.on{background:var(--gold);border-color:var(--gold);color:#000;font-weight:700;}
+.mr{display:flex;align-items:center;gap:9px;margin-bottom:9px;}
+.ml{font-size:12px;color:var(--muted);width:90px;flex-shrink:0;}
+.mi{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:9px 11px;font-size:15px;color:var(--text);outline:none;}
+.mi:focus{border-color:var(--gold);}
+.mu{font-size:11px;color:var(--muted);width:32px;}
+.pbox{background:var(--bg2);border:1px solid var(--gold);border-radius:11px;padding:13px;margin:12px 0;text-align:center;}
+.plbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.pval{font-size:30px;font-weight:900;color:var(--gold);}
+.abar{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:9px 13px;font-size:13px;color:var(--muted);margin-bottom:9px;display:flex;gap:7px;align-items:center;}
+#mapbox{width:100%;height:255px;border-radius:11px;overflow:hidden;background:var(--bg3);}
+.phas{display:flex;gap:9px;margin-bottom:13px;}
+.phb{flex:1;background:var(--bg2);border:2px solid var(--border);border-radius:11px;padding:12px;text-align:center;cursor:pointer;}
+.phb:active{border-color:var(--gold);}
+.phico{font-size:20px;display:block;margin-bottom:4px;}.phlb{font-size:11px;font-weight:700;color:var(--muted);}
+.ppages{display:flex;flex-direction:column;gap:13px;}
+.ppage{background:var(--bg2);border:1px solid var(--border);border-radius:11px;overflow:hidden;}
+.pphdr{padding:9px 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.ppnum{font-size:12px;font-weight:700;color:var(--muted);}
+.cwrap{position:relative;width:100%;background:#000;touch-action:none;}
+.cwrap canvas{display:block;width:100%;touch-action:none;}
+.abar2{display:flex;gap:5px;padding:8px 11px;border-top:1px solid var(--border);background:var(--bg3);flex-wrap:wrap;align-items:center;}
+.tb2{background:var(--bg2);border:1px solid var(--border);border-radius:5px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;color:var(--muted);}
+.tb2.on{border-color:var(--gold);color:var(--gold);}
+.dsec{padding:11px 13px;}
+.dr{display:flex;align-items:center;gap:7px;margin-bottom:7px;}
+.de{font-size:16px;}.dn{flex:1;font-size:13px;}.dp{font-size:13px;font-weight:700;color:var(--gold);}
+.dadd{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;color:var(--text);}
+.ddel{background:none;border:none;color:var(--red);font-size:14px;cursor:pointer;padding:0 3px;}
+.aisec{border-top:1px solid var(--border);padding:13px;margin-top:3px;}
+.air{display:flex;gap:7px;margin-bottom:9px;}
+.aii{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:9px 11px;font-size:14px;color:var(--text);outline:none;}
+.aii:focus{border-color:var(--gold);}
+.bask{background:var(--gold);color:#000;border:none;border-radius:7px;padding:9px 13px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;}
+.aout{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:11px;font-size:13px;line-height:1.6;min-height:56px;color:var(--text);}
+.am{color:var(--muted);font-style:italic;}
+.ban{background:var(--bg2);border:2px solid var(--gold);color:var(--gold);border-radius:9px;padding:10px 15px;font-size:13px;font-weight:800;cursor:pointer;width:100%;margin-bottom:11px;}
+.ban:active{background:#f5a62318;}
+.el{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);}
+.en{font-size:14px;font-weight:700;}
+.ea{font-size:15px;font-weight:900;color:var(--gold);}
+.etbox{background:var(--gold);border-radius:11px;padding:14px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;}
+.etl{font-size:14px;font-weight:800;color:#000;}
+.etv{font-size:24px;font-weight:900;color:#000;}
+.hbox{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:13px;margin-top:13px;}
+.htit{font-size:13px;font-weight:800;margin-bottom:3px;}
+.hsub{font-size:12px;color:var(--muted);margin-bottom:9px;}
+#so{display:none;position:fixed;inset:0;background:#0009;z-index:200;}
+#ss{position:fixed;bottom:-110%;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--bg2);border-top:1px solid var(--border);border-radius:20px 20px 0 0;z-index:201;transition:bottom .35s ease;padding:0 0 48px;max-height:90vh;overflow-y:auto;}
+#ss.on{bottom:0;}
+.ssh{width:36px;height:4px;background:var(--border);border-radius:2px;margin:11px auto 16px;}
+.sst{font-size:17px;font-weight:900;padding:0 18px 13px;border-bottom:1px solid var(--border);}
+.ssb{padding:16px 18px;}
+.sss{margin-bottom:18px;}
+.sssl{font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:9px;}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.sti{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:8px 11px;display:flex;align-items:center;gap:7px;cursor:pointer;}
+.sti.on{border-color:var(--gold);}
+.stii{font-size:14px;}.stin{font-size:11px;font-weight:700;flex:1;}.stic{font-size:11px;color:var(--gold);font-weight:800;}
+.csw{display:flex;gap:7px;flex-wrap:wrap;}
+.cswatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid transparent;}
+.cswatch.on{border-color:#fff;}
+#toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%) translateY(13px);background:var(--bg3);border:1px solid var(--gold);color:var(--text);padding:9px 18px;border-radius:18px;font-size:13px;font-weight:700;opacity:0;transition:all .3s;z-index:500;pointer-events:none;white-space:nowrap;}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+</style></head><body>
+<div id="lgScr" class="scr on">
+<div class="logo"><h1>ProScope</h1><p>Field Operations</p></div>
+<div class="card">
+<div class="f"><label>Email</label><input type="email" id="lgE" placeholder="demo@proscope.com"></div>
+<div class="f"><label>Password</label><input type="password" id="lgP" placeholder="••••••••"></div>
+<button class="bg" onclick="doLogin()">Sign In</button>
+<div class="lerr" id="lgErr">Invalid email or password</div>
+<div class="hint">demo@proscope.com / demo123</div>
+<button class="rst" onclick="hardReset()">Reset App Data</button>
+</div></div>
+<div id="shell" style="display:none;flex-direction:column;min-height:100vh;">
+<div id="tb"><span class="tb-t">ProScope</span>
+<div class="tb-r"><button class="bi" onclick="openSett()">&#9881;&#65039;</button><button class="bi" onclick="doLogout()">&#128100;</button></div>
+</div>
+<div id="homScr" class="scr"><div class="hbody">
+<button class="bnew" onclick="startJob()">&#43; New Quote</button>
+<div><div class="slbl">Schedule</div><div id="sched"><div class="empty">No jobs yet</div></div></div>
+</div></div>
+<div id="custScr" class="scr">
+<div class="shdr"><button class="bbk" onclick="goScr('homScr')">&#8592;</button><span class="stit">Customer Info</span></div>
+<div class="sbody">
+<div class="fsec"><div class="fstit">Contact</div>
+<div class="f"><label>First Name</label><input id="cF" type="text" placeholder="Jane"></div>
+<div class="f"><label>Last Name</label><input id="cL" type="text" placeholder="Smith"></div>
+<div class="f"><label>Phone</label><input id="cP" type="tel" placeholder="(214) 555-0100"></div>
+<div class="f"><label>Email</label><input id="cE" type="email" placeholder="jane@email.com"></div>
+</div><div class="fsec"><div class="fstit">Property Address</div>
+<div class="f"><label>Street</label><input id="cS" type="text" placeholder="123 Main St"></div>
+<div class="f2"><div class="f"><label>City</label><input id="cC" type="text" placeholder="Little Elm"></div>
+<div class="f"><label>State</label><input id="cSt" type="text" placeholder="TX" maxlength="2"></div></div>
+<div class="f"><label>ZIP</label><input id="cZ" type="text" placeholder="75068"></div>
+</div></div>
+<div class="sftr"><button class="bg" onclick="goSvcSel()">Next: Services &#8594;</button></div>
+</div>
+<div id="svcScr" class="scr">
+<div class="shdr"><button class="bbk" onclick="goScr('custScr')">&#8592;</button><span class="stit">Select Services</span></div>
+<div class="sbody"><div class="sgrid" id="sgrid"></div></div>
+<div class="sftr"><button class="bg" onclick="goDetail()">Next: Details &#8594;</button></div>
+</div>
+<div id="detScr" class="scr">
+<div class="shdr"><button class="bbk" onclick="goScr('svcScr')">&#8592;</button><span class="stit" id="detTit">Details</span></div>
+<div class="tabs">
+<button class="tab on" id="t-det" onclick="goTab('det')">Details</button>
+<button class="tab lk" id="t-map" onclick="goTab('map')">Map</button>
+<button class="tab lk" id="t-pho" onclick="goTab('pho')">Photos</button>
+</div>
+<div class="tc on" id="tc-det"><div class="sbody" id="detBody"></div>
+<div class="sftr"><button class="bg" onclick="saveDet()">Save &amp; Continue &#8594;</button></div></div>
+<div class="tc" id="tc-map"><div class="sbody">
+<div class="abar">&#128205; <span id="mapAddr">Loading...</span></div>
+<div id="mapbox"></div>
+<div style="margin-top:11px;"><div class="f"><label>Override Measurement (optional)</label><input type="number" id="mapOv" class="mi" placeholder="Manual entry if needed"></div></div>
+</div><div class="sftr"><button class="bg" onclick="saveMap()">Confirm &#8594; Photos</button></div></div>
+<div class="tc" id="tc-pho"><div class="sbody">
+<div class="phas">
+<div class="phb" onclick="document.getElementById('camI').click()"><span class="phico">&#128247;</span><span class="phlb">Camera</span></div>
+<div class="phb" onclick="document.getElementById('filI').click()"><span class="phico">&#128193;</span><span class="phlb">Upload</span></div>
+</div>
+<input type="file" id="camI" accept="image/*" capture="environment" multiple style="display:none" onchange="addPh(event)">
+<input type="file" id="filI" accept="image/*" multiple style="display:none" onchange="addPh(event)">
+<div id="ppages" class="ppages"></div>
+<div class="aisec">
+<div class="slbl" style="margin-bottom:9px;">AI Analysis</div>
+<button class="ban" onclick="analyzeAI()">&#129302; Analyze Photos &amp; Price Defects</button>
+<div class="aout" id="anOut" style="display:none;margin-bottom:11px;"></div>
+<div class="slbl" style="margin:11px 0 7px;">Ask AI</div>
+<div class="air"><input class="aii" id="aiQ" placeholder="Ask about this job..." onkeydown="if(event.key==='Enter')askAI()"><button class="bask" onclick="askAI()">Ask</button></div>
+<div class="aout" id="aiOut"><span class="am">Type a question above...</span></div>
+</div></div>
+<div class="sftr"><button class="bg" id="nxtBtn" onclick="nextSvc()">Next Service &#8594;</button></div></div>
+</div>
+<div id="estScr" class="scr">
+<div class="shdr"><button class="bbk" onclick="goScr('detScr')">&#8592;</button><span class="stit">Estimate</span></div>
+<div class="sbody"><div id="estLines"></div>
+<div class="etbox" id="etbox" style="display:none;"><span class="etl">Total Estimate</span><span class="etv" id="etv">$0</span></div>
+<div class="hbox" id="hbox" style="display:none;"><div class="htit">&#128142; Finance with Hearth</div>
+<div class="hsub">Offer your customer low monthly payments — no credit impact to check.</div>
+<label style="display:flex;align-items:center;gap:9px;cursor:pointer;"><input type="checkbox" id="ofH" checked style="width:17px;height:17px;accent-color:var(--gold);"><span style="font-size:13px;font-weight:700;">Include Hearth financing on quote</span></label>
+</div></div>
+<div class="sftr"><button class="bg" onclick="saveJob()">Save Quote &#10003;</button></div>
+</div>
+</div>
+<div id="so" onclick="closeSett()"></div>
+<div id="ss">
+<div class="ssh"></div>
+<div class="sst">Settings</div>
+<div class="ssb">
+<div class="sss"><div class="sssl">API Keys</div>
+<div class="f"><label>Mapbox Key</label><input type="text" id="skM" placeholder="pk.eyJ1..."></div>
+<div class="f"><label>Anthropic Key</label><input type="text" id="skA" placeholder="sk-ant-..."></div>
+<button class="bg" onclick="saveKeys()">Save Keys</button></div>
+<div class="sss" style="margin-top:16px;"><div class="sssl">Color Theme</div>
+<div class="csw">
+<div class="cswatch on" style="background:#f5a623;" onclick="setTheme('#f5a623',this)" title="Gold"></div>
+<div class="cswatch" style="background:#22d3ee;" onclick="setTheme('#22d3ee',this)" title="Cyan"></div>
+<div class="cswatch" style="background:#4caf7d;" onclick="setTheme('#4caf7d',this)" title="Green"></div>
+<div class="cswatch" style="background:#e05252;" onclick="setTheme('#e05252',this)" title="Red"></div>
+<div class="cswatch" style="background:#a78bfa;" onclick="setTheme('#a78bfa',this)" title="Purple"></div>
+<div class="cswatch" style="background:#f472b6;" onclick="setTheme('#f472b6',this)" title="Pink"></div>
+</div></div>
+<div class="sss" style="margin-top:16px;"><div class="sssl">Active Services</div>
+<p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Only selected services appear in the quote builder.</p>
+<div class="stg" id="stGrid"></div></div>
+</div></div>
+<div id="toast"></div>
+<script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+<script>
+'use strict';
+
+const DB={
+  DEMO:[
+    {id:'u1',name:'Andrew Mays',email:'demo@proscope.com',pass:'demo123',role:'admin'},
+    {id:'u2',name:'Field Tech',email:'tech@proscope.com',pass:'tech123',role:'tech'}
+  ],
+  users(){
+    let u=[];
+    try{const r=localStorage.getItem('ps_users');if(r)u=JSON.parse(r);}catch(e){}
+    if(!Array.isArray(u))u=[];
+    this.DEMO.forEach(d=>{if(!u.some(x=>x.email===d.email))u.unshift(d);});
+    try{localStorage.setItem('ps_users',JSON.stringify(u));}catch(e){}
+    return u;
+  },
+  jobs(){try{const j=JSON.parse(localStorage.getItem('ps_jobs')||'[]');return Array.isArray(j)?j:[];}catch{return[];}},
+  saveJobs(j){localStorage.setItem('ps_jobs',JSON.stringify(j));},
+  session(){try{return JSON.parse(sessionStorage.getItem('ps_s')||'null');}catch{return null;}},
+  setSession(s){sessionStorage.setItem('ps_s',JSON.stringify(s));},
+  clearSession(){sessionStorage.removeItem('ps_s');},
+  mapKey(){return localStorage.getItem('ps_map_key')||'';},
+  saveMapKey(k){localStorage.setItem('ps_map_key',k);},
+  aiKey(){return localStorage.getItem('ps_api_key')||'';},
+  saveAiKey(k){localStorage.setItem('ps_api_key',k);},
+  activeSvcs(){
+    try{const a=JSON.parse(localStorage.getItem('ps_active_svcs'));if(Array.isArray(a)&&a.length)return a;}catch(e){}
+    return SVC_ORDER.slice();
+  },
+  saveActiveSvcs(a){localStorage.setItem('ps_active_svcs',JSON.stringify(a));},
+  theme(){return localStorage.getItem('ps_theme')||'#f5a623';},
+  saveTheme(c){localStorage.setItem('ps_theme',c);}
+};
+
+
+const SVCS={
+  fence:{id:'fence',name:'Fence & Gates',icon:'🚧',needsMap:true,
+    fields:[{k:'lf',l:'Linear Feet',u:'lf'},{k:'rate',l:'Rate/ft',u:'$',def:26},{k:'labor',l:'Labor Cost',u:'$',def:0}],
+    types:['Iron/Steel','Wood Privacy','Wood Picket','Vinyl','Chain Link','Aluminum','Split Rail'],
+    heights:["4'","5'","6'","7'","8'",'Custom'],
+    gates:['None','Single Walk','Double Walk','Driveway Slide','Driveway Swing'],
+    jobTypes:['New Install','Repair','Full Replace','Remove Only','Add Gate'],
+    defects:[{e:'🦀',n:'Rust/Corrosion',c:180},{e:'🪵',n:'Rot/Decay',c:220},{e:'💥',n:'Impact Damage',c:280},{e:'🌪️',n:'Storm Damage',c:380},{e:'📐',n:'Leaning/Bowed',c:320},{e:'🔩',n:'Loose Hardware',c:80},{e:'🕳️',n:'Missing Section',c:150},{e:'⚡',n:'Post Failure',c:420},{e:'✅',n:'Looks Good',c:0},{e:'✏️',n:'Custom',c:0}]},
+  roofing:{id:'roofing',name:'Roofing',icon:'🏚️',needsMap:true,
+    fields:[{k:'sqft',l:'Square Feet',u:'sqft'},{k:'rate',l:'Rate/sqft',u:'$',def:5},{k:'labor',l:'Labor Cost',u:'$',def:0}],
+    types:['Asphalt 3-Tab','Asphalt Architectural','Metal Standing Seam','Clay Tile','Flat/TPO','Flat/EPDM','Slate','Wood Shake'],
+    slopes:['Flat 0-2:12','Low 2-4:12','Medium 4-7:12','Steep 7-9:12','Very Steep 9+'],
+    jobTypes:['Full Replace','Partial Repair','Storm Claim','New Construction','Inspection'],
+    defects:[{e:'💧',n:'Active Leak',c:450},{e:'🪨',n:'Hail Damage',c:680},{e:'🌿',n:'Moss/Algae',c:180},{e:'🕳️',n:'Missing Shingles',c:380},{e:'🔧',n:'Flashing Damage',c:290},{e:'💨',n:'Wind Lift',c:320},{e:'🌊',n:'Ponding Water',c:250},{e:'🪵',n:'Deck Rot',c:520},{e:'✅',n:'Roof Good',c:0},{e:'✏️',n:'Custom',c:0}]},
+  pool:{id:'pool',name:'Pool',icon:'🏊',needsMap:true,
+    fields:[{k:'len',l:'Length',u:'ft'},{k:'wid',l:'Width',u:'ft'},{k:'rate',l:'Rate/sqft',u:'$',def:90},{k:'labor',l:'Labor Cost',u:'$',def:0}],
+    types:['Gunite/Concrete','Fiberglass','Vinyl Liner','Above Ground','Infinity Edge','Spa/Hot Tub'],
+    jobTypes:['New Build','Resurface','Repair','Equipment Upgrade','Full Renovation'],
+    defects:[{e:'🔱',n:'Shell Crack',c:1200},{e:'💧',n:'Active Leak',c:850},{e:'🦠',n:'Surface Staining',c:380},{e:'⚙️',n:'Equipment Failure',c:650},{e:'🪟',n:'Tile Damage',c:320},{e:'🌿',n:'Algae Buildup',c:180},{e:'✅',n:'Pool Good',c:0},{e:'✏️',n:'Custom',c:0}]},
+  deck:{id:'deck',name:'Deck',icon:'🏗️',needsMap:true,
+    fields:[{k:'sqft',l:'Square Feet',u:'sqft'},{k:'rate',l:'Rate/sqft',u:'$',def:22},{k:'labor',l:'Labor Cost',u:'$',def:0}],
+    types:['Pressure Treated','Cedar','Redwood','Composite/Trex','PVC','Concrete Patio','Ipe/Hardwood'],
+    heights:['Ground Level','Elevated 1-3ft','2nd Story','Multi-Level'],
+    jobTypes:['New Build','Repair','Replace Boards','Stain & Seal','Expand'],
+    defects:[{e:'🪵',n:'Rot/Decay',c:280},{e:'💥',n:'Split Boards',c:160},{e:'🔩',n:'Loose Fasteners',c:120},{e:'🌿',n:'Mold/Mildew',c:180},{e:'📐',n:'Warping',c:200},{e:'⚡',n:'Joist Issue',c:580},{e:'✅',n:'Deck Good',c:0},{e:'✏️',n:'Custom',c:0}]},
+  windows:{id:'windows',name:'Windows',icon:'🪟',needsMap:false,
+    fields:[{k:'qty',l:'Quantity',u:'units'},{k:'rate',l:'Rate/unit',u:'$',def:450},{k:'labor',l:'Labor Cost',u:'$',def:0}],
+    types:['Single Hung','Double Hung','Casement','Bay/Bow','Picture/Fixed','Sliding','Awning','Skylight'],
+    jobTypes:['Full Replace','Repair','New Install','Glass Only'],
+    defects:[{e:'💥',n:'Broken Glass',c:280},{e:'💧',n:'Failed Seal',c:180},{e:'🔧',n:'Frame Damage',c:220},{e:'🌬️',n:'Air Gap/Draft',c:90},{e:'🔩',n:'Hardware Failure',c:120},{e:'✅',n:'Windows Good',c:0},{e:'✏️',n:'Custom',c:0}]},
+  doors:{id:'doors',name:'Doors',icon:'🚪',needsMap:false,
+    fields:[{k:'qty',l:'Quantity',u:'units'},{k:'rate',l:'Rate/unit',u:'$',def:800},{k:'labor',l:'Labor Cost',u:'$',def:0}],
+    types:['Steel Entry','Fiberglass Entry','Wood Entry','French Doors','Barn Door','Garage Single','Garage Double','Sliding Patio'],
+    jobTypes:['Full Replace','Repair','New Install','Hardware Only'],
+    defects:[{e:'🔒',n:'Security Issue',c:350},{e:'🔧',n:'Frame Damage',c:280},{e:'💥',n:'Physical Damage',c:320},{e:'🌬️',n:'Air Gap',c:85},{e:'💧',n:'Water Intrusion',c:280},{e:'✅',n:'Door Good',c:0},{e:'✏️',n:'Custom',c:0}]},
+  concrete:{id:'concrete',name:'Concrete',icon:'🪨',needsMap:false,
+    fields:[{k:'sqft',l:'Square Feet',u:'sqft'},{k:'rate',l:'Rate/sqft',u:'$',def:8},{k:'labor',l:'Labor Cost',u:'$',def:0}],
+    types:['Standard Driveway','Stamped','Exposed Aggregate','Stained/Colored','Pavers','Sidewalk','Patio Slab','Steps'],
+    jobTypes:['New Pour','Repair/Patch','Remove & Replace','Seal/Coat'],
+    defects:[{e:'🔱',n:'Major Crack',c:380},{e:'💧',n:'Water Damage',c:280},{e:'📐',n:'Settling/Uneven',c:450},{e:'🕳️',n:'Spalling',c:220},{e:'✅',n:'Concrete Good',c:0},{e:'✏️',n:'Custom',c:0}]},
+  flooring:{id:'flooring',name:'Floors & Stairs',icon:'🪵',needsMap:false,
+    fields:[{k:'sqft',l:'Square Feet',u:'sqft'},{k:'rate',l:'Rate/sqft',u:'$',def:7},{k:'labor',l:'Labor Cost',u:'$',def:0}],
+    types:['Hardwood Solid','Hardwood Engineered','LVP/LVT','Tile Ceramic','Tile Porcelain','Natural Stone','Carpet','Laminate','Bamboo'],
+    jobTypes:['New Install','Replace','Repair/Patch','Refinish/Sand'],
+    defects:[{e:'💧',n:'Water Damage',c:380},{e:'🔩',n:'Loose/Squeaky',c:120},{e:'💥',n:'Damaged Section',c:200},{e:'🌿',n:'Mold Under Floor',c:480},{e:'✅',n:'Floors Good',c:0},{e:'✏️',n:'Custom',c:0}]},
+  painting:{id:'painting',name:'Painting & Stain',icon:'🎨',needsMap:false,
+    fields:[{k:'sqft',l:'Square Feet',u:'sqft'},{k:'rate',l:'Rate/sqft',u:'$',def:3},{k:'labor',l:'Labor Cost',u:'$',def:0}],
+    types:['Interior Walls','Interior Ceilings','Interior Trim','Exterior Full','Exterior Trim','Cabinet Painting','Deck Stain'],
+    jobTypes:['Full Paint','Touch Up','Prime & Paint','Stain Only'],
+    defects:[{e:'🌿',n:'Mold/Mildew',c:280},{e:'💧',n:'Water Stain',c:180},{e:'💥',n:'Peeling/Bubbling',c:150},{e:'🎨',n:'Fading/Chalking',c:130},{e:'✅',n:'Paint Good',c:0},{e:'✏️',n:'Custom',c:0}]},
+  outdoor:{id:'outdoor',name:'Outdoor Structures',icon:'⛺',needsMap:false,
+    fields:[{k:'sqft',l:'Square Feet',u:'sqft'},{k:'rate',l:'Rate/sqft',u:'$',def:35},{k:'labor',l:'Labor Cost',u:'$',def:0}],
+    types:['Pergola','Gazebo','Pavilion','Carport','Storage Shed','Arbor','Screen Room','Outdoor Kitchen','Greenhouse'],
+    jobTypes:['New Build','Repair','Kit Assembly','Custom Build'],
+    defects:[{e:'🪵',n:'Rot/Decay',c:320},{e:'💥',n:'Structural Damage',c:580},{e:'🔩',n:'Fastener Failure',c:180},{e:'🌿',n:'Mold/Mildew',c:220},{e:'🌪️',n:'Storm Damage',c:450},{e:'✅',n:'Structure Good',c:0},{e:'✏️',n:'Custom',c:0}]},
+  fireplace:{id:'fireplace',name:'Fireplace & Chimney',icon:'🔥',needsMap:false,
+    fields:[{k:'qty',l:'Quantity',u:'units',def:1},{k:'rate',l:'Rate/unit',u:'$',def:2800},{k:'labor',l:'Labor Cost',u:'$',def:0}],
+    types:['Wood-Burning Masonry','Wood Insert','Gas Built-In','Gas Insert','Electric','Outdoor Masonry','Linear/Modern'],
+    jobTypes:['New Install','Full Rebuild','Repair/Restore','Convert to Gas','Cleaning & Inspection'],
+    defects:[{e:'🔱',n:'Firebox Crack',c:650},{e:'💨',n:'Draft/Smoke Issue',c:480},{e:'🪵',n:'Damaged Liner',c:1200},{e:'💧',n:'Water Intrusion',c:380},{e:'🔩',n:'Damper Failure',c:320},{e:'🧱',n:'Masonry Damage',c:580},{e:'✅',n:'Fireplace Good',c:0},{e:'✏️',n:'Custom',c:0}]},
+  moving:{id:'moving',name:'Moving Services',icon:'📦',needsMap:false,
+    fields:[{k:'hrs',l:'Hours',u:'hr'},{k:'crew',l:'Crew Size',u:'ppl',def:2},{k:'rate',l:'Rate/hr',u:'$',def:150},{k:'labor',l:'Extra Labor',u:'$',def:0}],
+    types:['Local Move','Long Distance','In-Home','Office/Commercial','Labor Only','Junk Removal'],
+    jobTypes:['Full Service','Labor Only','Packing + Moving','Unpacking Only'],
+    defects:[{e:'📦',n:'Fragile Items',c:80},{e:'🛋️',n:'Oversized Furniture',c:120},{e:'🏗️',n:'Difficult Access',c:100},{e:'✅',n:'Straightforward',c:0},{e:'✏️',n:'Custom',c:0}]},
+  maintenance:{id:'maintenance',name:'Maintenance',icon:'🧹',needsMap:false,
+    fields:[{k:'qty',l:'Quantity',u:'units',def:1},{k:'rate',l:'Rate',u:'$',def:150},{k:'labor',l:'Labor Cost',u:'$',def:0}],
+    types:['Pressure Wash Full','Pressure Wash Driveway','Gutter Clean','Fence Stain & Seal','Deck Stain & Seal','Window Cleaning','Pool Service','Roof Inspection','Landscape Cleanup'],
+    jobTypes:['One-Time','Monthly Plan','Quarterly','Annual Contract'],
+    defects:[{e:'🌿',n:'Algae/Mold',c:150},{e:'🪵',n:'Weathering',c:180},{e:'💧',n:'Water Intrusion',c:220},{e:'🔩',n:'Hardware Wear',c:90},{e:'✅',n:'All Good',c:0},{e:'✏️',n:'Custom',c:0}]}
+};
+const SVC_ORDER=['fence','roofing','pool','deck','windows','doors','concrete','flooring','painting','outdoor','fireplace','moving','maintenance'];
+
+
+let S={cust:{},svcs:[],idx:0,data:{},photos:{},annos:{},defs:{},notes:{}};
+let mapInst=null, tool='circle';
+
+function $(i){return document.getElementById(i);}
+function fmt$(n){return '$'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
+function goScr(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');}
+function hardReset(){localStorage.clear();sessionStorage.clear();location.reload();}
+
+function setTheme(col,el){
+  document.documentElement.style.setProperty('--gold',col);
+  document.documentElement.style.setProperty('--gold2',col+'cc');
+  document.querySelectorAll('.cswatch').forEach(s=>s.classList.remove('on'));
+  if(el)el.classList.add('on');
+  DB.saveTheme(col);
+}
+function loadTheme(){
+  const c=DB.theme();
+  if(c&&c!=='#f5a623'){
+    document.documentElement.style.setProperty('--gold',c);
+    document.documentElement.style.setProperty('--gold2',c+'cc');
+    document.querySelectorAll('.cswatch').forEach(s=>{
+      if(s.style.background===c||s.style.backgroundColor===c)s.classList.add('on');
+      else s.classList.remove('on');
+    });
+  }
+}
+
+
+function doLogin(){
+  const e=$('lgE').value.trim().toLowerCase(), p=$('lgP').value;
+  const u=DB.users().find(x=>x.email.toLowerCase()===e&&x.pass===p);
+  if(!u){$('lgErr').style.display='block';return;}
+  $('lgErr').style.display='none';
+  DB.setSession({userId:u.id,name:u.name,role:u.role});
+  $('lgScr').classList.remove('on');$('lgScr').style.display='none';
+  $('shell').style.display='flex';
+  boot();
+}
+function doLogout(){
+  if(!confirm('Sign out?'))return;
+  DB.clearSession();
+  $('shell').style.display='none';
+  $('lgScr').style.display='flex';$('lgScr').classList.add('on');
+}
+function boot(){goScr('homScr');renderHome();renderSvcToggles();}
+
+
+function renderHome(){
+  const jobs=DB.jobs(), el=$('sched');
+  if(!jobs.length){el.innerHTML='<div class="empty">No jobs yet</div>';return;}
+  el.innerHTML=jobs.slice().reverse().slice(0,15).map(j=>{
+    const c=j.cust||{}, st=j.status||'quote';
+    const svcs=(j.svcs||[]).map(id=>SVCS[id]?SVCS[id].name:id).join(', ');
+    return `<div class="jcard"><span class="pill ${st==='scheduled'?'ps':st==='complete'?'pc':'pq'}">${st}</span>
+      <div class="jn">${c.first||''} ${c.last||''}</div>
+      <div class="jm">${svcs} &bull; ${c.city||''}</div></div>`;
+  }).join('');
+}
+
+
+function startJob(){
+  S={cust:{},svcs:[],idx:0,data:{},photos:{},annos:{},defs:{},notes:{}};
+  ['cF','cL','cP','cE','cS','cC','cSt','cZ'].forEach(id=>{const el=$(id);if(el)el.value='';});
+  goScr('custScr');
+}
+function goSvcSel(){
+  if(!$('cF').value.trim()){toast('Enter customer first name');return;}
+  S.cust={first:$('cF').value.trim(),last:$('cL').value.trim(),phone:$('cP').value.trim(),
+    email:$('cE').value.trim(),street:$('cS').value.trim(),city:$('cC').value.trim(),
+    state:$('cSt').value.trim(),zip:$('cZ').value.trim()};
+  buildSvcGrid();goScr('svcScr');
+}
+function buildSvcGrid(){
+  const active=DB.activeSvcs();
+  $('sgrid').innerHTML=active.map(id=>{
+    const s=SVCS[id];if(!s)return'';
+    return `<div class="scard" id="sv-${id}" onclick="togSvc('${id}')">
+      <span class="schk" id="sk-${id}"></span>
+      <span class="sico">${s.icon}</span><div class="snm">${s.name}</div></div>`;
+  }).join('');
+}
+function togSvc(id){
+  const c=$('sv-'+id),k=$('sk-'+id);
+  const on=c.classList.toggle('on');
+  if(k)k.textContent=on?'✓':'';
+  if(on&&!S.svcs.includes(id))S.svcs.push(id);
+  else S.svcs=S.svcs.filter(x=>x!==id);
+}
+function goDetail(){
+  if(!S.svcs.length){toast('Select at least one service');return;}
+  S.idx=0;loadSvcDet(0);goScr('detScr');
+}
+
+
+function loadSvcDet(idx){
+  const id=S.svcs[idx], s=SVCS[id], tot=S.svcs.length;
+  $('detTit').textContent=`${s?s.name:'Details'} (${idx+1}/${tot})`;
+  setLock('t-map',true);setLock('t-pho',true);
+  actTab('det');
+  $('t-map').style.display=(s&&s.needsMap)?'':'none';
+  buildDetBody(id);
+  updNxtBtn();
+}
+function setLock(id,lk){const b=$(id);if(b){b.classList.toggle('lk',lk);}}
+function actTab(name){
+  ['det','map','pho'].forEach(t=>{
+    const b=$('t-'+t),tc=$('tc-'+t);
+    if(b)b.classList.toggle('on',t===name);
+    if(tc){tc.classList.toggle('on',t===name);tc.style.display=(t===name)?'flex':'none';}
+  });
+}
+function goTab(name){
+  if(name==='map'&&$('t-map').classList.contains('lk')){toast('Save Details first');return;}
+  if(name==='pho'&&$('t-pho').classList.contains('lk')){toast('Complete previous step first');return;}
+  actTab(name);
+  if(name==='map')setTimeout(loadMap,80);
+  if(name==='pho')renderPPages();
+}
+function updNxtBtn(){
+  const b=$('nxtBtn');if(!b)return;
+  b.innerHTML=(S.idx>=S.svcs.length-1)?'&#128203; Build Estimate':'Next Service &#8594;';
+}
+function buildDetBody(id){
+  const s=SVCS[id];if(!s){$('detBody').innerHTML='<div class="empty">Service not found</div>';return;}
+  let h='';
+  if(s.jobTypes){
+    h+=`<div class="fsec"><div class="fstit">Job Type</div><div class="pr">`;
+    h+=s.jobTypes.map(t=>`<span class="op" onclick="selPill(this,'jt-${id}')" data-g="jt-${id}">${t}</span>`).join('');
+    h+='</div></div>';
+  }
+  if(s.types){
+    h+=`<div class="fsec"><div class="fstit">Type / Material</div><div class="pr">`;
+    h+=s.types.map(t=>`<span class="op" onclick="selPill(this,'tp-${id}')" data-g="tp-${id}">${t}</span>`).join('');
+    h+='</div></div>';
+  }
+  if(s.heights){h+=`<div class="fsec"><div class="fstit">Height</div><div class="pr">`+s.heights.map(t=>`<span class="op" onclick="selPill(this,'ht-${id}')" data-g="ht-${id}">${t}</span>`).join('')+'</div></div>';}
+  if(s.gates){h+=`<div class="fsec"><div class="fstit">Gates</div><div class="pr">`+s.gates.map(t=>`<span class="op" onclick="selPill(this,'gt-${id}')" data-g="gt-${id}">${t}</span>`).join('')+'</div></div>';}
+  if(s.slopes){h+=`<div class="fsec"><div class="fstit">Pitch/Slope</div><div class="pr">`+s.slopes.map(t=>`<span class="op" onclick="selPill(this,'sl-${id}')" data-g="sl-${id}">${t}</span>`).join('')+'</div></div>';}
+  if(s.sizes){h+=`<div class="fsec"><div class="fstit">Size</div><div class="pr">`+s.sizes.map(t=>`<span class="op" onclick="selPill(this,'sz-${id}')" data-g="sz-${id}">${t}</span>`).join('')+'</div></div>';}
+  if(s.items){h+=`<div class="fsec"><div class="fstit">Service Item</div><div class="pr">`+s.items.map(t=>`<span class="op" onclick="selPill(this,'it-${id}')" data-g="it-${id}">${t}</span>`).join('')+'</div></div>';}
+  if(s.plans){h+=`<div class="fsec"><div class="fstit">Plan</div><div class="pr">`+s.plans.map(t=>`<span class="op" onclick="selPill(this,'pl-${id}')" data-g="pl-${id}">${t}</span>`).join('')+'</div></div>';}
+  h+='<div class="fsec"><div class="fstit">Measurements</div>';
+  const prev=S.data[id]||{};
+  s.fields.forEach(f=>{
+    h+=`<div class="mr"><span class="ml">${f.l}</span><input class="mi" type="number" id="mf-${id}-${f.k}" value="${prev[f.k]!=null?prev[f.k]:f.def!=null?f.def:''}" placeholder="0" step="any" oninput="calcPr('${id}')"><span class="mu">${f.u}</span></div>`;
+  });
+  h+='</div>';
+  h+=`<div class="pbox"><div class="plbl">Estimated</div><div class="pval" id="pv-${id}">$0</div></div>`;
+  h+=`<div class="f"><label>Notes</label><textarea id="nt-${id}" placeholder="Scope, access, customer notes...">${S.notes[id]||''}</textarea></div>`;
+  $('detBody').innerHTML=h;
+  calcPr(id);
+}
+function selPill(el,g){
+  document.querySelectorAll('[data-g="'+g+'"]').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+}
+function getV(id,k){const el=document.getElementById('mf-'+id+'-'+k);return el?parseFloat(el.value)||0:0;}
+function calcMat(id){
+  const s=SVCS[id];if(!s)return 0;
+  if(id==='fence')return getV(id,'lf')*getV(id,'rate');
+  if(id==='pool')return getV(id,'len')*getV(id,'wid')*getV(id,'rate');
+  if(id==='moving')return getV(id,'hrs')*getV(id,'crew')*getV(id,'rate');
+  const non=s.fields.filter(f=>f.k!=='labor');
+  if(non.length>=2)return getV(id,non[0].k)*getV(id,non[non.length-1].k);
+  if(non.length===1)return getV(id,non[0].k);
+  return 0;
+}
+function calcPr(id){
+  const total=calcMat(id)+getV(id,'labor');
+  const el=document.getElementById('pv-'+id);if(el)el.textContent=fmt$(total);
+}
+function saveDet(){
+  const id=S.svcs[S.idx];const s=SVCS[id];if(!s)return;
+  const vals={};
+  s.fields.forEach(f=>{const el=document.getElementById('mf-'+id+'-'+f.k);if(el)vals[f.k]=parseFloat(el.value)||0;});
+  S.data[id]=vals;
+  const nt=document.getElementById('nt-'+id);S.notes[id]=nt?nt.value:'';
+  setLock('t-map',false);setLock('t-pho',false);
+  toast('Details saved ✓');
+  if(s.needsMap)goTab('map');else goTab('pho');
+}
+
+
+function loadMap(){
+  const c=S.cust;
+  const addr=`${c.street||''} ${c.city||''} ${c.state||''} ${c.zip||''}`.trim();
+  $('mapAddr').textContent=addr||'No address entered';
+  const token=DB.mapKey();
+  if(!token){$('mapAddr').textContent='Add Mapbox key in Settings ⚙️';return;}
+  mapboxgl.accessToken=token;
+  if(mapInst){try{mapInst.remove();}catch(e){}mapInst=null;}
+  try{
+    mapInst=new mapboxgl.Map({container:'mapbox',style:'mapbox://styles/mapbox/dark-v11',center:[-96.9,33.2],zoom:11});
+    mapInst.addControl(new mapboxgl.NavigationControl());
+    if(addr){
+      fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(addr)}.json?access_token=${token}&limit=1`)
+      .then(r=>r.json()).then(d=>{
+        if(d.features&&d.features.length){
+          const[lng,lat]=d.features[0].center;
+          mapInst.flyTo({center:[lng,lat],zoom:18});
+          new mapboxgl.Marker({color:'#f5a623'}).setLngLat([lng,lat]).addTo(mapInst);
+        }
+      }).catch(()=>{});
+    }
+  }catch(e){console.warn('Map init error',e);}
+}
+function saveMap(){
+  const id=S.svcs[S.idx],ov=$('mapOv');
+  if(ov&&ov.value){if(!S.data[id])S.data[id]={};S.data[id].mapOv=parseFloat(ov.value);}
+  toast('Map confirmed ✓');goTab('pho');
+}
+
+
+function addPh(e){
+  const id=S.svcs[S.idx];
+  if(!S.photos[id])S.photos[id]=[];
+  if(!S.annos[id])S.annos[id]=[];
+  if(!S.defs[id])S.defs[id]=[];
+  const files=Array.from(e.target.files);
+  const slots=50-S.photos[id].length;
+  files.slice(0,slots).forEach(f=>{
+    const r=new FileReader();
+    r.onload=ev=>{S.photos[id].push(ev.target.result);S.annos[id].push([]);S.defs[id].push([]);renderPPages();};
+    r.readAsDataURL(f);
+  });
+  if(files.length>slots)toast('Max 50 photos per service');
+  e.target.value='';
+}
+function renderPPages(){
+  const id=S.svcs[S.idx],s=SVCS[id],photos=S.photos[id]||[];
+  const con=$('ppages');
+  if(!photos.length){con.innerHTML='<div class="empty" style="padding:16px 0;">Add photos above</div>';return;}
+  con.innerHTML=photos.map((src,i)=>{
+    const dd=S.defs[id]&&S.defs[id][i]?S.defs[id][i]:[];
+    const dtot=dd.reduce((x,d)=>x+(d.cost||0),0);
+    let dhtml=s?s.defects.map(d=>{
+      const added=dd.some(x=>x.name===d.n);
+      return `<div class="dr"><span class="de">${d.e}</span><span class="dn">${d.n}</span>${d.c>0?`<span class="dp">${fmt$(d.c)}</span>`:''}`+
+        (added?`<button class="ddel" onclick="remDef('${id}',${i},'${d.n.replace(/'/g,"\'")}')">✕</button>`
+               :`<button class="dadd" onclick="addDef('${id}',${i},'${d.n.replace(/'/g,"\'")}',${d.c},'${d.e}')">Add</button>`)+'</div>';
+    }).join(''):'';
+    return `<div class="ppage">
+      <div class="pphdr"><span class="ppnum">Photo ${i+1}/${photos.length}</span>${dtot>0?`<span style="font-size:12px;font-weight:700;color:var(--gold);">${fmt$(dtot)}</span>`:''}<button class="dadd" onclick="remPh('${id}',${i})">Remove</button></div>
+      <div class="cwrap" id="cw-${id}-${i}"><canvas id="cv-${id}-${i}"></canvas></div>
+      <div class="abar2">
+        <span style="font-size:10px;color:var(--muted);font-weight:700;margin-right:3px;">DRAW:</span>
+        <button class="tb2 ${tool==='circle'?'on':''}" onclick="setTool('circle',this)">○ Circle</button>
+        <button class="tb2 ${tool==='arrow'?'on':''}" onclick="setTool('arrow',this)">→ Arrow</button>
+        <button class="tb2 ${tool==='box'?'on':''}" onclick="setTool('box',this)">□ Box</button>
+        <button class="tb2" onclick="undoA('${id}',${i})" style="margin-left:auto;">↩</button>
+        <button class="tb2" onclick="clrA('${id}',${i})">✕</button>
+      </div>
+      <div class="dsec">
+        <div class="fstit" style="margin-bottom:7px;">Defects &amp; Pricing</div>
+        ${dhtml}
+        <div class="mr" style="margin-top:7px;">
+          <input class="mi" style="font-size:12px;padding:6px 9px;" id="cdn-${id}-${i}" placeholder="Custom defect">
+          <input class="mi" style="font-size:12px;padding:6px 9px;width:72px;" id="cdc-${id}-${i}" type="number" placeholder="$">
+          <button class="dadd" onclick="addCustDef('${id}',${i})">Add</button>
+        </div>
+      </div></div>`;
+  }).join('');
+  photos.forEach((_,i)=>setupCv(id,i,photos[i]));
+}
+function setupCv(id,idx,src){
+  const cv=$(`cv-${id}-${idx}`),wrap=$(`cw-${id}-${idx}`);
+  if(!cv||!wrap)return;
+  const img=new Image();
+  img.onload=()=>{
+    const w=wrap.clientWidth||320,sc=w/img.naturalWidth;
+    cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+    cv.style.width=w+'px';cv.style.height=(img.naturalHeight*sc)+'px';
+    cv.getContext('2d').drawImage(img,0,0);
+    redraw(id,idx);attachEv(cv,id,idx);
+  };
+  img.src=src;
+}
+function attachEv(cv,id,idx){
+  let dn=false,sx=0,sy=0;
+  function pos(e){const r=cv.getBoundingClientRect(),sx2=cv.width/r.width,sy2=cv.height/r.height,src=e.touches?e.touches[0]:e;return{x:(src.clientX-r.left)*sx2,y:(src.clientY-r.top)*sy2};}
+  function start(e){e.preventDefault();dn=true;const p=pos(e);sx=p.x;sy=p.y;}
+  function end(e){
+    if(!dn)return;e.preventDefault();dn=false;
+    const p=pos(e.changedTouches?{touches:e.changedTouches}:e);
+    if(!S.annos[id])S.annos[id]=[];
+    while(S.annos[id].length<=idx)S.annos[id].push([]);
+    if(Math.abs(p.x-sx)>3||Math.abs(p.y-sy)>3)S.annos[id][idx].push({tool,x1:sx,y1:sy,x2:p.x,y2:p.y});
+    redraw(id,idx);
+  }
+  cv.addEventListener('mousedown',start);cv.addEventListener('mouseup',end);
+  cv.addEventListener('touchstart',start,{passive:false});cv.addEventListener('touchend',end,{passive:false});
+}
+function redraw(id,idx){
+  const cv=$(`cv-${id}-${idx}`);if(!cv)return;
+  const ctx=cv.getContext('2d'),photos=S.photos[id]||[];
+  if(!photos[idx])return;
+  const img=new Image();
+  img.onload=()=>{
+    ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0);
+    const annos=(S.annos[id]&&S.annos[id][idx])||[];
+    const CLR={circle:'#ef4444',arrow:'#f5a623',box:'#22d3ee'};
+    const lw=Math.max(2,cv.width/120);
+    annos.forEach(an=>{
+      ctx.strokeStyle=CLR[an.tool]||'#ef4444';ctx.lineWidth=lw;ctx.lineCap='round';
+      if(an.tool==='circle'){
+        const cx=(an.x1+an.x2)/2,cy=(an.y1+an.y2)/2,rx=Math.abs(an.x2-an.x1)/2||8,ry=Math.abs(an.y2-an.y1)/2||8;
+        ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();
+      }else if(an.tool==='box'){
+        ctx.strokeRect(Math.min(an.x1,an.x2),Math.min(an.y1,an.y2),Math.abs(an.x2-an.x1)||8,Math.abs(an.y2-an.y1)||8);
+      }else if(an.tool==='arrow'){
+        const dx=an.x2-an.x1,dy=an.y2-an.y1,len=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/len,uy=dy/len,hw=Math.max(10,lw*5);
+        ctx.beginPath();ctx.moveTo(an.x1,an.y1);ctx.lineTo(an.x2,an.y2);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(an.x2,an.y2);
+        ctx.lineTo(an.x2-hw*ux+hw*.4*uy,an.y2-hw*uy-hw*.4*ux);
+        ctx.lineTo(an.x2-hw*ux-hw*.4*uy,an.y2-hw*uy+hw*.4*ux);
+        ctx.closePath();ctx.fillStyle=CLR.arrow;ctx.fill();
+      }
+    });
+  };img.src=photos[idx];
+}
+function setTool(t,btn){tool=t;document.querySelectorAll('.tb2').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');}
+function undoA(id,idx){if(S.annos[id]&&S.annos[id][idx])S.annos[id][idx].pop();redraw(id,idx);}
+function clrA(id,idx){if(S.annos[id])S.annos[id][idx]=[];redraw(id,idx);}
+function remPh(id,idx){if(!confirm('Remove photo?'))return;S.photos[id].splice(idx,1);if(S.annos[id])S.annos[id].splice(idx,1);if(S.defs[id])S.defs[id].splice(idx,1);renderPPages();}
+function addDef(id,idx,name,cost,emoji){
+  if(!S.defs[id])S.defs[id]=[];
+  while(S.defs[id].length<=idx)S.defs[id].push([]);
+  if(!S.defs[id][idx].some(d=>d.name===name))S.defs[id][idx].push({name,cost,emoji});
+  renderPPages();
+}
+function remDef(id,idx,name){if(S.defs[id]&&S.defs[id][idx])S.defs[id][idx]=S.defs[id][idx].filter(d=>d.name!==name);renderPPages();}
+function addCustDef(id,idx){
+  const n=document.getElementById('cdn-'+id+'-'+idx),c=document.getElementById('cdc-'+id+'-'+idx);
+  if(!n||!n.value.trim()){toast('Enter defect name');return;}
+  addDef(id,idx,n.value.trim(),parseFloat(c?c.value:0)||0,'✏️');
+}
+
+
+async function analyzeAI(){
+  const key=DB.aiKey();
+  if(!key){toast('Add Anthropic API key in Settings ⚙️');return;}
+  const id=S.svcs[S.idx],s=SVCS[id],photos=S.photos[id]||[];
+  const out=$('anOut');out.style.display='block';out.innerHTML='<span class="am">Analyzing...</span>';
+  const defs=S.defs[id]?S.defs[id].flat().map(d=>d.name).join(', '):'none';
+  const ctx=`Service: ${s?s.name:id}\nCustomer: ${S.cust.first||''} ${S.cust.last||''}\nAddress: ${S.cust.street||''} ${S.cust.city||''}\nMeasurements: ${JSON.stringify(S.data[id]||{})}\nPhotos: ${photos.length}\nDefects so far: ${defs}`;
+  let msgContent;
+  if(photos.length&&photos[0].startsWith('data:image')){
+    const b64=photos[0].split(',')[1],mt=photos[0].split(';')[0].replace('data:','');
+    msgContent=[{type:'image',source:{type:'base64',media_type:mt,data:b64}},{type:'text',text:`You are a professional contractor estimating assistant for ProScope. Analyze this job photo. Identify visible defects or scope items. Suggest specific pricing for each. Be concise, use bullet points.\n\nContext:\n${ctx}`}];
+  }else{msgContent=`You are a contractor estimating assistant for ProScope. Based on this context, identify likely defects and recommend pricing. Be concise.\n\nContext:\n${ctx}`;}
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-request-browser':'true'},
+      body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:600,messages:[{role:'user',content:msgContent}]})});
+    const d=await r.json();
+    const text=d.content&&d.content[0]?d.content[0].text:'No response';
+    out.innerHTML='<strong style="font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;">AI Analysis</strong><br><br>'+text.split('\n').join('<br>');
+  }catch(e){out.innerHTML='<span class="am">Error — check API key in Settings</span>';}
+}
+async function askAI(){
+  const key=DB.aiKey();if(!key){toast('Add Anthropic API key in Settings ⚙️');return;}
+  const q=$('aiQ').value.trim();if(!q){toast('Enter a question');return;}
+  const out=$('aiOut');out.innerHTML='<span class="am">Thinking...</span>';
+  const id=S.svcs[S.idx];
+  const ctx=`Service: ${SVCS[id]?SVCS[id].name:id} | Customer: ${S.cust.first||''} ${S.cust.last||''} | Address: ${S.cust.street||''} ${S.cust.city||''}`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-request-browser':'true'},
+      body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:400,system:'You are a contractor estimating assistant for ProScope. Be concise.',messages:[{role:'user',content:`Context: ${ctx}\n\nQuestion: ${q}`}]})});
+    const d=await r.json();
+    out.innerHTML=(d.content&&d.content[0]?d.content[0].text:'No response').split('\n').join('<br>');
+  }catch(e){out.innerHTML='<span class="am">Error — check API key</span>';}
+}
+
+
+function nextSvc(){
+  const next=S.idx+1;
+  if(next<S.svcs.length){S.idx=next;loadSvcDet(next);actTab('det');window.scrollTo(0,0);toast('Now: '+(SVCS[S.svcs[next]]?SVCS[S.svcs[next]].name:'Next service'));}
+  else buildEst();
+}
+function svcTotal(id){
+  const vals=S.data[id]||{};
+  const mat=calcMatFromVals(id,vals);
+  const labor=vals.labor||0;
+  const defCost=(S.defs[id]||[]).flat().reduce((x,d)=>x+(d.cost||0),0);
+  return mat+labor+defCost;
+}
+function calcMatFromVals(id,vals){
+  const get=k=>vals[k]||0;
+  const s=SVCS[id];if(!s)return 0;
+  if(id==='fence')return get('lf')*get('rate');
+  if(id==='pool')return get('len')*get('wid')*get('rate');
+  if(id==='moving')return get('hrs')*get('crew')*get('rate');
+  const non=s.fields.filter(f=>f.k!=='labor');
+  if(non.length>=2)return get(non[0].k)*get(non[non.length-1].k);
+  if(non.length===1)return get(non[0].k);
+  return 0;
+}
+function buildEst(){
+  let tot=0;
+  const lines=S.svcs.map(id=>{
+    const s=SVCS[id];if(!s)return'';
+    const sub=svcTotal(id);tot+=sub;
+    return `<div class="el"><span class="en">${s.icon} ${s.name}</span><span class="ea">${fmt$(sub)}</span></div>`;
+  }).join('');
+  $('estLines').innerHTML=lines||'<div class="empty">No services priced</div>';
+  $('etbox').style.display=tot>0?'flex':'none';
+  $('etv').textContent=fmt$(tot);
+  $('hbox').style.display=tot>0?'block':'none';
+  goScr('estScr');
+}
+function saveJob(){
+  const tot=S.svcs.reduce((x,id)=>x+svcTotal(id),0);
+  const job={id:'job_'+Date.now(),status:'quote',created:new Date().toISOString(),
+    cust:S.cust,svcs:S.svcs,data:S.data,notes:S.notes,
+    photos:S.photos,defs:S.defs,total:tot,
+    offerHearth:$('ofH')?$('ofH').checked:true};
+  const jobs=DB.jobs();jobs.push(job);DB.saveJobs(jobs);
+  toast('Quote saved ✓');
+  setTimeout(()=>{goScr('homScr');renderHome();},900);
+}
+
+
+function openSett(){
+  $('skM').value=DB.mapKey();$('skA').value=DB.aiKey();
+  renderSvcToggles();loadTheme();
+  $('so').style.display='block';$('ss').classList.add('on');
+}
+function closeSett(){$('so').style.display='none';$('ss').classList.remove('on');}
+function saveKeys(){
+  const mk=$('skM').value.trim(),ak=$('skA').value.trim();
+  if(mk)DB.saveMapKey(mk);if(ak)DB.saveAiKey(ak);
+  toast('Keys saved ✓');closeSett();
+}
+function renderSvcToggles(){
+  const active=DB.activeSvcs();
+  $('stGrid').innerHTML=SVC_ORDER.map(id=>{
+    const s=SVCS[id];if(!s)return'';const on=active.includes(id);
+    return `<div class="sti ${on?'on':''}" id="st-${id}" onclick="togSvcA('${id}')">
+      <span class="stii">${s.icon}</span><span class="stin">${s.name}</span>${on?'<span class="stic">✓</span>':''}
+    </div>`;
+  }).join('');
+}
+function togSvcA(id){
+  let a=DB.activeSvcs();a=a.includes(id)?a.filter(x=>x!==id):[...a,id];
+  DB.saveActiveSvcs(a);renderSvcToggles();
+}
+
+
+window.addEventListener('DOMContentLoaded',()=>{
+  loadTheme();
+  try{
+    const s=DB.session();
+    if(s&&s.userId){
+      $('lgScr').classList.remove('on');$('lgScr').style.display='none';
+      $('shell').style.display='flex';boot();return;
+    }
+  }catch(e){DB.clearSession();}
+});
+
+</script></body></html>

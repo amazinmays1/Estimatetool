@@ -1,0 +1,1728 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#0a0a0f"/>
+<title>ProScope Field</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --a:#6d28d9;--ah:rgba(109,40,217,.13);--as:#ede9fe;
+  --dk:#0a0a0f;--d2:#13121a;--d3:#1c1b26;--d4:#252336;
+  --sf:#fff;--s2:#f8f7ff;--s3:#f1f0fa;--bd:#e8e6f4;--b2:#d4d1e8;
+  --tx:#0f0e17;--mt:#6b7280;--m2:#9ca3af;
+  --red:#ef4444;--grn:#16a34a;--amb:#f59e0b;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)
+}
+html,body{height:100%;overflow:hidden;background:var(--dk);font-family:'DM Sans',sans-serif;color:var(--tx)}
+.app{display:flex;flex-direction:column;height:100dvh;max-width:430px;margin:0 auto;background:var(--s2);overflow:hidden}
+.safe-top{height:calc(var(--sat) + 2px);background:var(--dk);flex-shrink:0}
+/* ── BOTTOM NAV (image 3 style) ── */
+.bnav{flex-shrink:0;background:rgba(20,18,28,.97);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.06);padding-bottom:var(--sab);display:flex;align-items:center}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;cursor:pointer;border:none;background:transparent;transition:.18s}
+.bni-ico{font-size:20px;line-height:1}
+.bni-lbl{font-size:9px;font-weight:700;letter-spacing:.04em;color:rgba(255,255,255,.3);text-transform:uppercase}
+.bni.on .bni-lbl{color:#fff}
+.bni.on .bni-ico{transform:scale(1.1)}
+/* ── SCREENS ── */
+.screen{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--s2);display:none;padding-bottom:80px}
+.screen.show{display:block}
+/* ── TOPBAR ── */
+.tb{background:var(--dk);padding:12px 14px 10px;flex-shrink:0}
+.tb-row{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-logo{width:32px;height:32px;border-radius:9px;background:var(--a);display:grid;place-items:center;font-family:'Syne',sans-serif;font-weight:800;font-size:10px;color:#fff;flex-shrink:0}
+.brand-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.brand-sub{font-size:10px;color:rgba(255,255,255,.3);margin-top:1px}
+.tb-acts{display:flex;gap:8px}
+.ib{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.07);border:none;color:rgba(255,255,255,.6);font-size:14px;cursor:pointer;display:grid;place-items:center}
+/* ── CARDS/FORMS ── */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:hidden;margin:0 14px 10px}
+.card-hd{padding:11px 14px;background:var(--s2);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.card-t{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.card-s{font-size:11px;color:var(--mt)}
+.card-b{padding:14px}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
+.f:last-child{margin-bottom:0}
+.f label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2)}
+.f input,.f select,.f textarea{border:1.5px solid var(--b2);border-radius:10px;padding:11px 12px;font-family:'DM Sans',sans-serif;font-size:15px;background:var(--s2);color:var(--tx);outline:none;width:100%;-webkit-appearance:none;transition:.15s}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--a);background:var(--sf);box-shadow:0 0 0 3px var(--ah)}
+.f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239ca3af' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.f textarea{resize:none;min-height:72px;font-size:14px;line-height:1.6}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.span2{grid-column:1/-1}
+.tt{display:flex;gap:8px;margin-bottom:11px}
+.tb-btn{flex:1;padding:11px 6px;border-radius:11px;border:1.5px solid var(--b2);background:var(--sf);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:var(--mt);cursor:pointer;text-align:center;transition:.18s}
+.tb-btn.on{border-color:var(--a);background:var(--ah);color:var(--a)}
+/* ── SECTION HEADERS ── */
+.shdr{background:var(--d2);padding:13px 14px 12px;display:flex;align-items:center;justify-content:space-between}
+.shdr-t{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff;letter-spacing:-.4px}
+.shdr-s{font-size:11px;color:rgba(255,255,255,.38);margin-top:3px}
+.shdr-btn{padding:8px 13px;border:none;border-radius:99px;background:var(--a);color:#fff;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
+/* ── HOME SCREEN ── */
+.hero-stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--d4);margin-bottom:1px}
+.hero-stat{padding:13px 10px;background:var(--d3);text-align:center}
+.hs-v{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;letter-spacing:-.5px}
+.hs-l{font-size:9px;font-weight:700;text-transform:uppercase;color:rgba(255,255,255,.3);letter-spacing:.05em;margin-top:2px}
+.quick-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.qbtn{padding:13px 10px;border-radius:13px;border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:.18s}
+.qbtn:active{transform:scale(.97)}
+.qbtn-primary{background:var(--a);color:#fff;box-shadow:0 4px 14px rgba(109,40,217,.3);grid-column:1/-1;padding:15px}
+.qbtn-secondary{background:var(--sf);color:var(--tx);border:1px solid var(--bd)}
+.recent-row{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid var(--bd);cursor:pointer}
+.recent-row:last-child{border-bottom:0}
+.rr-nm{font-size:13px;font-weight:600}
+.rr-d{font-size:11px;color:var(--mt);margin-top:2px}
+.rr-amt{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--a)}
+/* ── QUOTE LIST ── */
+.q-row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--bd);cursor:pointer}
+.q-row:last-child{border-bottom:0}
+.q-ico{width:40px;height:40px;border-radius:10px;background:var(--as);display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.q-info{flex:1;min-width:0}
+.q-nm{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-meta{font-size:11px;color:var(--mt);margin-top:2px}
+.q-amt{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--a);flex-shrink:0}
+.status-pill{font-size:9px;font-weight:700;padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.05em}
+.sp-draft{background:#fef3c7;color:#92400e}
+.sp-sent{background:#dcfce7;color:#166534}
+.sp-open{background:var(--as);color:var(--a)}
+.empty-state{padding:40px 20px;text-align:center;color:var(--m2);font-size:14px}
+.empty-state .es-ico{font-size:40px;margin-bottom:12px}
+/* ── WIZARD ── */
+.wiz-ov{position:fixed;inset:0;background:var(--s2);z-index:5000;display:none;flex-direction:column;max-width:430px;margin:0 auto}
+.wiz-ov.show{display:flex}
+.wiz-safe{height:calc(var(--sat)+2px);background:var(--dk);flex-shrink:0}
+.wiz-top{background:var(--dk);padding:10px 14px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.wiz-close{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.6);font-size:16px;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+.wiz-prog-wrap{flex:1}
+.wiz-prog-bar-bg{height:4px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.wiz-prog-bar{height:100%;border-radius:99px;background:var(--a);transition:width .3s}
+.wiz-prog-lbl{font-size:10px;font-weight:700;color:rgba(255,255,255,.35);margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
+.wiz-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:100px}
+.wiz-foot{flex-shrink:0;background:var(--sf);border-top:1px solid var(--bd);padding:12px 14px;padding-bottom:calc(12px + var(--sab));display:flex;gap:10px}
+.wiz-back{padding:13px 18px;border:1px solid var(--b2);border-radius:13px;background:var(--sf);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--mt);cursor:pointer;flex-shrink:0}
+.wiz-next{flex:1;padding:14px;border:none;border-radius:13px;background:var(--a);color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(109,40,217,.3);transition:.2s}
+.wiz-next:active{transform:scale(.98)}
+.wiz-next.finish{background:linear-gradient(135deg,#15803d,#22c55e);box-shadow:0 4px 14px rgba(22,163,74,.3)}
+/* ── STEP INDICATORS ── */
+.step-pg{display:none}
+.step-pg.show{display:block}
+/* ── SERVICE GRID ── */
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.svc-card{background:var(--d3);border:2px solid var(--d4);border-radius:16px;padding:13px 11px;display:flex;align-items:center;gap:9px;cursor:pointer;transition:.18s}
+.svc-card:active{transform:scale(.97)}
+.svc-card.sel{border-color:var(--a);background:rgba(109,40,217,.18)}
+.svc-ico{font-size:22px;flex-shrink:0}
+.svc-nm{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:#fff;line-height:1.25;flex:1}
+.svc-chk{width:20px;height:20px;border-radius:5px;border:2px solid rgba(255,255,255,.2);background:transparent;flex-shrink:0;display:grid;place-items:center;transition:.18s}
+.svc-card.sel .svc-chk{background:var(--a);border-color:var(--a)}
+/* ── REPAIR TOGGLE ── */
+.repair-toggle-card{background:var(--dk);border-radius:14px;padding:14px;margin:0 14px 10px;display:flex;align-items:center;justify-content:space-between;border:2px solid var(--d4)}
+.repair-toggle-card.repair{border-color:var(--amb);background:#1a1200}
+.rt-info{flex:1}
+.rt-label{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#fff}
+.rt-sub{font-size:12px;color:rgba(255,255,255,.4);margin-top:3px}
+.tog{width:52px;height:30px;border-radius:99px;background:var(--d4);border:none;cursor:pointer;position:relative;transition:.2s;flex-shrink:0}
+.tog.on{background:var(--amb)}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.tog.on::after{left:25px}
+/* ── SECTIONS ── */
+.sec-card{background:var(--sf);border:1.5px solid var(--bd);border-radius:13px;overflow:hidden;margin-bottom:9px}
+.sec-card.active{border-color:var(--a)}
+.sc-hd{padding:11px 13px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.sc-nm{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.sc-meta{font-size:11px;color:var(--mt);margin-top:2px}
+.sc-cost{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--a);flex-shrink:0}
+.sc-bd{padding:13px;border-top:1px solid var(--bd);display:none}
+.sc-bd.open{display:block}
+.sc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--bd);margin-top:6px}
+.tog-l{font-size:13px;font-weight:600}
+.tog-s{font-size:11px;color:var(--mt);margin-top:2px}
+.del-btn{width:100%;padding:10px;border-radius:10px;border:1px solid #fecaca;background:#fef2f2;color:var(--red);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;margin-top:9px}
+.add-sec-btn{width:100%;padding:12px;border:2px dashed var(--b2);border-radius:12px;background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:var(--mt);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:9px}
+/* ── MAP ── */
+.map-search{display:flex;gap:8px;padding:10px 14px;background:var(--sf);border-bottom:1px solid var(--bd)}
+.map-search input{flex:1;border:1.5px solid var(--b2);border-radius:10px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:14px;background:var(--s2);color:var(--tx);outline:none}
+.map-search input:focus{border-color:var(--a)}
+.map-search button{padding:10px 14px;background:var(--a);color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+#gmap{width:100%;background:var(--d3)}
+.map-tools{display:flex;gap:8px;padding:9px 14px;background:rgba(0,0,0,.7)}
+.mt{flex:1;padding:10px 6px;border-radius:10px;border:none;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.mt:active{transform:scale(.97)}
+.mt-draw{background:var(--a);color:#fff}
+.mt-pan{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.18)}
+.mt-clr{background:rgba(239,68,68,.8);color:#fff;flex:none;padding:10px 14px}
+.map-stat{padding:12px 14px}
+.lf-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:4px}
+.lf-big{font-family:'Syne',sans-serif;font-size:44px;font-weight:800;color:var(--a);letter-spacing:-2px;line-height:1}
+.lf-unit{font-size:14px;font-weight:600;color:var(--mt);margin-left:4px}
+.man-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.man-row label{font-size:12px;font-weight:600;color:var(--mt);white-space:nowrap}
+.man-row input{flex:1;border:1.5px solid var(--b2);border-radius:9px;padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;text-align:right;background:var(--s2);color:var(--tx);outline:none;-webkit-appearance:none}
+.man-row input:focus{border-color:var(--a)}
+.seg-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--s3);border-radius:9px;margin-top:6px;font-size:13px}
+.seg-del{background:none;border:none;cursor:pointer;color:var(--m2);padding:2px 6px;font-size:15px}
+.map-hint{font-size:12px;color:var(--mt);padding:9px 12px;background:var(--s3);border-radius:9px;border-left:3px solid var(--a);margin-top:9px;line-height:1.6}
+.map-measured-band{background:var(--a);padding:10px 14px;display:flex;align-items:center;gap:10px}
+.mmb-t{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:#fff;flex:1}
+.mmb-sub{font-size:11px;color:rgba(255,255,255,.6)}
+/* ── DARK PHOTO CARD ── */
+.pi-card{background:var(--d2);border:1px solid var(--d4);border-radius:14px;overflow:hidden;margin:0 14px 11px}
+.pi-hdr{padding:11px 14px;display:flex;align-items:center;gap:9px;border-bottom:1px solid rgba(255,255,255,.07)}
+.pi-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:#fff;flex:1}
+.pi-count{font-size:11px;font-weight:700;color:var(--a);background:rgba(109,40,217,.2);padding:2px 9px;border-radius:99px}
+.pi-status{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.06)}
+.pi-status-txt{font-size:12px;color:rgba(255,255,255,.4)}
+.pi-analyze-btn{padding:7px 14px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;display:none}
+.pi-analyze-btn:active{transform:scale(.96)}
+.cv-wrap{position:relative;background:#0a0a0f;display:none;overflow:hidden}
+#cv{display:block;width:100%}
+.cv-del{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:6px;background:rgba(239,68,68,.88);border:none;color:#fff;font-size:11px;cursor:pointer;display:grid;place-items:center;font-weight:700}
+.ph-btns{display:flex;gap:9px;padding:10px 14px}
+.pab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none}
+.pab-cam{background:var(--a);color:#fff}
+.pab-upl{background:rgba(255,255,255,.06);color:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.1)}
+.ph-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:0 14px 12px}
+.ph-thumb{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:1;cursor:pointer;border:2px solid transparent;transition:.15s}
+.ph-thumb.active{border-color:var(--a)}
+.ph-thumb img{width:100%;height:100%;object-fit:cover}
+.ph-del{position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:rgba(239,68,68,.9);border:none;color:#fff;font-size:8px;cursor:pointer;display:grid;place-items:center;font-weight:700}
+.analyze-all-btn{width:calc(100% - 28px);margin:0 14px 12px;padding:11px;border-radius:10px;border:1px solid rgba(109,40,217,.3);background:rgba(109,40,217,.18);color:#a78bfa;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:none}
+.analyze-all-btn.show{display:block}
+/* ── DARK MARK DEFECTS CARD ── */
+.md-card{background:var(--d2);border:1px solid var(--d4);border-radius:14px;padding:13px;margin:0 14px 11px}
+.md-title{font-size:13px;font-weight:700;color:#fff;margin-bottom:11px}
+.dt-row{display:flex;gap:7px;margin-bottom:11px}
+.dt{height:34px;padding:0 10px;border-radius:9px;border:1.5px solid rgba(255,255,255,.12);background:transparent;cursor:pointer;display:flex;align-items:center;gap:5px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,.4);transition:.15s}
+.dt.on{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
+.mark-row{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.d-sel{flex:1;border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:10px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--d3);color:#fff;outline:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23fff' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:26px;min-width:0}
+.d-sel option{background:var(--d2);color:#fff}
+.mark-cost{display:flex;align-items:center;gap:3px;background:var(--d3);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:7px 9px;flex-shrink:0}
+.mark-cost span{font-size:13px;font-weight:700;color:rgba(255,255,255,.35)}
+.mark-cost input{width:54px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;color:#fff;outline:none;text-align:right;-webkit-appearance:none}
+.mark-btn{padding:9px 12px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:none;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0}
+.mark-btn.show{display:flex}
+.draw-hint{padding:8px 11px;background:#1a1200;border-radius:8px;font-size:12px;font-weight:700;color:#f59e0b;border-left:2px solid var(--amb);margin-bottom:9px;display:none}
+.anno-row{display:flex;gap:7px}
+.ab{flex:1;padding:9px;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer}
+.ab-u{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:rgba(255,255,255,.5)}
+.ab-c{border:1px solid rgba(239,68,68,.25);background:rgba(239,68,68,.08);color:#f87171}
+/* ── AI BAR ── */
+.ai-bar{display:none;border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.6;margin:0 14px 11px;border:1px solid transparent}
+.ai-bar.loading{display:flex;flex-direction:column;gap:5px;background:var(--as);border-color:rgba(109,40,217,.2);color:var(--a)}
+.ai-bar.done{display:block;background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.ai-bar.err{display:block;background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+.ai-bar.warn{display:block;background:#fef3c7;border-color:#fde68a;color:#92400e}
+.ai-prog{height:3px;border-radius:99px;background:rgba(109,40,217,.15);overflow:hidden;margin-top:4px}
+.ai-prog-b{height:100%;width:30%;border-radius:99px;background:var(--a);animation:prog 1.2s linear infinite}
+@keyframes prog{0%{transform:translateX(-100%)}100%{transform:translateX(440%)}}
+/* ── ISSUES LIST ── */
+.issues-card{background:var(--sf);border:1px solid var(--bd);border-radius:13px;overflow:hidden;margin:0 14px 14px}
+.iss-hd{padding:10px 14px;background:var(--s2);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.iss-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2)}
+.iss-cnt{font-size:11px;font-weight:700;color:var(--a);background:var(--as);padding:2px 9px;border-radius:99px}
+.d-empty{font-size:13px;color:var(--m2);padding:13px;display:flex;align-items:center;gap:7px}
+.d-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bd)}
+.d-row:last-child{border-bottom:0}
+.d-em{font-size:17px;flex-shrink:0}
+.d-nm{font-weight:600;font-size:13px;flex:1;min-width:0}
+.d-cw{display:flex;align-items:center;gap:3px;background:var(--s2);border:1px solid var(--b2);border-radius:8px;padding:5px 8px;flex-shrink:0}
+.d-cw span{font-size:11px;font-weight:700;color:var(--mt)}
+.d-ci{width:58px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:var(--red);outline:none;text-align:right;-webkit-appearance:none}
+.d-del{width:24px;height:24px;border-radius:5px;border:1px solid #fecaca;background:#fef2f2;color:var(--red);cursor:pointer;font-size:10px;display:grid;place-items:center;flex-shrink:0}
+/* ── UPSELL ── */
+.upsell-card{background:#0f1a0f;border:1px solid rgba(34,197,94,.25);border-radius:13px;padding:13px;margin:0 14px 11px}
+.upsell-t{font-size:12px;font-weight:700;color:#22c55e;margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.upsell-item{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(34,197,94,.1)}
+.upsell-item:last-child{border-bottom:0}
+.ui-add-btn{padding:5px 11px;border:1px solid rgba(34,197,94,.4);border-radius:7px;background:rgba(34,197,94,.1);color:#22c55e;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;cursor:pointer}
+/* ── QUOTE SCREEN ── */
+.eh-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--d4)}
+.eh-c{padding:13px 10px;background:var(--d3);text-align:center}
+.eh-v{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff;letter-spacing:-.5px;margin-bottom:3px}
+.eh-l{font-size:9px;font-weight:700;text-transform:uppercase;color:rgba(255,255,255,.3);letter-spacing:.05em}
+.eh-c.main{background:linear-gradient(135deg,rgba(109,40,217,.65),rgba(139,92,246,.45))}
+.eh-c.main .eh-v{font-size:22px}
+.pr-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--bd)}
+.pr-row:last-child{border-bottom:0}
+.pr-l{font-size:13px;color:var(--mt)}
+.pr-i{width:88px;border:1.5px solid var(--b2);border-radius:9px;padding:8px 10px;font-family:'DM Sans',sans-serif;font-size:14px;text-align:right;background:var(--s2);color:var(--tx);outline:none;-webkit-appearance:none}
+.pr-i:focus{border-color:var(--a)}
+.sum-row{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bd);font-size:14px}
+.sum-row:last-child{border-bottom:0}
+.sum-l{color:var(--mt)}.sum-v{font-weight:600}
+.grand-band{margin:12px 14px;padding:15px;border-radius:14px;background:var(--a);display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 14px rgba(109,40,217,.3)}
+.grand-l{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.5);margin-bottom:3px}
+.grand-d{font-size:11px;color:rgba(255,255,255,.55)}
+.grand-v{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#fff;letter-spacing:-1px}
+.fin-pill{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:rgba(109,40,217,.08);border-top:1px solid rgba(109,40,217,.12)}
+.acorn-band{margin:0 14px 6px;padding:12px 15px;background:linear-gradient(135deg,#065f46,#047857);border-radius:12px;display:none;align-items:center;justify-content:space-between;gap:12px}
+.acorn-band.show{display:flex}
+.acorn-band a{color:#fff;font-size:12px;font-weight:700;text-decoration:none}
+/* ── QUOTE CARD ── */
+.qcard{background:var(--sf);border:1px solid var(--b2);border-radius:16px;overflow:hidden;margin:12px 14px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.qc-hdr{padding:16px;background:linear-gradient(135deg,#0f0e17,#1e1b2e);color:#fff;display:flex;justify-content:space-between}
+.qc-logo{width:36px;height:36px;border-radius:10px;background:var(--a);display:grid;place-items:center;font-family:'Syne',sans-serif;font-weight:800;font-size:10px;color:#fff;overflow:hidden;flex-shrink:0}
+.qc-co{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-left:10px}
+.qc-nm-r{text-align:right}
+.qc-num{font-family:'Syne',sans-serif;font-weight:800;font-size:14px}
+.qc-dt{font-size:10px;color:rgba(255,255,255,.28);margin-top:2px}
+.q-parties{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--bd)}
+.q-party{padding:11px 15px}
+.q-party:first-child{border-right:1px solid var(--bd)}
+.q-party-l{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:4px}
+.q-party-nm{font-weight:700;font-size:13px}
+.q-party-d{font-size:11px;color:var(--mt);margin-top:2px}
+.q-svc-hdr{padding:7px 15px;background:var(--s2);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px}
+.q-svc-nm{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--m2);flex:1}
+.q-svc-tot{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--a)}
+.q-line{display:flex;justify-content:space-between;align-items:baseline;padding:7px 15px;border-bottom:1px solid var(--bd);font-size:12px}
+.q-line:last-child{border-bottom:0}
+.q-line-l{color:var(--mt);flex:1}
+.q-line-v{font-weight:600;flex-shrink:0;margin-left:10px}
+.q-clauses{padding:12px 15px;background:#fef9f0;border-top:1px solid #fde68a}
+.q-clause-t{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#92400e;margin-bottom:7px}
+.q-clause-item{font-size:11px;color:#78350f;line-height:1.6;margin-bottom:5px;padding-left:12px;position:relative}
+.q-clause-item::before{content:'•';position:absolute;left:2px}
+.q-tot-band{padding:13px 15px;background:var(--as);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(109,40,217,.15)}
+.q-tot-v{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--a);letter-spacing:-1px}
+.q-tot-sub{font-size:10px;color:var(--mt);margin-top:3px}
+.q-fin{padding:9px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd)}
+.q-fin-l{font-size:11px;color:var(--a);font-weight:600}
+.q-fin-v{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--a)}
+.q-foot{padding:9px 15px;display:flex;justify-content:space-between;align-items:center}
+.q-foot-t{font-size:11px;color:var(--m2)}
+.send-btns{display:flex;flex-direction:column;gap:8px;margin:10px 14px}
+.sbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:13px;border-radius:13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:.18s}
+.sbtn:active{transform:scale(.98)}
+.sbtn-p{background:var(--a);color:#fff;box-shadow:0 4px 14px rgba(109,40,217,.3)}
+.sbtn-s{background:var(--sf);color:var(--tx);border:1.5px solid var(--b2)}
+.sbtn-g{background:var(--s2);color:var(--mt);border:1px solid var(--b2)}
+.ok-box{display:none;padding:13px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:11px;font-size:13px;color:#166534;font-weight:600;text-align:center;line-height:1.6;margin:0 14px 12px}
+.ok-box.show{display:block}
+/* ── AI REVIEW SHEET ── */
+.rv-ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:8000;display:none;align-items:flex-end;justify-content:center}
+.rv-ov.show{display:flex}
+.rv-sht{background:var(--sf);border-radius:22px 22px 0 0;width:100%;max-width:430px;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:var(--sab)}
+.rv-top{padding:15px 16px 11px;border-bottom:1px solid var(--bd);flex-shrink:0}
+.rv-hdl{width:38px;height:4px;border-radius:99px;background:var(--b2);margin:0 auto 13px}
+.rv-t{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:4px}
+.rv-s{font-size:13px;color:var(--mt);line-height:1.5;margin-bottom:9px}
+.rv-sum{padding:9px 11px;background:var(--as);border-radius:9px;font-size:12px;color:#4c1d95;line-height:1.6}
+.rv-conf-note{font-size:11px;color:var(--grn);margin-top:6px;font-weight:600}
+.rv-body{overflow-y:auto;flex:1;padding:11px 15px;-webkit-overflow-scrolling:touch}
+.rv-section-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:8px;margin-top:13px}
+.rv-section-lbl:first-child{margin-top:0}
+.rv-item{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1.5px solid var(--bd);border-radius:12px;margin-bottom:7px;cursor:pointer;transition:.15s}
+.rv-item.chk{border-color:var(--a);background:var(--ah)}
+.rv-chk{width:22px;height:22px;border-radius:6px;border:2px solid var(--b2);background:var(--sf);display:grid;place-items:center;flex-shrink:0;margin-top:1px;transition:.15s}
+.rv-item.chk .rv-chk{background:var(--a);border-color:var(--a)}
+.rv-info{flex:1;min-width:0}
+.rv-nm{font-weight:700;font-size:14px;margin-bottom:2px}
+.rv-desc{font-size:12px;color:var(--mt);line-height:1.5;margin-bottom:5px}
+.rv-conf-row{display:flex;align-items:center;gap:7px}
+.rv-cb{flex:1;height:4px;border-radius:99px;background:var(--s3);overflow:hidden}
+.rv-cf{height:100%;border-radius:99px}
+.rv-pct{font-size:11px;font-weight:700;color:var(--mt)}
+.rv-sev{font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px}
+.sv-h{background:#fee2e2;color:#b91c1c}.sv-m{background:#fef3c7;color:#92400e}.sv-l{background:#dcfce7;color:#15803d}
+.rv-cost-col{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.rv-cost-lbl{font-size:9px;color:var(--m2)}
+.rv-ci{width:75px;border:1.5px solid var(--b2);border-radius:8px;padding:6px 8px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;text-align:right;background:var(--s2);color:var(--tx);outline:none;-webkit-appearance:none}
+.rv-ft{padding:11px 15px;border-top:1px solid var(--bd);display:flex;gap:10px;align-items:center;flex-shrink:0}
+.rv-cnt{flex:1;font-size:13px;color:var(--mt)}
+.rv-cancel{padding:11px 15px;border:1px solid var(--b2);border-radius:10px;background:var(--sf);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;color:var(--mt)}
+.rv-ok{flex:1;padding:12px;border:none;border-radius:10px;background:var(--a);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+/* ── SHEETS ── */
+.sov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;display:none;align-items:flex-end;justify-content:center}
+.sov.show{display:flex}
+.sht{background:var(--sf);border-radius:22px 22px 0 0;padding:20px 17px calc(20px + var(--sab));width:100%;max-width:430px;max-height:82dvh;overflow-y:auto}
+.sht-hdl{width:38px;height:4px;border-radius:99px;background:var(--b2);margin:0 auto 17px}
+.sht-t{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:4px}
+.sht-s{font-size:13px;color:var(--mt);margin-bottom:15px;line-height:1.6}
+.sht-inp{width:100%;border:1.5px solid var(--b2);border-radius:12px;padding:13px 14px;font-family:'DM Sans',sans-serif;font-size:16px;outline:none;margin-bottom:10px;color:var(--tx);background:var(--s2);-webkit-appearance:none;transition:.15s}
+.sht-inp:focus{border-color:var(--a);background:var(--sf)}
+.sht-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:5px;display:block;margin-top:4px}
+.sht-btns{display:flex;gap:10px;margin-top:4px}
+.sht-cancel{flex:1;padding:13px;border:1.5px solid var(--b2);border-radius:12px;background:var(--s2);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;color:var(--mt)}
+.sht-ok{flex:2;padding:13px;border:none;border-radius:12px;background:var(--a);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+.api-stat{font-size:12px;margin-bottom:11px;padding:9px 12px;border-radius:9px}
+.api-set{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+.api-unset{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+.logo-prev{width:50px;height:50px;border-radius:11px;background:var(--a);display:grid;place-items:center;font-family:'Syne',sans-serif;font-weight:800;font-size:12px;color:#fff;overflow:hidden;flex-shrink:0}
+.cs-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:11px}
+.cs{width:36px;height:36px;border-radius:9px;border:3px solid transparent;cursor:pointer;transition:.15s}
+.cs.active{border-color:#fff;transform:scale(1.1);box-shadow:0 0 0 2px rgba(0,0,0,.2)}
+.test-res{display:none;padding:9px 12px;border-radius:9px;font-size:12px;margin-bottom:10px}
+/* ── SCHEDULE / ANALYTICS ── */
+.placeholder-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;color:var(--m2);text-align:center;padding:20px}
+.placeholder-screen .ps-ico{font-size:48px;margin-bottom:16px}
+.placeholder-screen .ps-t{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--tx);margin-bottom:8px}
+.placeholder-screen .ps-s{font-size:14px;line-height:1.6}
+.pac-container{border-radius:12px!important;border:1px solid var(--bd)!important;box-shadow:0 8px 24px rgba(0,0,0,.12)!important;font-family:'DM Sans',sans-serif!important;overflow:hidden!important;margin-top:4px!important}
+.pac-item{padding:10px 14px!important;font-size:14px!important;cursor:pointer!important;border-top:1px solid var(--bd)!important}
+.pac-item:hover{background:var(--s2)!important}
+.pac-item-query{font-weight:600!important;color:var(--tx)!important}
+.pac-icon{display:none!important}
+
+</style></head><body><div class="app"><div class="safe-top"></div>
+<div style="flex:1;position:relative;overflow:hidden">
+<div class="screen show" id="scr-home">
+<div style="background:var(--dk);padding:12px 14px 0">
+<div class="tb-row"><div class="brand"><div class="brand-logo" id="bLogo">PS</div><div><div class="brand-name">ProScope Field</div><div class="brand-sub" id="bSub">Andrew Mays</div></div></div>
+<div class="tb-acts"><button class="ib" onclick="openSettings()">⚙️</button><button class="ib" onclick="openBranding()">🎨</button></div></div></div>
+<div class="hero-stat-row">
+<div class="eh-c"><div class="hs-v" id="hSvcs">0</div><div class="hs-l">Quotes</div></div>
+<div class="eh-c main"><div class="hs-v" id="hRev">$0</div><div class="hs-l">Revenue</div></div>
+<div class="eh-c"><div class="hs-v" id="hOpen">0</div><div class="hs-l">Open</div></div>
+</div>
+<div class="quick-btns">
+<button class="qbtn qbtn-primary" onclick="startWizard()">＋ New Quote</button>
+<button class="qbtn qbtn-secondary" onclick="showScreen('scr-quotes')">📋 All Quotes</button>
+<button class="qbtn qbtn-secondary" onclick="showScreen('scr-sched')">📅 Schedule</button>
+</div>
+<div class="card" style="margin-top:4px"><div class="card-hd"><span class="card-t">Recent Quotes</span><span class="card-s" style="cursor:pointer;color:var(--a)" onclick="showScreen('scr-quotes')">See all</span></div><div id="recentList"><div class="d-empty">📋 No quotes yet — tap New Quote</div></div></div>
+</div>
+<div class="screen" id="scr-quotes">
+<div class="shdr"><div><div class="shdr-t">Quotes</div></div></div>
+<div id="quotesList"><div class="empty-state"><div class="es-ico">📋</div><div>No quotes yet</div></div></div>
+</div>
+<div class="screen" id="scr-sched">
+<div class="shdr"><div><div class="shdr-t">Schedule</div></div></div>
+<div class="placeholder-screen"><div class="ps-ico">📅</div><div class="ps-t">Schedule Coming Soon</div><div class="ps-s">Office-assigned jobs will appear here. Tap a job to get directions and start a quote.</div></div>
+</div>
+<div class="screen" id="scr-analytics">
+<div class="shdr"><div><div class="shdr-t">Analytics</div></div></div>
+<div class="placeholder-screen"><div class="ps-ico">📊</div><div class="ps-t">Analytics Coming Soon</div><div class="ps-s">Revenue tracking, close rates, and job history will appear here.</div></div>
+</div>
+<div class="screen" id="scr-settings">
+<div class="shdr"><div><div class="shdr-t">Settings</div></div></div>
+<div class="card" style="margin-top:14px"><div class="card-hd"><span class="card-t">🔑 AI API Key</span></div><div class="card-b">
+<div class="api-stat api-unset" id="settApiStat">No key — AI disabled</div>
+<div id="settKeyInfo" style="display:none;font-size:11px;padding:7px 11px;background:var(--s3);border-radius:8px;color:var(--mt);margin-bottom:10px;word-break:break-all"></div>
+<label class="sht-lbl">Paste API Key (field is always empty — just paste)</label>
+<input class="sht-inp" type="text" id="apiInp" placeholder="sk-ant-api03-…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="url"/>
+<button onclick="testKey()" style="width:100%;padding:12px;border-radius:10px;border:none;background:var(--a);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px">🧪 Test Connection</button>
+<div class="test-res" id="settTestRes"></div>
+<div class="sht-btns"><button class="sht-cancel" onclick="clearKey()">Remove Key</button><button class="sht-ok" onclick="saveKey()">Save Key</button></div>
+</div></div>
+<div class="card"><div class="card-hd"><span class="card-t">🎨 Brand</span></div><div class="card-b">
+<div class="f"><label>Company Name</label><input id="settNm" placeholder="Andrew Mays"/></div>
+<div class="f"><label>Phone</label><input id="settPh" type="tel" placeholder="(555) 000-0000"/></div>
+<div class="f"><label>Acorn Financing Link</label><input id="settAcorn" type="url" placeholder="https://acornfinance.com/apply/…"/></div>
+<div style="font-size:11px;color:var(--m2);margin:-6px 0 11px">Paste your Acorn contractor link — shown on every quote</div>
+<span class="sht-lbl">Brand Color</span><div class="cs-row" id="settColorRow">
+<div class="cs active" style="background:#6d28d9" onclick="setBrandColor('#6d28d9')"></div>
+<div class="cs" style="background:#0ea5e9" onclick="setBrandColor('#0ea5e9')"></div>
+<div class="cs" style="background:#16a34a" onclick="setBrandColor('#16a34a')"></div>
+<div class="cs" style="background:#dc2626" onclick="setBrandColor('#dc2626')"></div>
+<div class="cs" style="background:#d97706" onclick="setBrandColor('#d97706')"></div>
+<div class="cs" style="background:#d4a017" onclick="setBrandColor('#d4a017')"></div>
+<div class="cs" style="background:#0f172a" onclick="setBrandColor('#0f172a')"></div>
+<div class="cs" style="background:#db2777" onclick="setBrandColor('#db2777')"></div>
+<div class="cs" style="background:#0d9488" onclick="setBrandColor('#0d9488')"></div>
+<div class="cs" style="background:#f97316" onclick="setBrandColor('#f97316')"></div>
+<input type="color" id="colorPick" value="#6d28d9" oninput="setBrandColor(this.value)" style="width:36px;height:36px;border:1.5px solid var(--b2);border-radius:9px;cursor:pointer;padding:2px"/>
+</div>
+<button class="sht-ok" style="width:100%" onclick="saveBrand()">Save Brand Settings</button>
+</div></div></div>
+</div>
+<div class="bnav">
+<button class="bni on" id="bni-home" onclick="showScreen('scr-home')">
+<span class="bni-ico">🏠</span><span class="bni-lbl">home</span></button>
+<button class="bni" id="bni-quotes" onclick="showScreen('scr-quotes')">
+<span class="bni-ico">📋</span><span class="bni-lbl">quotes</span></button>
+<button class="bni" id="bni-schedule" onclick="showScreen('scr-sched')">
+<span class="bni-ico">📅</span><span class="bni-lbl">schedule</span></button>
+<button class="bni" id="bni-analytics" onclick="showScreen('scr-analytics')">
+<span class="bni-ico">📊</span><span class="bni-lbl">analytics</span></button>
+<button class="bni" id="bni-settings" onclick="showScreen('scr-settings')">
+<span class="bni-ico">⚙️</span><span class="bni-lbl">settings</span></button>
+</div></div>
+<div class="wiz-ov" id="wizOv">
+<div class="wiz-safe"></div>
+<div class="wiz-top"><button class="wiz-close" id="wizClose" onclick="closeWizard()">✕</button>
+<div class="wiz-prog-wrap"><div class="wiz-prog-bar-bg"><div class="wiz-prog-bar" id="wizPB" style="width:0%"></div></div><div class="wiz-prog-lbl" id="wizPL">Step 1 of 6</div></div></div>
+<div class="wiz-body" id="wizBody">
+<div class="step-pg show" id="sp0">
+<div class="shdr"><div><div class="shdr-t">Customer Info</div><div class="shdr-s">Who is this quote for?</div></div></div>
+<div class="card" style="margin-top:14px"><div class="card-b"><div class="g2">
+<div class="f"><label>First + Last Name</label><input id="cName" placeholder="Jane Smith"/></div>
+<div class="f"><label>Phone</label><input id="cPhone" type="tel" placeholder="(555) 000-0000"/></div>
+<div class="f span2"><label>Email</label><input id="cEmail" type="email" placeholder="jane@email.com"/></div>
+<div class="f span2"><label>Property Address</label><input id="jAddr" placeholder="Start typing address…" autocomplete="off"/></div>
+<div class="f span2"><label>Notes</label><textarea id="jobNotes" placeholder="Scope, conditions, customer requests…"></textarea></div>
+</div></div></div>
+<div class="card"><div class="card-hd"><span class="card-t">Property Type</span></div><div class="card-b">
+<div class="tt"><button class="tb-btn on" id="btnRes" onclick="setPT('res')">🏠 Residential</button>
+<button class="tb-btn" id="btnCom" onclick="setPT('com')">🏢 Commercial</button></div>
+</div></div></div>
+<div class="step-pg" id="sp1">
+<div class="shdr"><div><div class="shdr-t">Select Services</div><div class="shdr-s">Tap all that apply</div></div></div>
+<div class="svc-grid" id="svcGrid">
+<div class="svc-card" id="sv-fence" onclick="toggleSvc('fence')">
+<span class="svc-ico">🚧</span><div class="svc-nm">Fence & Gates</div>
+<div class="svc-chk" id="ck-fence"><svg id="cksvg-fence" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="sv-roofing" onclick="toggleSvc('roofing')">
+<span class="svc-ico">🏠</span><div class="svc-nm">Roofing</div>
+<div class="svc-chk" id="ck-roofing"><svg id="cksvg-roofing" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="sv-pool" onclick="toggleSvc('pool')">
+<span class="svc-ico">🏊</span><div class="svc-nm">Pool</div>
+<div class="svc-chk" id="ck-pool"><svg id="cksvg-pool" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="sv-deck" onclick="toggleSvc('deck')">
+<span class="svc-ico">🏗️</span><div class="svc-nm">Deck & Outdoor Living</div>
+<div class="svc-chk" id="ck-deck"><svg id="cksvg-deck" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="sv-driveways" onclick="toggleSvc('driveways')">
+<span class="svc-ico">🧱</span><div class="svc-nm">Driveways & Concrete</div>
+<div class="svc-chk" id="ck-driveways"><svg id="cksvg-driveways" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="sv-landscaping" onclick="toggleSvc('landscaping')">
+<span class="svc-ico">🌿</span><div class="svc-nm">Landscaping</div>
+<div class="svc-chk" id="ck-landscaping"><svg id="cksvg-landscaping" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="sv-windows" onclick="toggleSvc('windows')">
+<span class="svc-ico">🪟</span><div class="svc-nm">Windows</div>
+<div class="svc-chk" id="ck-windows"><svg id="cksvg-windows" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="sv-doors" onclick="toggleSvc('doors')">
+<span class="svc-ico">🚪</span><div class="svc-nm">Doors & Garage Doors</div>
+<div class="svc-chk" id="ck-doors"><svg id="cksvg-doors" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="sv-floors" onclick="toggleSvc('floors')">
+<span class="svc-ico">🪵</span><div class="svc-nm">Floors & Stairs</div>
+<div class="svc-chk" id="ck-floors"><svg id="cksvg-floors" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="sv-painting" onclick="toggleSvc('painting')">
+<span class="svc-ico">🎨</span><div class="svc-nm">Painting</div>
+<div class="svc-chk" id="ck-painting"><svg id="cksvg-painting" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="sv-outdoor" onclick="toggleSvc('outdoor')">
+<span class="svc-ico">⛺</span><div class="svc-nm">Outdoor Structures</div>
+<div class="svc-chk" id="ck-outdoor"><svg id="cksvg-outdoor" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="sv-electrical" onclick="toggleSvc('electrical')">
+<span class="svc-ico">⚡</span><div class="svc-nm">Electrical</div>
+<div class="svc-chk" id="ck-electrical"><svg id="cksvg-electrical" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="sv-moving" onclick="toggleSvc('moving')">
+<span class="svc-ico">📦</span><div class="svc-nm">Moving Services</div>
+<div class="svc-chk" id="ck-moving"><svg id="cksvg-moving" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="sv-plumbing" onclick="toggleSvc('plumbing')">
+<span class="svc-ico">🔧</span><div class="svc-nm">Plumbing</div>
+<div class="svc-chk" id="ck-plumbing"><svg id="cksvg-plumbing" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="sv-hvac" onclick="toggleSvc('hvac')">
+<span class="svc-ico">❄️</span><div class="svc-nm">HVAC</div>
+<div class="svc-chk" id="ck-hvac"><svg id="cksvg-hvac" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="sv-maintenance" onclick="toggleSvc('maintenance')">
+<span class="svc-ico">🧹</span><div class="svc-nm">Maintenance</div>
+<div class="svc-chk" id="ck-maintenance"><svg id="cksvg-maintenance" width="10" height="10" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+</div></div>
+<div class="step-pg" id="sp2">
+<div class="shdr"><div><div class="shdr-t" id="sp2Title">Details</div><div class="shdr-s" id="sp2Sub">Service 1 of 1</div></div></div>
+<div class="repair-toggle-card" id="repairCard"><div class="rt-info"><div class="rt-label" id="repairLabel">🔧 Repair Job?</div><div class="rt-sub" id="repairSub">Toggle off for new install or full replacement</div></div><button class="tog" id="repairTog" onclick="toggleRepair()"></button></div>
+<div class="card"><div class="card-hd"><span class="card-t">Job Type</span></div><div class="card-b">
+<div class="f" style="margin:0"><select id="jobTypeSel" onchange="updJobType()"><option value="">— Select type of work —</option></select></div>
+</div></div>
+<div class="card"><div class="card-hd"><span class="card-t" id="matCardT">Material</span></div><div class="card-b">
+<div class="f" style="margin:0"><select id="matSel" onchange="updMat()"><option value="">— Select material/type —</option></select></div>
+</div></div>
+<div class="card"><div class="card-hd"><span class="card-t" id="secCardT">Areas / Sections</span><button class="shdr-btn" onclick="addSection()">＋ Add</button></div>
+<div id="secList" style="padding:12px 14px 0"></div>
+<div style="padding:0 14px 12px"><button class="add-sec-btn" onclick="addSection()">＋ Add Another Area</button></div>
+<div id="secSummary" style="padding:0 14px 14px;font-size:13px;color:var(--mt)"></div>
+</div>
+<div class="card"><div class="card-hd"><span class="card-t">💰 Pricing</span></div>
+<div class="pr-row"><span class="pr-l" id="rateLbl">Rate / unit ($)</span><input class="pr-i" type="number" id="svcRate" oninput="recalcSvc()"/></div>
+<div class="pr-row"><span class="pr-l">Labor cost ($) — override</span><input class="pr-i" type="number" id="laborCost" placeholder="auto" oninput="recalcSvc()"/></div>
+<div class="pr-row" id="gateRateRow" style="display:none"><span class="pr-l">Gate cost each ($)</span><input class="pr-i" type="number" id="gateRate" value="325" oninput="recalcSvc()"/></div>
+</div>
+<div class="card" id="repairItemsCard" style="display:none"><div class="card-hd"><span class="card-t">🔧 Repair Items</span><span class="card-s">Tap to add</span></div><div id="repairItemsList" style="padding:5px 14px 10px"></div></div>
+</div>
+<div class="step-pg" id="sp3">
+<div class="shdr"><div><div class="shdr-t">Measure</div><div class="shdr-s">Draw fence/area on map — auto-applies</div></div></div>
+<div class="map-search"><input id="mapQ" placeholder="Search address or use job address…" onkeydown="if(event.key==='Enter')geocodeMap()"/><button onclick="geocodeMap()">Go</button></div>
+<div style="position:relative"><div id="gmap" style="height:260px"></div><div class="map-tools"><button class="mt mt-draw" onclick="mapDraw()">✏️ Draw</button><button class="mt mt-pan" onclick="mapPan()">✋ Pan</button><button class="mt mt-clr" onclick="mapClear()">🗑</button></div></div>
+<div class="map-stat"><div class="lf-lbl" id="lfLbl">Measured</div>
+<div style="margin-bottom:8px"><span class="lf-big" id="lfNum">0</span><span class="lf-unit" id="lfUnit"> lf</span></div>
+<div id="segList"></div>
+<div class="man-row"><label>Manual:</label><input type="number" id="manLF" placeholder="0" min="0" step="any" oninput="onManLF(this.value)"/></div>
+<div class="map-hint" id="mapHint">Tap <strong>Draw</strong>, then click along the fence/area to measure.<br/>Measurement auto-applies when you finish.</div>
+</div></div>
+<div class="step-pg" id="sp4">
+<div class="shdr"><div><div class="shdr-t">Photos & AI</div><div class="shdr-s">Defects only — keep photos on this service</div></div></div>
+<div class="pi-card"><div class="pi-hdr"><span style="font-size:18px">📸</span><span class="pi-title">Photo Inspection</span><span class="pi-count" id="phCount">0 / 20</span></div>
+<div class="pi-status"><span class="pi-status-txt" id="piTxt">📷 Add photos to inspect</span><button class="pi-analyze-btn" id="analyzeBtn" onclick="runAI(false)">Analyze</button></div>
+<input type="file" id="camIn" accept="image/*" capture="environment" multiple style="display:none" onchange="addPhotos(event)"/>
+<input type="file" id="uplIn" accept="image/*" multiple style="display:none" onchange="addPhotos(event)"/>
+<div class="cv-wrap" id="cvWrap"><canvas id="cv"></canvas><button class="cv-del" onclick="deleteActivePhoto()">✕</button></div>
+<div class="ph-btns"><button class="pab pab-cam" onclick="document.getElementById('camIn').click()">📷 Camera</button><button class="pab pab-upl" onclick="document.getElementById('uplIn').click()">📁 Upload</button></div>
+<div class="ph-grid" id="phGrid"></div>
+<button class="analyze-all-btn" id="analyzeAllBtn" onclick="runAI(true)">🤖 Analyze All Photos (85%+ confidence)</button>
+</div>
+<div class="ai-bar" id="aiBar"></div>
+<div class="md-card"><div class="md-title">🔴 Mark Defects</div>
+<div class="dt-row">
+<button class="dt on" id="dt-c" onclick="setDT('circle')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/></svg> Circle</button>
+<button class="dt" id="dt-a" onclick="setDT('arrow')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg> Arrow</button>
+<button class="dt" id="dt-r" onclick="setDT('rect')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/></svg> Box</button>
+</div>
+<div class="mark-row">
+<select class="d-sel" id="dSel" onchange="onDSel()"><option value="">✓ — Defect type —</option></select>
+<div class="mark-cost"><span>$</span><input type="number" id="dCost" placeholder="0" min="0"/></div>
+<button class="mark-btn" id="markBtn" onclick="startMark()">📌 Mark</button>
+</div>
+<div class="draw-hint" id="drawHint">📌 Tap &amp; drag on photo above to place annotation</div>
+<div class="anno-row"><button class="ab ab-u" onclick="undoAnno()">↩ Undo Last</button><button class="ab ab-c" onclick="clearAnnos()">✕ Clear All</button></div>
+</div>
+<div class="issues-card"><div class="iss-hd"><span class="iss-t">Issues Found</span><span class="iss-cnt" id="issCnt">0</span></div>
+<div id="issEmpty" class="d-empty">📋 Pick a defect type and tap Mark, or use Analyze</div>
+<div id="issList"></div></div>
+<div id="upsellArea"></div>
+</div>
+<div class="step-pg" id="sp5">
+<div class="shdr"><div><div class="shdr-t">Quote</div><div class="shdr-s">Review, adjust & send</div></div></div>
+<div class="eh-row"><div class="eh-c"><div class="eh-v" id="ehSvcs">0</div><div class="eh-l">Services</div></div><div class="eh-c"><div class="eh-v" id="ehIss">0</div><div class="eh-l">Issues</div></div><div class="eh-c main"><div class="eh-v" id="ehTot">$0</div><div class="eh-l">Total</div></div></div>
+<div class="card" style="margin-top:11px"><div class="card-hd"><span class="card-t">📋 Service Breakdown</span></div><div id="svcTots"></div></div>
+<div class="card" style="margin-top:10px"><div class="card-hd"><span class="card-t">💰 Final Pricing</span></div>
+<div class="pr-row"><span class="pr-l">Markup %</span><input class="pr-i" type="number" id="pMarkup" value="15" oninput="recalc()"/></div>
+<div class="pr-row"><span class="pr-l">Tax % (TX: 8.25)</span><input class="pr-i" type="number" id="pTax" value="8.25" oninput="recalc()"/></div>
+<div class="pr-row"><span class="pr-l">Commercial mult.</span><input class="pr-i" type="number" id="pComMult" value="1" oninput="recalc()"/></div>
+<div class="pr-row"><span class="pr-l">Permit / misc ($)</span><input class="pr-i" type="number" id="pPermit" value="0" oninput="recalc()"/></div>
+<div class="pr-row"><span class="pr-l">Discount ($)</span><input class="pr-i" type="number" id="pDisc" value="0" oninput="recalc()"/></div>
+<div class="pr-row"><span class="pr-l">Deposit %</span><input class="pr-i" type="number" id="pDep" value="30" oninput="recalc()"/></div>
+<div class="pr-row"><span class="pr-l">Financing rate (mo %)</span><input class="pr-i" type="number" id="pFin" value="2.9" oninput="recalc()"/></div>
+</div>
+<div class="card" style="margin-top:10px"><div class="sum-row"><span class="sum-l">Subtotal</span><span class="sum-v" id="tSub">$0</span></div>
+<div class="sum-row"><span class="sum-l">Markup</span><span class="sum-v" id="tMkup">$0</span></div>
+<div class="sum-row"><span class="sum-l">Tax</span><span class="sum-v" id="tTax">$0</span></div>
+<div class="sum-row"><span class="sum-l">Discount</span><span class="sum-v" id="tDisc">—</span></div></div>
+<div class="grand-band"><div><div class="grand-l">Grand Total</div><div class="grand-d" id="grandDep">Deposit $0 · Balance $0</div></div><div class="grand-v" id="tTot">$0</div></div>
+<div class="fin-pill"><span style="font-size:12px;color:var(--a);font-weight:600">💳 Est. Monthly Payment</span><span style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--a)" id="tMo">$0/mo</span></div>
+<div class="acorn-band" id="acornBand"><div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.6);margin-bottom:3px">💳 Financing via Acorn</div><a id="acornLnk" href="#" target="_blank">Apply Now</a></div><span style="font-size:20px">🌱</span></div>
+<div class="qcard"><div class="qc-hdr"><div style="display:flex;align-items:center"><div class="qc-logo" id="qLogo">PS</div><div class="qc-co" id="qCoNm">Andrew Mays</div></div><div class="qc-nm-r"><div style="font-size:9px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Quote #</div><div class="qc-num" id="qNum">PS-0001</div><div class="qc-dt" id="qDt">—</div></div></div>
+<div class="q-parties"><div class="q-party"><div class="q-party-l">From</div><div class="q-party-nm" id="qFromNm">Andrew Mays</div><div class="q-party-d" id="qFromPh"></div></div><div class="q-party"><div class="q-party-l">For</div><div class="q-party-nm" id="qCustNm">—</div><div class="q-party-d" id="qCustEm">—</div><div class="q-party-d" id="qCustAd">—</div></div></div>
+<div id="qSvcBlocks"></div>
+<div class="q-clauses" id="qClauses"></div>
+<div class="q-tot-band"><div><div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--a)">Total Project Cost</div><div class="q-tot-sub" id="qTotSub">Deposit $0 · Balance $0</div></div><div class="q-tot-v" id="qTotV">$0</div></div>
+<div class="q-fin"><span class="q-fin-l">💳 Est. Monthly Payment</span><span class="q-fin-v" id="qMo">$0/mo</span></div>
+<div class="q-foot"><div class="q-foot-t">Valid 30 days · Subject to site conditions</div><button style="padding:6px 12px;background:var(--a);color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer" onclick="window.print()">Print</button></div>
+</div>
+<div class="f" style="padding:0 14px;margin-top:11px"><label>Customer Email (for sending)</label><input id="sendEmail" type="email" placeholder="jane@email.com"/></div>
+<div class="send-btns"><button class="sbtn sbtn-p" onclick="doEmail()">📧 Send by Email</button><button class="sbtn sbtn-s" onclick="doText()">💬 Send by Text</button><button class="sbtn sbtn-s" onclick="window.print()">🖨️ Print / PDF</button><button class="sbtn sbtn-g" onclick="closeWizard()">✕ Discard</button></div>
+<div class="ok-box" id="okBox"></div>
+</div>
+</div>
+<div class="wiz-foot"><button class="wiz-back" id="wizBack" onclick="wizBack()" style="display:none">← Back</button><button class="wiz-next" id="wizNext" onclick="wizNext()"><span id="wizNextLbl">Next →</span></button></div>
+</div>
+<div class="rv-ov" id="rvOv"><div class="rv-sht"><div class="rv-top"><div class="rv-hdl"></div><div class="rv-t">🔍 AI Inspection Results</div><div class="rv-s">Only defects with <strong>85%+ confidence</strong> shown. Tap to select, edit price, then approve.</div><div class="rv-sum" id="rvSum"></div><div class="rv-conf-note">✓ Showing high-confidence defects only</div></div><div class="rv-body" id="rvBody"></div><div class="rv-ft"><div class="rv-cnt" id="rvCnt">0 selected</div><button class="rv-cancel" onclick="cancelRv()">Discard</button><button class="rv-ok" onclick="approveRv()">✓ Add Selected →</button></div></div></div>
+<div class="sov" id="custSov"><div class="sht"><div class="sht-hdl"></div><div class="sht-t">Custom Issue</div><div class="sht-s">Describe the problem and set a repair cost</div><span class="sht-lbl">Issue Name</span><input class="sht-inp" id="custNm" placeholder="e.g. Broken board, Water damage…"/><span class="sht-lbl">Fix Cost ($)</span><input class="sht-inp" type="number" id="custCost" placeholder="0"/><div class="sht-btns"><button class="sht-cancel" onclick="closeCust()">Cancel</button><button class="sht-ok" onclick="confirmCust()">Add Issue</button></div></div></div>
+<script>
+'use strict';
+const SVCS={"fence":{"n":"Fence & Gates","ico":"🚧","unit":"lf","hasMap":true,"defaultRate":26,"jobTypes":["Repair","Rip & Replace","New Install","Add Section"],"materials":[{"id":"wood_priv","l":"Wood Privacy","r":26},{"id":"shadowbox","l":"Shadowbox","r":28},{"id":"picket","l":"Picket","r":22},{"id":"wrought_iron","l":"Wrought Iron","r":55},{"id":"aluminum","l":"Aluminum","r":38},{"id":"chain_link","l":"Chain Link","r":17},{"id":"vinyl_priv","l":"Vinyl Privacy","r":32},{"id":"composite","l":"Composite","r":42},{"id":"brick","l":"Brick Wall","r":90},{"id":"cmu","l":"CMU Block","r":70},{"id":"split_rail","l":"Split Rail","r":18},{"id":"farm_wire","l":"Farm/Wire","r":10}],"repairItems":[{"id":"board_rep","l":"Board Replacement","unit":"each","r":25,"rMin":20,"rMax":35},{"id":"panel_rep","l":"Panel Replacement","unit":"panel","r":200,"rMin":150,"rMax":300},{"id":"post_reset","l":"Post Reset/Replace","unit":"each","r":200,"rMin":150,"rMax":250},{"id":"gate_rep","l":"Gate Repair","unit":"each","r":250,"rMin":150,"rMax":500},{"id":"rail_rep","l":"Rail Repair","unit":"each","r":95,"rMin":75,"rMax":130},{"id":"footing","l":"New Concrete Footing","unit":"each","r":180,"rMin":150,"rMax":250},{"id":"weld","l":"Welding/Metal Repair","unit":"hr","r":95,"rMin":75,"rMax":120},{"id":"stain_seal","l":"Stain & Seal","unit":"sqft","r":3,"rMin":2,"rMax":4}],"defects":["🪵 Broken Board|25","📐 Leaning Post|200","🍂 Wood Rot|280","🚪 Sagging Gate|195","🔩 Missing Fasteners|85","〰️ Warped Board|140","🟠 Rust/Corrosion|185","⚠️ Failed Footing|285","🎨 Faded/Needs Paint|120","🔑 Gate Hardware|125","🧱 Missing Panel|180","💀 Rot at Base|240","✏️ Custom Issue|0"],"upsells":["Stain & seal treatment ($2–4/sqft)","Automatic gate opener install ($350–$900)","Metal post upgrade (+$20/post)"],"clauses":["This estimate covers visible damage only. Hidden structural issues may increase cost.","Repairs do not guarantee full structural integrity of the entire fence system.","Gate alignment depends on existing structural conditions and ground stability."],"commercialNote":"Commercial fencing may require heavier gauge materials, security specifications, and permit compliance."},"roofing":{"n":"Roofing","ico":"🏠","unit":"sq","hasMap":true,"defaultRate":420,"jobTypes":["Repair","Full Replacement","Partial Replacement","New Install"],"materials":[{"id":"arch_shingle","l":"Architectural Shingle","r":420},{"id":"3tab","l":"3-Tab Shingle","r":320},{"id":"impact_res","l":"Impact Resistant","r":520},{"id":"standing_seam","l":"Standing Seam Metal","r":750},{"id":"metal_shake","l":"Metal Shake","r":680},{"id":"clay_tile","l":"Clay Tile","r":900},{"id":"slate","l":"Natural Slate","r":1100},{"id":"tpo_flat","l":"TPO/Flat","r":550},{"id":"mod_bit","l":"Modified Bitumen","r":480},{"id":"wood_shake","l":"Wood Shake","r":680}],"repairItems":[{"id":"shingle_rep","l":"Shingle Repair","unit":"each","r":18,"rMin":12,"rMax":25},{"id":"flashing_rep","l":"Flashing Repair","unit":"lf","r":28,"rMin":20,"rMax":40},{"id":"leak_rep","l":"Leak Repair","unit":"job","r":450,"rMin":250,"rMax":750},{"id":"deck_rep","l":"Deck/Sheathing Repair","unit":"sqft","r":75,"rMin":50,"rMax":100},{"id":"ridge_vent","l":"Ridge Vent Install","unit":"lf","r":20,"rMin":15,"rMax":25},{"id":"underlayment","l":"Synthetic Underlayment","unit":"sq","r":75,"rMin":60,"rMax":90},{"id":"gutter_rep","l":"Gutter Repair/Replace","unit":"lf","r":12,"rMin":8,"rMax":18}],"defects":["🪟 Missing Shingles|380","💧 Active Leak|450","🧊 Hail Damage|680","🔧 Flashing Failure|290","⚠️ Sagging Deck|550","🌿 Moss/Algae|180","🪨 Granule Loss|220","🪣 Gutter Damage|145","🪵 Fascia/Soffit Damage|195","💨 Vent Issue|230","🔩 Exposed Nail|85","✏️ Custom Issue|0"],"upsells":["Full replacement may be more cost-effective if >30% damage","Synthetic underlayment upgrade (+$75/sq)","Ridge vent installation ($15–25/lf)"],"clauses":["Inspection is based on visible roof conditions. Concealed structural damage may exist.","Leak repairs address known entry points only and do not guarantee prevention of all future leaks.","Full replacement includes tear-off and disposal of existing materials."],"commercialNote":"Commercial roofing (TPO/flat) requires engineered drainage solutions and OSHA safety compliance."},"pool":{"n":"Pool","ico":"🏊","unit":"sqft","hasMap":false,"defaultRate":85,"jobTypes":["Repair","Resurface","Equipment Replace","New Install"],"materials":[{"id":"plaster","l":"White Plaster","r":85},{"id":"pebble_tec","l":"Pebble Tec","r":110},{"id":"quartz","l":"Quartz Finish","r":125},{"id":"tile_finish","l":"Tile Finish","r":140},{"id":"fiberglass","l":"Fiberglass Shell","r":120},{"id":"vinyl_liner","l":"Vinyl Liner","r":55}],"repairItems":[{"id":"crack_rep","l":"Crack Repair","unit":"lf","r":45,"rMin":35,"rMax":65},{"id":"tile_rep","l":"Tile Repair","unit":"sqft","r":35,"rMin":25,"rMax":50},{"id":"pump_rep","l":"Pump Replacement","unit":"ea","r":1200,"rMin":800,"rMax":1800},{"id":"leak_det","l":"Leak Detection","unit":"job","r":450,"rMin":300,"rMax":700},{"id":"resurface","l":"Full Resurface","unit":"sqft","r":9,"rMin":7,"rMax":12},{"id":"filter_rep","l":"Filter/Equipment Repair","unit":"ea","r":400,"rMin":250,"rMax":650}],"defects":["🔩 Cracked Shell|1200","💧 Active Leak|850","🪨 Staining/Scaling|380","⚙️ Equipment Failure|650","🧱 Tile Damage|320","🌿 Algae Buildup|180","🔧 Plaster Failure|560","✏️ Custom Issue|0"],"upsells":["Pool heater install ($2,000–$4,500)","Automation system upgrade ($800–$2,000)","LED lighting install ($400–$900)"],"clauses":["Leak detection is based on observable indicators and may require further testing.","Resurfacing results depend on existing shell condition. Additional repairs may be needed.","Equipment warranties provided by manufacturer only."],"commercialNote":"Commercial pools require licensed contractor, health department compliance, and may require engineering review."},"deck":{"n":"Deck & Outdoor Living","ico":"🏗️","unit":"sqft","hasMap":true,"defaultRate":22,"jobTypes":["Repair","Full Replacement","Refinish/Stain","New Build"],"materials":[{"id":"composite","l":"Composite/Trex","r":22},{"id":"pvc_azek","l":"PVC/Azek","r":26},{"id":"cedar","l":"Cedar","r":18},{"id":"pt_pine","l":"Pressure Treated","r":14},{"id":"ipe","l":"Ipe/Hardwood","r":32},{"id":"aluminum_d","l":"Aluminum Decking","r":30}],"repairItems":[{"id":"board_rep","l":"Board Replacement","unit":"lf","r":18,"rMin":12,"rMax":25},{"id":"joist_rep","l":"Joist Repair","unit":"ea","r":85,"rMin":65,"rMax":120},{"id":"ledger_rep","l":"Ledger Board Repair","unit":"lf","r":45,"rMin":35,"rMax":65},{"id":"post_rep","l":"Post Replacement","unit":"ea","r":280,"rMin":200,"rMax":380},{"id":"rail_rep","l":"Railing Repair/Replace","unit":"lf","r":35,"rMin":25,"rMax":50},{"id":"stain_seal","l":"Stain & Seal","unit":"sqft","r":2.5,"rMin":2,"rMax":3.5}],"defects":["🪵 Rotted Decking|280","🔩 Loose/Popped Boards|95","⚠️ Wobbly Railing|185","🏗 Failed Footing|320","🪓 Splintered Boards|65","🔧 Rotted Ledger|450","💧 Soft Spots|200","🎨 Faded/Gray Wood|120","✏️ Custom Issue|0"],"upsells":["Cable railing upgrade ($45–$75/lf)","Pergola/shade structure addition","Deck lighting package ($500–$1,500)"],"clauses":["Existing structural integrity must meet safety standards before refinishing or additions.","Repair pricing based on visible damage. Concealed rot may increase scope.","Stain/seal results vary by wood porosity and existing finish."],"commercialNote":"Commercial decks require structural engineering review and building permit."},"driveways":{"n":"Driveways & Concrete","ico":"🧱","unit":"sqft","hasMap":true,"defaultRate":8,"jobTypes":["Repair","Full Replace","Seal/Coat","New Pour","Resurface"],"materials":[{"id":"broom_finish","l":"Broom Finish Concrete","r":7},{"id":"exposed_agg","l":"Exposed Aggregate","r":10},{"id":"colored","l":"Colored Concrete","r":11},{"id":"stamped","l":"Stamped Concrete","r":14},{"id":"pavers","l":"Brick/Concrete Pavers","r":16},{"id":"asphalt","l":"Asphalt","r":5},{"id":"epoxy_coat","l":"Epoxy Coating","r":5.5},{"id":"polyurea","l":"Polyurea Coating","r":7}],"repairItems":[{"id":"crack_rep","l":"Crack Repair","unit":"lf","r":15,"rMin":10,"rMax":25},{"id":"spall_rep","l":"Spalling/Surface Repair","unit":"sqft","r":8,"rMin":5,"rMax":12},{"id":"leveling","l":"Mudjacking/Leveling","unit":"sqft","r":6,"rMin":4,"rMax":9},{"id":"new_pour","l":"New Concrete Pour","unit":"sqft","r":10,"rMin":8,"rMax":15},{"id":"seal_coat","l":"Seal Coating","unit":"sqft","r":1.5,"rMin":1,"rMax":2.5},{"id":"drainage","l":"Drainage Correction","unit":"lf","r":45,"rMin":35,"rMax":65}],"defects":["💀 Structural Crack|280","〰️ Hairline Crack|80","⚠️ Spalling/Pitting|150","📉 Settlement/Sinking|380","🏔 Heaving Section|320","🛢 Oil Staining|95","💧 Drainage Issue|220","✏️ Custom Issue|0"],"upsells":["Epoxy/polyurea coating system ($5–9/sqft)","Decorative stamped border addition","Drainage channel install"],"clauses":["Concrete color and finish may vary due to curing conditions and batch variation.","Crack repairs address current damage; new cracks may form due to soil conditions.","Sealing extends surface life but does not repair existing structural damage."],"commercialNote":"Commercial concrete must meet load-bearing specifications. Engineering review may be required."},"landscaping":{"n":"Landscaping","ico":"🌿","unit":"sqft","hasMap":false,"defaultRate":3.5,"jobTypes":["Cleanup","New Install","Maintenance","Irrigation","Overhaul"],"materials":[{"id":"sod","l":"Sod Installation","r":3.5},{"id":"mulch","l":"Mulch (3\" deep)","r":1.2},{"id":"pine_straw","l":"Pine Straw","r":0.65},{"id":"rock_gravel","l":"Rock/Gravel","r":4.5},{"id":"shrubs","l":"Shrub Planting","r":12},{"id":"hydroseed","l":"Hydroseeding","r":0.45},{"id":"drip_sys","l":"Drip Irrigation","r":2.2},{"id":"spray_sys","l":"Spray System","r":1.8}],"repairItems":[{"id":"sod_install","l":"Sod Install","unit":"sqft","r":3.5,"rMin":2.5,"rMax":5},{"id":"mulch_install","l":"Mulch Install","unit":"sqft","r":1.2,"rMin":0.8,"rMax":2},{"id":"tree_trim","l":"Tree Trimming","unit":"hr","r":75,"rMin":55,"rMax":100},{"id":"cleanup","l":"Full Cleanup","unit":"hr","r":55,"rMin":40,"rMax":75},{"id":"irr_repair","l":"Irrigation Repair","unit":"zone","r":85,"rMin":65,"rMax":120},{"id":"edging","l":"Bed Edging","unit":"lf","r":3,"rMin":2,"rMax":4.5}],"defects":["🌾 Dead Grass/Bare Patch|180","🌱 Overgrown Beds|95","🍂 Dead Plants|85","🌿 Invasive Weeds|65","💧 Poor Drainage|280","🏔 Erosion Damage|320","✏️ Custom Issue|0"],"upsells":["Smart irrigation controller upgrade ($250–$500)","Landscape lighting package ($800–$2,500)","Annual maintenance plan"],"clauses":["Plant survival depends on proper post-installation maintenance and environmental conditions.","Irrigation work does not include main line installation unless specified."],"commercialNote":"Commercial landscaping may require licensed irrigator and landscape architect for large projects."},"windows":{"n":"Windows","ico":"🪟","unit":"ea","hasMap":false,"defaultRate":450,"jobTypes":["Repair","Replacement","New Install","Storm Damage"],"materials":[{"id":"vinyl_dh","l":"Vinyl Double Hung","r":420},{"id":"vinyl_case","l":"Vinyl Casement","r":480},{"id":"vinyl_slider","l":"Vinyl Slider","r":400},{"id":"alum_dh","l":"Aluminum Double Hung","r":520},{"id":"alum_case","l":"Aluminum Casement","r":580},{"id":"bay_bow","l":"Bay/Bow Window","r":1200},{"id":"skylight","l":"Skylight","r":900},{"id":"picture","l":"Picture/Fixed","r":600}],"repairItems":[{"id":"glass_rep","l":"Glass Replacement","unit":"ea","r":250,"rMin":150,"rMax":400},{"id":"frame_rep","l":"Frame Repair","unit":"ea","r":180,"rMin":120,"rMax":250},{"id":"seal_rep","l":"Seal/Weatherstrip","unit":"ea","r":85,"rMin":60,"rMax":120},{"id":"hardware_rep","l":"Hardware Replacement","unit":"ea","r":110,"rMin":75,"rMax":150},{"id":"full_window","l":"Full Window Replace","unit":"ea","r":750,"rMin":500,"rMax":1200}],"defects":["🪟 Broken Glass|280","🌫 Failed Seal/Fogging|180","🔧 Frame Damage|220","💨 Air Gap/Draft|90","🔩 Hardware Failure|120","💧 Water Intrusion|240","✏️ Custom Issue|0"],"upsells":["Low-E glass upgrade (+$80/window)","Impact-rated glass upgrade","Window film/tinting ($4–8/sqft)"],"clauses":["Window installation is warranted against installation defects. Manufacturer warranty covers unit performance.","Existing frame conditions may require additional prep work."],"commercialNote":"Commercial glazing requires engineered specifications and may need permit."},"doors":{"n":"Doors & Garage Doors","ico":"🚪","unit":"ea","hasMap":false,"defaultRate":800,"jobTypes":["Repair","Replacement","New Install","Opener Install"],"materials":[{"id":"garage_single","l":"Garage Door Single (8x7)","r":1100},{"id":"garage_double","l":"Garage Door Double (16x7)","r":1800},{"id":"garage_carriage","l":"Carriage Style Garage","r":2200},{"id":"garage_glass","l":"Glass Panel Garage","r":3200},{"id":"steel_entry","l":"Steel Entry Door","r":1200},{"id":"fiberglass_entry","l":"Fiberglass Entry","r":1500},{"id":"wood_entry","l":"Wood Entry Door","r":1800},{"id":"french","l":"French Doors","r":2400},{"id":"slider_vinyl","l":"Vinyl Sliding Patio","r":1400},{"id":"int_hollow","l":"Interior Hollow Core","r":280},{"id":"int_solid","l":"Interior Solid Core","r":420}],"repairItems":[{"id":"spring_rep","l":"Torsion Spring Replace","unit":"ea","r":275,"rMin":200,"rMax":350},{"id":"cable_rep","l":"Cable Replacement","unit":"ea","r":150,"rMin":100,"rMax":200},{"id":"track_rep","l":"Track Repair/Align","unit":"ea","r":200,"rMin":150,"rMax":300},{"id":"panel_rep","l":"Panel Replacement","unit":"ea","r":350,"rMin":200,"rMax":600},{"id":"opener_chain","l":"Chain Drive Opener Install","unit":"ea","r":375,"rMin":300,"rMax":450},{"id":"opener_belt","l":"Belt Drive Opener Install","unit":"ea","r":575,"rMin":450,"rMax":700},{"id":"opener_wall","l":"Wall Mount Opener Install","unit":"ea","r":725,"rMin":600,"rMax":950},{"id":"opener_smart","l":"Smart Opener Add-On","unit":"ea","r":200,"rMin":150,"rMax":250},{"id":"opener_battery","l":"Battery Backup Add-On","unit":"ea","r":125,"rMin":100,"rMax":150},{"id":"keypad","l":"Keypad Install","unit":"ea","r":75,"rMin":50,"rMax":100},{"id":"weather_seal","l":"Weather Seal Replace","unit":"ea","r":85,"rMin":60,"rMax":120}],"defects":["🚪 Damaged Door|320","⚙️ Won't Close/Open|180","🔩 Broken Spring|280","📡 Opener Failure|240","🔧 Track/Cable Issue|200","💨 Air Leak/Draft|90","🪵 Rotted Wood|220","🔑 Lock/Hardware|145","✏️ Custom Issue|0"],"upsells":["Belt drive opener upgrade (quieter, $450–700)","Smart WiFi opener (+$150–250)","Battery backup system (+$100–150)","Keypad entry install ($50–100)"],"clauses":["Garage door opener installation includes mounting, programming, and safety testing. Electrical panel work not included.","Existing door structure must support opener weight and force requirements. Repairs may be needed prior to install.","Smart connectivity requires adequate WiFi signal at garage location.","Spring warranties are 1 year parts/labor. Door manufacturer warranty applies to new door purchases."],"commercialNote":"Commercial overhead doors require heavy-duty operators and may need safety compliance inspection.","upsellTrigger":"spring|track|cable|opener","upsellMsg":"Spring/track issue detected — recommend opener inspection or upgrade?"},"floors":{"n":"Floors & Stairs","ico":"🪵","unit":"sqft","hasMap":false,"defaultRate":7,"jobTypes":["Repair","Full Replace","Refinish","New Install"],"materials":[{"id":"solid_oak","l":"Solid Oak Hardwood","r":9},{"id":"eng_hardwood","l":"Engineered Hardwood","r":7},{"id":"lvp","l":"Luxury Vinyl Plank","r":5.5},{"id":"ceramic_tile","l":"Ceramic Tile","r":7},{"id":"porcelain","l":"Porcelain Tile","r":9},{"id":"carpet","l":"Carpet","r":4.5},{"id":"wpc","l":"WPC Waterproof","r":6.5}],"repairItems":[{"id":"board_rep","l":"Board Replacement","unit":"sqft","r":12,"rMin":8,"rMax":18},{"id":"refinish","l":"Sand & Refinish","unit":"sqft","r":3.5,"rMin":2.5,"rMax":5},{"id":"subfloor_rep","l":"Subfloor Repair","unit":"sqft","r":8,"rMin":6,"rMax":12},{"id":"squeak_rep","l":"Squeak Repair","unit":"ea","r":85,"rMin":65,"rMax":120},{"id":"tile_rep","l":"Tile Repair/Replace","unit":"sqft","r":9,"rMin":7,"rMax":14},{"id":"threshold","l":"Threshold Install","unit":"ea","r":45,"rMin":35,"rMax":65}],"defects":["💧 Water Damage|380","🎵 Squeaky/Loose|120","🔧 Damaged Section|200","🎨 Staining|95","🦠 Mold Under Floor|480","〰️ Cupping/Warping|280","✏️ Custom Issue|0"],"upsells":["Radiant heat system install","Moisture barrier upgrade","Stair refinishing (if applicable)"],"clauses":["Subfloor condition will be assessed upon material removal. Additional charges may apply if damage is found.","Color matching for repairs may not be exact on aged flooring.","Refinishing is not recommended for engineered floors thinner than 3mm wear layer."],"commercialNote":"Commercial flooring must meet ADA, slip-resistance, and load requirements."},"painting":{"n":"Painting","ico":"🎨","unit":"sqft","hasMap":false,"defaultRate":3.5,"jobTypes":["Touch Up","Full Repaint","New Construction","Stain/Seal","Cabinet Refinish"],"materials":[{"id":"ext_full","l":"Full Exterior","r":3.5},{"id":"ext_trim","l":"Exterior Trim Only","r":1.8},{"id":"int_walls","l":"Interior Walls","r":2.5},{"id":"int_ceiling","l":"Ceilings","r":2},{"id":"int_trim","l":"Interior Trim/Doors","r":1.5},{"id":"cabinet_paint","l":"Cabinet Painting","r":8},{"id":"epoxy_floor","l":"Epoxy Floor Coating","r":5},{"id":"fence_stain","l":"Fence Stain/Seal","r":3}],"repairItems":[{"id":"prep_work","l":"Surface Prep/Caulking","unit":"hr","r":55,"rMin":45,"rMax":75},{"id":"prime_paint","l":"Prime + Paint","unit":"sqft","r":4.2,"rMin":3,"rMax":6},{"id":"cabinet_ref","l":"Cabinet Refinish","unit":"door","r":65,"rMin":50,"rMax":90},{"id":"power_wash","l":"Power Wash Prep","unit":"sqft","r":0.35,"rMin":0.25,"rMax":0.5},{"id":"stucco_rep","l":"Stucco Repair","unit":"sqft","r":12,"rMin":8,"rMax":18}],"defects":["🎨 Peeling/Bubbling|150","🦠 Mold/Mildew Stain|180","💧 Water Damage|145","🌞 Fading/Chalking|90","🔧 Caulk Failure|65","🪵 Wood Rot Prep|220","✏️ Custom Issue|0"],"upsells":["Two-coat application upgrade","Premium paint upgrade (+$0.50/sqft)","Color consultation add-on"],"clauses":["Surface preparation is included in estimate. Additional prep for damaged surfaces may incur additional cost.","Color matching is not guaranteed for spot repairs on aged paint.","Exterior painting is weather-dependent and may be rescheduled."],"commercialNote":"Commercial painting may require scaffolding, VOC compliance, and off-hours scheduling."},"outdoor":{"n":"Outdoor Structures","ico":"⛺","unit":"sqft","hasMap":false,"defaultRate":35,"jobTypes":["Repair","New Build","Replace","Refinish"],"materials":[{"id":"wood_pergola","l":"Wood Pergola","r":35},{"id":"alum_pergola","l":"Aluminum Pergola","r":45},{"id":"vinyl_pergola","l":"Vinyl Pergola","r":40},{"id":"louvered","l":"Louvered/Smart Cover","r":65},{"id":"screen_room","l":"Screen Room","r":28},{"id":"carport","l":"Carport","r":22},{"id":"storage_shed","l":"Storage Shed","r":18}],"repairItems":[{"id":"rot_rep","l":"Rot/Decay Repair","unit":"sqft","r":35,"rMin":25,"rMax":50},{"id":"structural_rep","l":"Structural Repair","unit":"hr","r":85,"rMin":65,"rMax":110},{"id":"screen_rep","l":"Screen Replacement","unit":"sqft","r":4,"rMin":3,"rMax":6},{"id":"fastener_rep","l":"Fastener/Hardware","unit":"ea","r":45,"rMin":35,"rMax":65},{"id":"roof_rep","l":"Cover/Roof Repair","unit":"sqft","r":12,"rMin":8,"rMax":18}],"defects":["🪵 Rot/Decay|320","⚠️ Structural Damage|580","🔩 Fastener Failure|180","🪟 Screen Damage|85","🌪 Storm Damage|450","🦠 Mold/Mildew|220","✏️ Custom Issue|0"],"upsells":["Louvered roof upgrade (open/close)","Built-in lighting package","Ceiling fan install ($250–$450)"],"clauses":["Existing structural integrity must meet safety standards before additions or refinishing.","New structures may require HOA approval and building permit. Permit fees not included unless specified."],"commercialNote":"Commercial structures require engineering stamp and permit in most jurisdictions."},"electrical":{"n":"Electrical","ico":"⚡","unit":"ea","hasMap":false,"defaultRate":350,"jobTypes":["Repair","Upgrade","New Install","Inspection","Emergency"],"materials":[{"id":"panel_100","l":"Panel Upgrade 100A","r":2200},{"id":"panel_200","l":"Panel Upgrade 200A","r":3500},{"id":"panel_400","l":"Panel Upgrade 400A","r":5500},{"id":"subpanel","l":"Sub-Panel","r":1800},{"id":"ev_l2","l":"EV Charger Level 2","r":1200},{"id":"gfci","l":"GFCI Outlet","r":185},{"id":"outlet_add","l":"Outlet Addition","r":220},{"id":"circuit_add","l":"Circuit Addition","r":320},{"id":"recessed","l":"Recessed Light","r":180},{"id":"ceiling_fan","l":"Ceiling Fan","r":285},{"id":"smart_switch","l":"Smart Switch/Dimmer","r":145},{"id":"sec_cam","l":"Security Camera","r":280}],"repairItems":[{"id":"breaker_rep","l":"Breaker Replace/Reset","unit":"ea","r":150,"rMin":100,"rMax":250},{"id":"outlet_rep","l":"Outlet/Switch Replace","unit":"ea","r":125,"rMin":85,"rMax":185},{"id":"wiring_rep","l":"Wiring Repair","unit":"hr","r":95,"rMin":75,"rMax":125},{"id":"panel_upgrade","l":"Panel Upgrade","unit":"ea","r":3500,"rMin":1500,"rMax":5500},{"id":"gfci_install","l":"GFCI Install","unit":"ea","r":185,"rMin":150,"rMax":300},{"id":"ev_charger","l":"EV Charger L2 Install","unit":"ea","r":1200,"rMin":800,"rMax":1800}],"defects":["⚡ Tripped/Failing Breaker|180","💡 Flickering Lights|145","🔥 Burning Smell|380","🗄 Outdated Panel|1200","⚠️ Exposed Wiring|420","💧 No GFCI in Wet Area|220","🔩 Aluminum Wiring|1800","🔌 Double-Tapped Breaker|280","✏️ Custom Issue|0"],"upsells":["Whole-home surge protector ($350–$600)","EV charger install ($800–$1,800)","Smart panel upgrade"],"clauses":["All electrical work will comply with current NEC and local codes. Permits will be pulled as required.","Additional upgrades may be required to bring system to current code.","Energized work requires utility coordination. Power outage may be necessary."],"commercialNote":"Commercial electrical requires licensed Master Electrician, load calculations, and permit. Labor multiplier 1.35–1.75x."},"moving":{"n":"Moving Services","ico":"📦","unit":"hr","hasMap":false,"defaultRate":150,"jobTypes":["Local Move","Long Distance","Packing Only","Labor Only","Storage"],"materials":[{"id":"2man_local","l":"2-Man Crew (Local)","r":150},{"id":"3man_local","l":"3-Man Crew (Local)","r":195},{"id":"4man_local","l":"4-Man Crew (Local)","r":240},{"id":"full_pack","l":"Full Packing Service","r":85},{"id":"piano","l":"Piano Move","r":450},{"id":"safe_heavy","l":"Safe/Heavy Item","r":280},{"id":"long_dist","l":"Long Distance Flat Rate","r":1800}],"repairItems":[{"id":"crew_labor","l":"Crew Labor","unit":"hr","r":150,"rMin":120,"rMax":200},{"id":"packing","l":"Packing Service","unit":"hr","r":85,"rMin":65,"rMax":110},{"id":"specialty","l":"Specialty Item Fee","unit":"ea","r":280,"rMin":150,"rMax":500},{"id":"truck_fee","l":"Truck/Fuel Fee","unit":"job","r":150,"rMin":100,"rMax":250}],"defects":["📦 Fragile Items Flag|0","⚠️ Heavy Item (>200 lbs)|150","🪜 Stair/Elevator Access|75","✏️ Custom Issue|0"],"upsells":["Full packing service add-on","Storage unit coordination","Specialty item handling (piano, safe, antiques)"],"clauses":["Pre-existing damage to items must be documented before loading. Carrier not liable for pre-existing damage.","Long-distance moves subject to weight-based pricing adjustment.","Delays caused by customer are billed at hourly rate."],"commercialNote":"Commercial/office moves may require after-hours work and IT coordination. Additional rates apply."},"plumbing":{"n":"Plumbing","ico":"🔧","unit":"ea","hasMap":false,"defaultRate":350,"jobTypes":["Repair","Replacement","New Install","Emergency"],"materials":[{"id":"wh_tank_gas","l":"Tank Water Heater (Gas)","r":1200},{"id":"wh_tankless","l":"Tankless Water Heater","r":2200},{"id":"toilet_rep","l":"Toilet Replace","r":350},{"id":"faucet_rep","l":"Faucet Replace","r":280},{"id":"drain_clean","l":"Drain Cleaning","r":185},{"id":"hydro_jet","l":"Hydro Jetting","r":450},{"id":"pipe_repair","l":"Pipe Repair","r":285},{"id":"sewer_cam","l":"Sewer Camera Inspection","r":280}],"repairItems":[{"id":"leak_rep","l":"Leak Repair","unit":"ea","r":285,"rMin":150,"rMax":500},{"id":"drain_rep","l":"Drain Clearing","unit":"ea","r":185,"rMin":125,"rMax":300},{"id":"fixture_rep","l":"Fixture Repair/Replace","unit":"ea","r":280,"rMin":150,"rMax":450},{"id":"pipe_rep","l":"Pipe Repair","unit":"lf","r":45,"rMin":30,"rMax":75},{"id":"wh_rep","l":"Water Heater Service","unit":"ea","r":350,"rMin":200,"rMax":600},{"id":"sewer_rep","l":"Sewer Line Repair","unit":"job","r":1800,"rMin":800,"rMax":4000}],"defects":["💧 Active Leak|285","🐌 Slow Drain|185","📉 Low Pressure|220","♨️ Water Heater Failure|320","🚽 Sewer Blockage|450","🔩 Corroded Pipes|680","✏️ Custom Issue|0"],"upsells":["Tankless water heater upgrade ($1,800–$3,500)","Whole-house filter system ($800–$1,500)","Pressure regulator install"],"clauses":["Leak repairs address identified entry points. Additional leaks may exist behind walls or underground.","Sewer work may require access through flooring or landscaping. Restoration not included unless specified.","Emergency service rates apply outside normal business hours."],"commercialNote":"Commercial plumbing requires licensed Master Plumber and permit. Backflow prevention may be required."},"hvac":{"n":"HVAC","ico":"❄️","unit":"ea","hasMap":false,"defaultRate":3500,"jobTypes":["Repair","Full Replace","Tune-Up","New Install"],"materials":[{"id":"ac_2t","l":"Central AC 2 Ton","r":3500},{"id":"ac_3t","l":"Central AC 3 Ton","r":4200},{"id":"ac_4t","l":"Central AC 4 Ton","r":4800},{"id":"gas_furnace","l":"Gas Furnace 80k BTU","r":2800},{"id":"heat_pump_3t","l":"Heat Pump 3 Ton","r":4200},{"id":"mini_1z","l":"Mini-Split 1-Zone","r":2200},{"id":"mini_2z","l":"Mini-Split 2-Zone","r":3800},{"id":"duct_clean","l":"Duct Cleaning","r":450},{"id":"duct_seal","l":"Duct Sealing","r":850}],"repairItems":[{"id":"freon_rep","l":"Refrigerant Recharge","unit":"job","r":350,"rMin":200,"rMax":600},{"id":"compressor_rep","l":"Compressor Repair","unit":"job","r":850,"rMin":500,"rMax":1500},{"id":"coil_rep","l":"Coil Cleaning/Repair","unit":"job","r":320,"rMin":200,"rMax":500},{"id":"thermostat_rep","l":"Thermostat Replace","unit":"ea","r":220,"rMin":150,"rMax":350},{"id":"duct_rep","l":"Duct Repair","unit":"job","r":400,"rMin":250,"rMax":700},{"id":"tune_up","l":"Annual Tune-Up","unit":"job","r":150,"rMin":100,"rMax":225}],"defects":["❄️ Not Cooling/Heating|380","💧 Refrigerant Leak|450","⚙️ Compressor Failure|850","🌬 Duct Leak|280","🌡 Thermostat Failure|220","🧊 Frozen Coil|320","✏️ Custom Issue|0"],"upsells":["Smart thermostat install ($200–$450)","Air quality/purification system","Annual maintenance plan ($150–$300/yr)"],"clauses":["HVAC pricing includes equipment and standard installation. Ductwork modifications not included unless specified.","System performance is dependent on existing ductwork condition and home insulation.","When repair cost exceeds 50% of replacement cost, replacement may be more economical."],"commercialNote":"Commercial HVAC requires licensed HVAC contractor and mechanical permit. Load calculations required.","upsellTrigger":"repair > 1500","upsellMsg":"Repair cost exceeds threshold — replacement may be more efficient long-term."},"maintenance":{"n":"Maintenance","ico":"🧹","unit":"ea","hasMap":false,"defaultRate":250,"jobTypes":["One-Time","Recurring Monthly","Seasonal","Annual Plan"],"materials":[{"id":"pressure_house","l":"House Pressure Wash","r":350},{"id":"pressure_drive","l":"Driveway Wash","r":180},{"id":"soft_wash","l":"Soft Wash Treatment","r":280},{"id":"gutter_clean","l":"Gutter Cleaning","r":150},{"id":"window_clean","l":"Window Cleaning","r":220},{"id":"lawn_mow","l":"Lawn Mow/Edge/Blow","r":75},{"id":"plan_basic","l":"Basic Annual Plan","r":1200},{"id":"plan_prem","l":"Premium Annual Plan","r":4800}],"repairItems":[{"id":"pressure_wash","l":"Pressure Washing","unit":"sqft","r":0.35,"rMin":0.25,"rMax":0.5},{"id":"gutter_clean","l":"Gutter Cleaning","unit":"lf","r":2,"rMin":1.5,"rMax":3},{"id":"window_clean","l":"Window Cleaning","unit":"ea","r":8,"rMin":5,"rMax":12},{"id":"lawn_mow","l":"Lawn Service","unit":"visit","r":75,"rMin":55,"rMax":110},{"id":"annual_plan","l":"Annual Plan","unit":"yr","r":2400,"rMin":1200,"rMax":4800}],"defects":["🦠 Algae/Mold Growth|150","🍂 Gutter Clog|120","🌞 Weathered Surface|95","🐛 Pest Damage|180","✏️ Custom Issue|0"],"upsells":["Annual maintenance plan (save 15%)","Quarterly service discount","Multi-service bundle"],"clauses":["Maintenance services do not guarantee prevention of future deterioration.","Recurring service pricing is locked for contract duration."],"commercialNote":"Commercial maintenance requires bonded/insured crew and may require after-hours scheduling."}};
+const SVC_ORDER=["fence", "roofing", "pool", "deck", "driveways", "landscaping", "windows", "doors", "floors", "painting", "outdoor", "electrical", "moving", "plumbing", "hvac", "maintenance"];
+const MAP_SVCS=new Set(["fence", "roofing", "driveways", "deck"]);
+const GLOBAL_CLAUSES=["This estimate is based on a visual inspection of accessible areas. Hidden or concealed damage may exist and could result in additional costs upon discovery.", "Any additional work outside this scope requires written approval and may result in additional charges.", "Deposit required before work begins. Balance due upon completion unless otherwise arranged."];
+const GKEY='AIzaSyDv7qvvjkVxLy9etCXVVWyMm8dkKsXi5uk';
+const MODEL='claude-sonnet-4-6';
+const AI_THRESHOLD=0.85;
+
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:0}).format(+n||0);
+const r2=n=>Math.round(((+n)||0)*100)/100;
+
+/* ═══════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════ */
+const S={
+  step:0,
+  propType:'res',
+  selSvcs:[],svcIdx:0,
+  svcs:{},
+  activePhotoIdx:-1,
+  drawTool:'circle',drawColor:'#ef4444',
+  drawing:false,sx:0,sy:0,
+  placing:false,placingDef:null,
+  pending:null,
+  dragIdx:-1,dragOffX:0,dragOffY:0,
+  _bg:null,
+  quotes:[],
+};
+let canvas,ctx,pendingAI=null;
+let gmap,drawingMgr,drawnPolylines=[],placesAC=null;
+const WM={'':1,'cedar':1.12,'pine':0.95,'pt_pine':1.0,'redwood':1.28,'cypress':1.10};
+const HM={'4':0.82,'5':0.92,'6':1.0,'8':1.28,'10':1.55};
+
+function getSvc(){return S.selSvcs[S.svcIdx]||null;}
+function getDef(id){return SVCS[id]||null;}
+function getSt(id){
+  if(!id)return null;
+  if(!S.svcs[id])S.svcs[id]={sections:[],photos:[],defects:[],totalFt:0,segments:[],segCnt:0,rate:0,laborCost:0,jobType:'',matId:'',isRepair:false,repairItems:[]};
+  return S.svcs[id];
+}
+function curSt(){return getSt(getSvc());}
+function curDef(){return getDef(getSvc());}
+
+/* ═══════════════════════════════════════════════════════
+   BOTTOM NAV
+══════════════════════════════════════════════════════ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));
+  const el=$(id);if(el)el.classList.add('show');
+  const nav={'scr-home':'home','scr-quotes':'quotes','scr-sched':'schedule','scr-analytics':'analytics','scr-settings':'settings'};
+  document.querySelectorAll('.bni').forEach(b=>b.classList.remove('on'));
+  const key=nav[id];if(key){const btn=$('bni-'+key);if(btn)btn.classList.add('on');}
+  if(id==='scr-settings')loadSettingsScreen();
+}
+
+/* ═══════════════════════════════════════════════════════
+   WIZARD
+══════════════════════════════════════════════════════ */
+const STEPS_ALL=['sp0','sp1','sp2','sp3','sp4','sp5'];
+const STEP_LABELS=['Customer Info','Services','Details','Measure','Photos & AI','Quote'];
+
+function startWizard(){
+  S.step=0;S.selSvcs=[];S.svcs={};S.svcIdx=0;
+  S.activePhotoIdx=-1;S._bg=null;S.placing=false;S.placingDef=null;S.pending=null;
+  if($('okBox'))$('okBox').className='ok-box';
+  $('wizOv').classList.add('show');
+  renderWizStep();
+}
+function closeWizard(){$('wizOv').classList.remove('show');}
+
+function getStepList(){
+  // Build actual step sequence
+  const hasMap=S.selSvcs.some(id=>MAP_SVCS.has(id));
+  return hasMap?[0,1,2,3,4,5]:[0,1,2,4,5];
+}
+function wizNext(){
+  const steps=getStepList();
+  const cur=steps.indexOf(S.step);
+  // Validate current
+  if(S.step===0&&!$('cName').value.trim()){$('cName').focus();return;}
+  if(S.step===1&&!S.selSvcs.length){alert('Select at least one service.');return;}
+  if(S.step===2){
+    // Save current service state then check if more services
+    if(S.svcIdx<S.selSvcs.length-1){S.svcIdx++;renderWizStep();return;}
+    // done with all service details
+    S.svcIdx=0;
+  }
+  if(S.step===3){
+    // Map done - apply measurement to sections
+    S.svcIdx=0;
+  }
+  if(S.step===4){
+    // Photos done - check if more services
+    if(S.svcIdx<S.selSvcs.length-1){S.svcIdx++;renderWizStep();return;}
+    S.svcIdx=0;
+  }
+  if(cur<steps.length-1){S.step=steps[cur+1];renderWizStep();}
+}
+function wizBack(){
+  const steps=getStepList();
+  const cur=steps.indexOf(S.step);
+  if(S.step===2&&S.svcIdx>0){S.svcIdx--;renderWizStep();return;}
+  if(S.step===4&&S.svcIdx>0){S.svcIdx--;renderWizStep();return;}
+  if(cur>0){S.step=steps[cur-1];renderWizStep();}
+  else closeWizard();
+}
+function renderWizStep(){
+  const steps=getStepList();const total=steps.length;
+  const cur=steps.indexOf(S.step)+1;
+  $('wizPB').style.width=Math.round(cur/total*100)+'%';
+  $('wizPL').textContent='Step '+cur+' of '+total+' — '+STEP_LABELS[S.step];
+  STEPS_ALL.forEach(id=>{const e=$(id);if(e)e.classList.remove('show');});
+  const pg=$('sp'+S.step);if(pg)pg.classList.add('show');
+  $('wizBack').style.display=cur>1?'block':'none';
+  const isLast=cur===total;
+  $('wizNext').className='wiz-next'+(isLast?' finish':'');
+  $('wizNextLbl').textContent=isLast?'Send Quote ✓':S.step===2&&S.svcIdx<S.selSvcs.length-1?'Next Service →':S.step===4&&S.svcIdx<S.selSvcs.length-1?'Next Service →':'Next →';
+  $('wizBody').scrollTop=0;
+  if(S.step===1)renderSvcGrid();
+  if(S.step===2)renderServiceDetails();
+  if(S.step===3)renderMapStep();
+  if(S.step===4)renderPhotosStep();
+  if(S.step===5)buildQuote();
+}
+
+/* ═══════════════════════════════════════════════════════
+   STEP 0: CUSTOMER
+══════════════════════════════════════════════════════ */
+function setPT(t){
+  S.propType=t;
+  $('btnRes').className='tb-btn'+(t==='res'?' on':'');
+  $('btnCom').className='tb-btn'+(t==='com'?' on':'');
+  // Auto-set commercial multiplier
+  const mul=$('pComMult');if(mul)mul.value=t==='com'?'1.35':'1';
+}
+
+/* ═══════════════════════════════════════════════════════
+   STEP 1: SERVICE SELECT
+══════════════════════════════════════════════════════ */
+function renderSvcGrid(){
+  SVC_ORDER.forEach(id=>{
+    const card=$('sv-'+id),svg=$('cksvg-'+id),sel=S.selSvcs.includes(id);
+    if(card)card.className='svc-card'+(sel?' sel':'');
+    if(svg)svg.style.display=sel?'block':'none';
+  });
+}
+function toggleSvc(id){
+  if(S.selSvcs.includes(id))S.selSvcs=S.selSvcs.filter(x=>x!==id);
+  else S.selSvcs.push(id);
+  renderSvcGrid();
+}
+
+/* ═══════════════════════════════════════════════════════
+   STEP 2: SERVICE DETAILS
+══════════════════════════════════════════════════════ */
+function renderServiceDetails(){
+  const id=getSvc();if(!id)return;
+  const def=getDef(id);const st=getSt(id);if(!def||!st)return;
+  $('sp2Title').textContent=def.ico+' '+def.n;
+  $('sp2Sub').textContent='Service '+(S.svcIdx+1)+' of '+S.selSvcs.length;
+  // Repair toggle
+  const rc=$('repairCard');
+  rc.className='repair-toggle-card'+(st.isRepair?' repair':'');
+  $('repairTog').className='tog'+(st.isRepair?' on':'');
+  $('repairLabel').textContent=st.isRepair?'🔧 This is a Repair Job':'🏗 New Install / Full Replace';
+  $('repairSub').textContent=st.isRepair?'Pricing uses repair rates':'Pricing uses full install rates';
+  // Job types
+  const js=$('jobTypeSel');js.innerHTML='<option value="">— Select type of work —</option>';
+  (def.jobTypes||[]).forEach(jt=>{const o=document.createElement('option');o.value=jt;o.textContent=jt;if(st.jobType===jt)o.selected=true;js.appendChild(o);});
+  // Materials
+  $('matCardT').textContent='Material / Type';
+  const ms=$('matSel');ms.innerHTML='<option value="">— Select material —</option>';
+  (def.materials||[]).forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.l+(m.r?' (~$'+m.r+'/'+def.unit+')':'');if(st.matId===m.id)o.selected=true;ms.appendChild(o);});
+  // Section card
+  $('secCardT').textContent=def.n+' Areas';
+  if(!st.rate)st.rate=def.defaultRate;
+  $('svcRate').value=st.rate;
+  $('laborCost').value=st.laborCost||'';
+  $('rateLbl').textContent='Rate / '+def.unit+' ($)';
+  $('gateRateRow').style.display=id==='fence'?'flex':'none';
+  // Repair items
+  const riCard=$('repairItemsCard');riCard.style.display=st.isRepair?'block':'none';
+  if(st.isRepair)renderRepairItems(id);
+  // Defect dropdown
+  buildDSel(id);
+  renderSections();
+  if(!st.sections.length)addSection();
+}
+function toggleRepair(){
+  const st=curSt();if(!st)return;
+  st.isRepair=!st.isRepair;
+  const rc=$('repairCard');
+  rc.className='repair-toggle-card'+(st.isRepair?' repair':'');
+  $('repairTog').className='tog'+(st.isRepair?' on':'');
+  $('repairLabel').textContent=st.isRepair?'🔧 This is a Repair Job':'🏗 New Install / Full Replace';
+  $('repairSub').textContent=st.isRepair?'Pricing uses repair rates':'Pricing uses full install rates';
+  $('repairItemsCard').style.display=st.isRepair?'block':'none';
+  if(st.isRepair)renderRepairItems(getSvc());
+}
+function updJobType(){const st=curSt();if(st)st.jobType=$('jobTypeSel').value;}
+function updMat(){
+  const id=getSvc();const st=getSt(id);const def=getDef(id);if(!st||!def)return;
+  const v=$('matSel').value;st.matId=v;
+  const mat=(def.materials||[]).find(m=>m.id===v);
+  if(mat&&mat.r){st.rate=mat.r;$('svcRate').value=mat.r;}
+  recalcSvc();
+}
+function recalcSvc(){
+  const id=getSvc();const st=getSt(id);if(!st)return;
+  st.rate=+($('svcRate').value)||curDef()?.defaultRate||0;
+  st.laborCost=+($('laborCost').value)||0;
+  renderSections();
+}
+
+function renderRepairItems(id){
+  const def=getDef(id);const st=getSt(id);if(!def||!st)return;
+  const el=$('repairItemsList');if(!el)return;
+  el.innerHTML=(def.repairItems||[]).map(ri=>{
+    const inJob=(st.repairItems||[]).find(r=>r.id===ri.id);
+    return `<div class="upsell-item">
+      <div><div style="font-size:13px;font-weight:600;color:rgba(255,255,255,.85)">${ri.l}</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.4)">$${ri.rMin}–$${ri.rMax} / ${ri.unit}</div></div>
+      <button class="ui-add-btn" style="${inJob?'background:rgba(34,197,94,.25);color:#22c55e':''}" onclick="toggleRepairItem('${id}','${ri.id}',${ri.r},'${ri.l}','${ri.unit}')">${inJob?'✓ Added':'+ Add'}</button>
+    </div>`;
+  }).join('');
+}
+function toggleRepairItem(svcId,riId,rate,label,unit){
+  const st=getSt(svcId);if(!st)return;
+  st.repairItems=st.repairItems||[];
+  const ex=st.repairItems.findIndex(r=>r.id===riId);
+  if(ex>=0)st.repairItems.splice(ex,1);
+  else st.repairItems.push({id:riId,label,rate,unit,qty:1});
+  renderRepairItems(svcId);
+  renderSections();
+}
+
+/* ═══════════════════════════════════════════════════════
+   SECTIONS
+══════════════════════════════════════════════════════ */
+const DEFAULT_AREAS={'fence':['Front Yard','Back Yard','Left Side','Right Side','Gate Area'],
+  'roofing':['Front Slope','Rear Slope','Left Slope','Right Slope','Garage Roof'],
+  'deck':['Main Deck','Upper Level','Porch','Steps'],
+  'driveways':['Driveway','Patio','Sidewalk','Approach','Garage Floor'],
+  'pool':['Pool Shell','Deck/Coping','Equipment'],
+};
+function addSection(){
+  const id=getSvc();const st=getSt(id);const def=getDef(id);if(!def||!st)return;
+  const cnt=(st.sections||[]).length;
+  const areas=DEFAULT_AREAS[id]||['Area 1','Area 2','Area 3','Area 4'];
+  const firstMat=def.materials?.[0];
+  (st.sections=st.sections||[]).push({
+    id:Date.now()+Math.random(),
+    name:areas[Math.min(cnt,areas.length-1)],
+    matId:firstMat?.id||'',
+    height:'6',wood:'',qty:st.totalFt>0&&cnt===0?st.totalFt:0,
+    gates:0,tearout:false,slope:false,open:true
+  });
+  renderSections();
+}
+function secCost(id,sec){
+  const def=getDef(id);if(!def)return 0;
+  const st=getSt(id);if(!st)return 0;
+  const mat=(def.materials||[]).find(m=>m.id===(sec.matId||st.matId))||(def.materials||[])[0];
+  if(!mat)return 0;
+  let rate=mat.r||st.rate||def.defaultRate;
+  if(id==='fence'){
+    rate*=(WM[sec.wood]||1)*(HM[sec.height]||1);
+    if(sec.tearout)rate+=3;if(sec.slope)rate+=4;
+    return r2((sec.qty||0)*rate)+((sec.gates||0)*(+($('gateRate')?.value||325)));
+  }
+  if(id==='roofing'){if(sec.slope)rate*=1.15;if(sec.tearout)rate+=85;}
+  else if(sec.tearout)rate+=2;
+  return r2((sec.qty||0)*rate);
+}
+function svcTotal(id){
+  const st=getSt(id);if(!st)return 0;
+  const sc=(st.sections||[]).reduce((s,sec)=>s+secCost(id,sec),0);
+  const dc=(st.defects||[]).reduce((s,d)=>s+(d.repair_cost||0),0);
+  const ri=(st.repairItems||[]).reduce((s,r)=>s+(r.qty||1)*(r.rate||0),0);
+  const labor=st.laborCost||0;
+  return r2(sc+dc+ri+labor);
+}
+function renderSections(){
+  const id=getSvc();const st=getSt(id);const def=getDef(id);if(!def||!st)return;
+  const el=$('secList');if(!el)return;
+  if(!(st.sections||[]).length){el.innerHTML='<div style="padding:14px;text-align:center;color:var(--m2);font-size:13px">No areas yet — tap Add above</div>';updateSecSum();return;}
+  const def2=getDef(id);
+  const matOpts=(def.materials||[]).map(m=>`<option value="${m.id}">${m.l}${m.r?' ($'+m.r+')':''}</option>`).join('');
+  el.innerHTML=st.sections.map(sec=>{
+    const mat=(def.materials||[]).find(m=>m.id===sec.matId);
+    const cost=secCost(id,sec);
+    const sId=JSON.stringify(sec.id);
+    const meta=[(sec.qty||0).toLocaleString()+' '+def.unit,mat?mat.l:''].filter(Boolean).join(' · ');
+    return `<div class="sec-card${sec.open?' active':''}">
+      <div class="sc-hd" onclick="togSec('${id}',${sId})">
+        <div><div class="sc-nm">${sec.name}</div><div class="sc-meta">${meta}</div></div>
+        <div class="sc-cost">${money(cost)}</div>
+      </div>
+      <div class="sc-bd${sec.open?' open':''}">
+        <div class="sc-row">
+          <div class="f"><label>Area Name</label><input value="${(sec.name||'').replace(/"/g,'&quot;')}" oninput="updSec('${id}',${sId},'name',this.value)"/></div>
+          <div class="f"><label>${def.unit==='lf'?'Linear Feet':def.unit==='sqft'?'Sq Ft':def.unit}</label><input type="number" value="${sec.qty||0}" min="0" step="any" oninput="updSec('${id}',${sId},'qty',this.value)"/></div>
+        </div>
+        <div class="f"><label>Material</label><select onchange="updSec('${id}',${sId},'matId',this.value)">${matOpts.replace('value="'+sec.matId+'"','value="'+sec.matId+'" selected')}</select></div>
+        ${id==='fence'?`<div class="sc-row"><div class="f"><label>Height</label><select onchange="updSec('${id}',${sId},'height',this.value)">${['4','5','6','8','10'].map(h=>`<option value="${h}"${sec.height===h?' selected':''}>${h} ft</option>`).join('')}</select></div><div class="f"><label>Gates</label><input type="number" value="${sec.gates||0}" min="0" oninput="updSec('${id}',${sId},'gates',this.value)"/></div></div>`:''}
+        ${def.hasTearout||id==='fence'||id==='roofing'||id==='deck'||id==='driveways'?`<div class="tog-row"><div><div class="tog-l">🧱 Tear-out / demolition</div><div class="tog-s">${id==='roofing'?'+$85/sq':'+$2–3/unit'}</div></div><button class="tog${sec.tearout?' on':''}" onclick="updSec('${id}',${sId},'tearout',${!sec.tearout})"></button></div>`:''}
+        ${id==='fence'||id==='roofing'?`<div class="tog-row"><div><div class="tog-l">📐 ${id==='roofing'?'Steep slope':'Slope/grade'}</div><div class="tog-s">${id==='roofing'?'+15%':'+$4/lf'}</div></div><button class="tog${sec.slope?' on':''}" onclick="updSec('${id}',${sId},'slope',${!sec.slope})"></button></div>`:''}
+        <button class="del-btn" onclick="delSec('${id}',${sId})">🗑 Remove Area</button>
+      </div>
+    </div>`;
+  }).join('');
+  updateSecSum();recalc();
+}
+function togSec(svcId,secId){const st=getSt(svcId);if(!st)return;const s=(st.sections||[]).find(x=>x.id===secId);if(s){s.open=!s.open;renderSections();}}
+function updSec(svcId,secId,key,val){
+  const st=getSt(svcId);if(!st)return;
+  const s=(st.sections||[]).find(x=>x.id===secId);if(!s)return;
+  if(['qty','gates'].includes(key))s[key]=parseFloat(val)||0;
+  else if(['tearout','slope'].includes(key))s[key]=val===true||val==='true';
+  else s[key]=val;
+  renderSections();
+}
+function delSec(svcId,secId){const st=getSt(svcId);if(!st)return;st.sections=(st.sections||[]).filter(x=>x.id!==secId);renderSections();}
+function updateSecSum(){
+  const id=getSvc();const st=getSt(id);const def=getDef(id);if(!def||!st)return;
+  const el=$('secSummary');if(!el)return;
+  if(!(st.sections||[]).length){el.innerHTML='';return;}
+  const totalQty=(st.sections||[]).reduce((s,sec)=>s+(sec.qty||0),0);
+  const totalCost=(st.sections||[]).reduce((s,sec)=>s+secCost(id,sec),0);
+  el.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="padding:10px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;text-align:center"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--a)">${totalQty.toLocaleString()}</div><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--m2)">${def.unit.toUpperCase()}</div></div><div style="padding:10px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;text-align:center"><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--a)">${money(totalCost)}</div><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--m2)">SUBTOTAL</div></div></div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   STEP 3: MAP
+══════════════════════════════════════════════════════ */
+function renderMapStep(){
+  const id=S.selSvcs.find(s=>MAP_SVCS.has(s));if(!id)return;
+  const def=getDef(id);const st=getSt(id);
+  $('lfUnit').textContent=' '+def.unit;
+  $('lfNum').textContent=(st.totalFt||0).toLocaleString();
+  $('manLF').value=st.totalFt>0?st.totalFt:'';
+  updateSegList();
+  setTimeout(()=>{
+    if(window._gmap)google.maps.event.trigger(window._gmap,'resize');
+    const addr=$('jAddr').value;if(addr&&$('mapQ')&&!$('mapQ').value)$('mapQ').value=addr;
+  },200);
+}
+function initMap(){
+  gmap=new google.maps.Map($('gmap'),{center:{lat:33.16,lng:-96.89},zoom:18,mapTypeId:'satellite',disableDefaultUI:false,zoomControl:true,mapTypeControl:false,streetViewControl:false,fullscreenControl:false});
+  window._gmap=gmap;
+  drawingMgr=new google.maps.drawing.DrawingManager({drawingMode:null,drawingControl:false,polylineOptions:{strokeColor:'#6d28d9',strokeWeight:4.5,strokeOpacity:.9,clickable:false}});
+  drawingMgr.setMap(gmap);
+  google.maps.event.addListener(drawingMgr,'polylinecomplete',polyDone);
+  // Places autocomplete on address field
+  const inp=$('jAddr');
+  if(inp&&window.google&&google.maps.places&&!placesAC){
+    placesAC=new google.maps.places.Autocomplete(inp,{componentRestrictions:{country:'us'},fields:['formatted_address','geometry'],types:['address']});
+    placesAC.addListener('place_changed',()=>{
+      const pl=placesAC.getPlace();if(!pl.geometry)return;
+      const addr=pl.formatted_address||inp.value;inp.value=addr;
+      if($('mapQ'))$('mapQ').value=addr;
+      gmap.setCenter(pl.geometry.location);gmap.setZoom(19);
+      new google.maps.Marker({position:pl.geometry.location,map:gmap,title:addr});
+    });
+  }
+}
+function polyDone(poly){
+  const id=S.selSvcs.find(s=>MAP_SVCS.has(s));if(!id)return;
+  const st=getSt(id);const def=getDef(id);if(!st||!def)return;
+  const path=poly.getPath();let dist=0;
+  for(let i=1;i<path.getLength();i++)dist+=google.maps.geometry.spherical.computeDistanceBetween(path.getAt(i-1),path.getAt(i));
+  const ft=Math.round(dist*3.28084);
+  st.segCnt=(st.segCnt||0)+1;
+  (st.segments=st.segments||[]).push({id:st.segCnt,ft,poly});
+  drawnPolylines.push(poly);
+  drawingMgr.setDrawingMode(null);
+  // Auto-apply
+  const tot=(st.segments||[]).reduce((s,seg)=>s+seg.ft,0);st.totalFt=tot;
+  $('lfNum').textContent=tot.toLocaleString();
+  $('manLF').value=tot;
+  updateSegList();recalc();
+}
+function updateSegList(){
+  const id=S.selSvcs.find(s=>MAP_SVCS.has(s));const st=getSt(id);const def=getDef(id);
+  if(!st||!def)return;
+  $('segList').innerHTML=(st.segments||[]).map(seg=>`<div class="seg-item"><span>Seg ${seg.id} · ${seg.ft.toLocaleString()} ${def.unit}</span><button class="seg-del" onclick="delSeg(${seg.id})">✕</button></div>`).join('');
+}
+function mapDraw(){drawingMgr.setMap(gmap);drawingMgr.setDrawingMode(google.maps.drawing.OverlayType.POLYLINE);}
+function mapPan(){drawingMgr.setDrawingMode(null);}
+function mapClear(){
+  const id=S.selSvcs.find(s=>MAP_SVCS.has(s));const st=getSt(id);if(!st)return;
+  (st.segments||[]).forEach(s=>{try{s.poly&&s.poly.setMap(null);}catch(e){}});
+  drawnPolylines.forEach(p=>{try{p.setMap(null);}catch(e){}});
+  drawnPolylines=[];st.segments=[];st.segCnt=0;st.totalFt=0;
+  $('lfNum').textContent='0';$('manLF').value='';$('segList').innerHTML='';recalc();
+}
+function geocodeMap(){
+  const q=($('mapQ').value||'').trim();if(!q||!window.google)return;
+  new google.maps.Geocoder().geocode({address:q,componentRestrictions:{country:'US'}},(res,status)=>{
+    if(status==='OK'&&res[0]){gmap.setCenter(res[0].geometry.location);gmap.setZoom(19);new google.maps.Marker({position:res[0].geometry.location,map:gmap,title:q});}
+  });
+}
+function onManLF(v){
+  const id=S.selSvcs.find(s=>MAP_SVCS.has(s));const st=getSt(id);if(!st)return;
+  st.totalFt=parseFloat(v)||0;$('lfNum').textContent=st.totalFt.toLocaleString();recalc();
+}
+function delSeg(segId){
+  const id=S.selSvcs.find(s=>MAP_SVCS.has(s));const st=getSt(id);if(!st)return;
+  const seg=(st.segments||[]).find(s=>s.id===segId);
+  if(seg?.poly){try{seg.poly.setMap(null);}catch(e){}}
+  drawnPolylines=drawnPolylines.filter(p=>p!==seg?.poly);
+  st.segments=(st.segments||[]).filter(s=>s.id!==segId);
+  const tot=(st.segments||[]).reduce((s,seg)=>s+seg.ft,0);st.totalFt=tot;
+  $('lfNum').textContent=tot.toLocaleString();$('manLF').value=tot>0?tot:'';
+  updateSegList();recalc();
+}
+
+/* ═══════════════════════════════════════════════════════
+   STEP 4: PHOTOS
+══════════════════════════════════════════════════════ */
+function renderPhotosStep(){
+  const id=getSvc();if(!id)return;
+  const def=getDef(id);const st=getSt(id);
+  S.activePhotoIdx=-1;S._bg=null;
+  if($('cvWrap'))$('cvWrap').style.display='none';
+  if(canvas&&ctx)ctx.clearRect(0,0,canvas.width,canvas.height);
+  buildDSel(id);
+  renderPhotoGrid();renderDefects();updatePhotoStatus();
+  $('aiBar').className='ai-bar';
+  // Upsells
+  renderUpsells(id,st);
+}
+function addPhotos(e){
+  const id=getSvc();const st=getSt(id);if(!st)return;
+  st.photos=st.photos||[];
+  const rem=20-st.photos.length;if(rem<=0){alert('Maximum 20 photos per service.');e.target.value='';return;}
+  const files=Array.from(e.target.files||[]).slice(0,rem);
+  const firstIdx=st.photos.length;let done=0;
+  files.forEach(f=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const img=new Image();
+      img.onload=()=>{
+        const mw=1200,sc=Math.min(1,mw/img.naturalWidth);
+        const ac=document.createElement('canvas');
+        ac.width=Math.round(img.naturalWidth*sc);ac.height=Math.round(img.naturalHeight*sc);
+        ac.getContext('2d').drawImage(img,0,0,ac.width,ac.height);
+        const comp=ac.toDataURL('image/jpeg',0.82);
+        st.photos.push({dataUrl:comp,b64:comp.split(',')[1],mime:'image/jpeg',annos:[]});
+        done++;
+        if(done===files.length){
+          renderPhotoGrid();
+          if(S.activePhotoIdx<0)selectPhoto(firstIdx); // auto-display first photo
+          else updatePhotoStatus();
+        }
+      };img.src=ev.target.result;
+    };reader.readAsDataURL(f);
+  });
+  e.target.value='';
+}
+function updatePhotoStatus(){
+  const id=getSvc();const st=getSt(id);
+  const n=(st&&st.photos||[]).length;
+  $('phCount').textContent=`${n} / 20`;
+  const aBtn=$('analyzeBtn'),txt=$('piTxt'),aaBtn=$('analyzeAllBtn');
+  if(!n){txt.textContent='📷 Add photos to inspect';if(aBtn)aBtn.style.display='none';}
+  else if(S.activePhotoIdx>=0){txt.textContent=`📷 Photo ${S.activePhotoIdx+1} of ${n} — tap Analyze`;if(aBtn)aBtn.style.display='block';}
+  else{txt.textContent=`📷 ${n} photo${n>1?'s':''} — tap thumbnail to view`;if(aBtn)aBtn.style.display='none';}
+  if(aaBtn)aaBtn.className='analyze-all-btn'+(n>1?' show':'');
+}
+function renderPhotoGrid(){
+  const id=getSvc();const st=getSt(id);
+  const photos=(st&&st.photos)||[];
+  const grid=$('phGrid');if(!grid)return;
+  grid.innerHTML=photos.map((ph,i)=>`<div class="ph-thumb${i===S.activePhotoIdx?' active':''}" onclick="selectPhoto(${i})"><img src="${ph.dataUrl}" loading="lazy"/><button class="ph-del" onclick="event.stopPropagation();removePhoto(${i})">✕</button></div>`).join('');
+}
+function selectPhoto(idx){
+  const id=getSvc();const st=getSt(id);if(!st)return;
+  const ph=(st.photos||[])[idx];if(!ph)return;
+  S.activePhotoIdx=idx;renderPhotoGrid();
+  const wrap=$('cvWrap');wrap.style.display='block';
+  if(!canvas)initCanvas();
+  const img=new Image();
+  img.onload=()=>{
+    const ww=wrap.clientWidth||Math.min(window.innerWidth-28,402);
+    const sc=Math.min(1,ww/img.naturalWidth);
+    canvas.width=Math.round(img.naturalWidth*sc);canvas.height=Math.round(img.naturalHeight*sc);
+    S._bg=img;redraw();
+    wrap.scrollIntoView({behavior:'smooth',block:'nearest'});
+  };img.src=ph.dataUrl;
+  updatePhotoStatus();
+}
+function deleteActivePhoto(){
+  const id=getSvc();const st=getSt(id);if(!st||S.activePhotoIdx<0)return;
+  if(!confirm('Remove?'))return;
+  (st.photos||[]).splice(S.activePhotoIdx,1);
+  S.activePhotoIdx=-1;S._bg=null;
+  $('cvWrap').style.display='none';
+  if(canvas&&ctx)ctx.clearRect(0,0,canvas.width,canvas.height);
+  renderPhotoGrid();updatePhotoStatus();
+}
+function removePhoto(idx){
+  const id=getSvc();const st=getSt(id);if(!st)return;
+  (st.photos||[]).splice(idx,1);
+  if(S.activePhotoIdx===idx){S.activePhotoIdx=-1;S._bg=null;$('cvWrap').style.display='none';if(canvas&&ctx)ctx.clearRect(0,0,canvas.width,canvas.height);}
+  else if(S.activePhotoIdx>idx)S.activePhotoIdx--;
+  renderPhotoGrid();updatePhotoStatus();
+}
+
+/* ═══════════════════════════════════════════════════════
+   CANVAS
+══════════════════════════════════════════════════════ */
+function initCanvas(){
+  canvas=$('cv');ctx=canvas.getContext('2d');
+  function gp(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
+  canvas.addEventListener('mousedown',e=>{
+    if(S.activePhotoIdx<0)return;const p=gp(e);
+    const hit=hitTest(p);
+    if(hit>=0&&!S.placing){S.dragIdx=hit;const a=getAnnos()[hit];S.dragOffX=p.x-(a.sx+a.ex)/2;S.dragOffY=p.y-(a.sy+a.ey)/2;e.preventDefault();return;}
+    S.drawing=true;S.sx=p.x;S.sy=p.y;
+  });
+  canvas.addEventListener('mousemove',e=>{
+    const p=gp(e);
+    if(S.dragIdx>=0){const a=getAnnos()[S.dragIdx];const w=(a.ex-a.sx)/2,h=(a.ey-a.sy)/2;const nx=p.x-S.dragOffX,ny=p.y-S.dragOffY;a.sx=nx-w;a.sy=ny-h;a.ex=nx+w;a.ey=ny+h;redraw();return;}
+    if(!S.drawing)return;redraw();drawSh({type:S.drawTool,clr:S.drawColor,sx:S.sx,sy:S.sy,ex:p.x,ey:p.y});
+  });
+  canvas.addEventListener('mouseup',e=>{
+    if(S.dragIdx>=0){S.dragIdx=-1;redraw();return;}
+    if(!S.drawing)return;S.drawing=false;
+    const p=gp(e);if(Math.hypot(p.x-S.sx,p.y-S.sy)<6)return;
+    const anno={type:S.drawTool,clr:S.drawColor,sx:S.sx,sy:S.sy,ex:p.x,ey:p.y,lbl:'',cost:0,emoji:''};
+    if(S.placing&&S.placingDef){
+      anno.lbl=S.placingDef.name;anno.cost=S.placingDef.cost;anno.clr='#ef4444';
+      getAnnos().push(anno);redraw();addDefect(anno.lbl,anno.cost,'medium','','🔧');stopPlacing();
+    }else{S.pending=anno;openCust();}
+  });
+  canvas.addEventListener('dblclick',e=>{if(S.activePhotoIdx<0)return;const hit=hitTest(gp(e));if(hit>=0)removeAnnoAt(hit);});
+  let lTap=0,lTapA=-1;
+  function mkT(t){return function(e){e.preventDefault();const ch=(t==='mouseup'?e.changedTouches:e.touches)[0];canvas.dispatchEvent(new MouseEvent(t,{clientX:ch.clientX,clientY:ch.clientY,bubbles:true}));};}
+  canvas.addEventListener('touchstart',mkT('mousedown'),{passive:false});
+  canvas.addEventListener('touchmove',mkT('mousemove'),{passive:false});
+  canvas.addEventListener('touchend',e=>{
+    e.preventDefault();const t=e.changedTouches[0];
+    const r=canvas.getBoundingClientRect();const p={x:(t.clientX-r.left)*canvas.width/r.width,y:(t.clientY-r.top)*canvas.height/r.height};
+    const hit=hitTest(p);const now=Date.now();
+    if(hit>=0&&hit===lTapA&&now-lTap<400){removeAnnoAt(hit);lTapA=-1;lTap=0;}
+    else{lTapA=hit;lTap=now;}
+    canvas.dispatchEvent(new MouseEvent('mouseup',{clientX:t.clientX,clientY:t.clientY,bubbles:true}));
+  },{passive:false});
+}
+function getAnnos(){
+  const id=getSvc();const st=getSt(id);
+  if(!st||S.activePhotoIdx<0||(st.photos||[]).length<=S.activePhotoIdx)return[];
+  st.photos[S.activePhotoIdx].annos=st.photos[S.activePhotoIdx].annos||[];
+  return st.photos[S.activePhotoIdx].annos;
+}
+function hitTest(p){
+  const annos=getAnnos();
+  for(let i=annos.length-1;i>=0;i--){const a=annos[i];const cx=(a.sx+a.ex)/2,cy=(a.sy+a.ey)/2;if(Math.hypot(p.x-cx,p.y-cy)<Math.max(Math.abs(a.ex-a.sx)/2+14,26))return i;}
+  return -1;
+}
+function removeAnnoAt(idx){
+  const annos=getAnnos();const nm=annos[idx]?.lbl;annos.splice(idx,1);
+  if(nm){const st=curSt();if(st)st.defects=(st.defects||[]).filter(d=>d.name!==nm);}
+  renderDefects();recalc();redraw();
+}
+function redraw(){
+  if(!canvas)return;ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(S._bg)ctx.drawImage(S._bg,0,0,canvas.width,canvas.height);
+  getAnnos().forEach(a=>drawSh(a));
+}
+function drawSh(a){
+  ctx.save();ctx.strokeStyle=a.clr||'#ef4444';ctx.lineWidth=2.5;ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=6;
+  if(a.type==='circle'){const rx=Math.max(Math.abs(a.ex-a.sx)/2,5),ry=Math.max(Math.abs(a.ey-a.sy)/2,5);const cx=(a.sx+a.ex)/2,cy=(a.sy+a.ey)/2;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();if(a.lbl){ctx.shadowBlur=0;drawLabel(cx,cy+ry+4,a.emoji||'',a.lbl,a.clr);}}
+  else if(a.type==='rect'){ctx.strokeRect(a.sx,a.sy,a.ex-a.sx,a.ey-a.sy);if(a.lbl){ctx.shadowBlur=0;drawLabel(a.sx,a.sy-22,a.emoji||'',a.lbl,a.clr,true);}}
+  else if(a.type==='arrow'){const ang=Math.atan2(a.ey-a.sy,a.ex-a.sx);ctx.beginPath();ctx.moveTo(a.sx,a.sy);ctx.lineTo(a.ex,a.ey);ctx.stroke();ctx.shadowBlur=0;const h=12;ctx.beginPath();ctx.moveTo(a.ex,a.ey);ctx.lineTo(a.ex-h*Math.cos(ang-.4),a.ey-h*Math.sin(ang-.4));ctx.moveTo(a.ex,a.ey);ctx.lineTo(a.ex-h*Math.cos(ang+.4),a.ey-h*Math.sin(ang+.4));ctx.stroke();if(a.lbl){ctx.shadowBlur=0;drawLabel(a.ex+8,a.ey-8,a.emoji||'',a.lbl,a.clr,true);}}
+  ctx.restore();
+}
+// Small compact label instead of big boxes
+function drawLabel(x,y,emoji,name,clr,topLeft=false){
+  const txt=(emoji?emoji+' ':'')+name;
+  ctx.font='bold 11px DM Sans,system-ui,sans-serif';
+  const tw=ctx.measureText(txt).width+12;
+  if(!topLeft)x-=tw/2;
+  x=Math.max(2,Math.min(canvas.width-tw-2,x));
+  y=Math.max(18,Math.min(canvas.height-4,y));
+  // Small pill label
+  ctx.fillStyle='rgba(0,0,0,.72)';
+  if(ctx.roundRect)ctx.roundRect(x,y-14,tw,18,4);else ctx.rect(x,y-14,tw,18);
+  ctx.fill();
+  ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(txt,x+6,y-5);
+}
+function setDT(t){
+  S.drawTool=t;S.drawColor={circle:'#ef4444',arrow:'#3b82f6',rect:'#f59e0b'}[t]||'#ef4444';
+  ['c','a','r'].forEach(id=>{const e=$('dt-'+id);if(e)e.classList.toggle('on',id===t[0]);});
+}
+function undoAnno(){getAnnos().pop();redraw();}
+function clearAnnos(){getAnnos().length=0;const st=curSt();if(st){st.defects=[];renderDefects();recalc();}redraw();}
+function stopPlacing(){S.placing=false;S.placingDef=null;$('drawHint').style.display='none';}
+
+/* ═══════════════════════════════════════════════════════
+   DEFECT DROPDOWN
+══════════════════════════════════════════════════════ */
+function buildDSel(id){
+  const def=getDef(id);if(!def)return;
+  const sel=$('dSel');if(!sel)return;
+  sel.innerHTML='<option value="">✓ — Defect type —</option>';
+  (def.defects||[]).forEach(d=>{
+    const idx=d.lastIndexOf('|');const label=d.substring(0,idx);const cost=+d.substring(idx+1);
+    const opt=document.createElement('option');opt.value=d;
+    opt.textContent=label==='✏️ Custom Issue'?'✏️ Custom Issue…':label;
+    sel.appendChild(opt);
+  });
+  sel.value='';$('dCost').value='';
+  if($('markBtn'))$('markBtn').className='mark-btn';
+}
+function onDSel(){
+  const v=$('dSel').value;
+  if(!v){if($('markBtn'))$('markBtn').className='mark-btn';$('dCost').value='';return;}
+  const idx=v.lastIndexOf('|');const label=v.substring(0,idx);const cost=+v.substring(idx+1);
+  $('dCost').value=label==='✏️ Custom Issue'?'':cost||'';
+  if($('markBtn'))$('markBtn').className='mark-btn show';
+}
+function startMark(){
+  const v=$('dSel').value;if(!v)return;
+  const idx=v.lastIndexOf('|');const label=v.substring(0,idx);
+  if(label==='✏️ Custom Issue'){
+    $('custNm').value='';$('custCost').value=$('dCost').value||'';
+    $('custSov').classList.add('show');setTimeout(()=>$('custNm').focus(),80);return;
+  }
+  const cost=+$('dCost').value||(+v.substring(idx+1))||0;
+  if(S.activePhotoIdx<0){addDefect(label,cost,'medium','','🔧');return;}
+  S.placingDef={name:label,cost};S.placing=true;$('drawHint').style.display='block';
+}
+
+/* ═══════════════════════════════════════════════════════
+   DEFECTS
+══════════════════════════════════════════════════════ */
+function addDefect(name,cost,sev,desc,emoji,xp,yp){
+  const st=curSt();if(!st)return;st.defects=st.defects||[];
+  const ex=st.defects.find(d=>d.name===name);
+  if(ex){if(cost!=null)ex.repair_cost=+cost;renderDefects();recalc();return;}
+  st.defects.push({name,repair_cost:+cost||0,severity:sev||'medium',description:desc||'',emoji:emoji||'🔧',x_pct:xp??null,y_pct:yp??null});
+  renderDefects();recalc();
+}
+function delDefect(idx){
+  const id=getSvc();const st=getSt(id);if(!st)return;
+  const nm=(st.defects||[])[idx]?.name;if(!nm)return;
+  st.defects.splice(idx,1);
+  const annos=getAnnos();const ai=annos.findIndex(a=>a.lbl===nm);if(ai>=0)annos.splice(ai,1);
+  renderDefects();recalc();redraw();
+}
+function updDefCost(idx,v){const st=curSt();if(!st||(st.defects||[])[idx]===undefined)return;st.defects[idx].repair_cost=+v||0;recalc();}
+function renderDefects(){
+  const id=getSvc();const st=getSt(id);const defs=(st&&st.defects)||[];
+  const n=defs.length;
+  if($('issCnt'))$('issCnt').textContent=n;
+  if(!n){if($('issEmpty'))$('issEmpty').style.display='flex';if($('issList'))$('issList').innerHTML='';return;}
+  if($('issEmpty'))$('issEmpty').style.display='none';
+  if($('issList'))$('issList').innerHTML=defs.map((d,i)=>`<div class="d-row">
+    <div class="d-em">${d.emoji||'🔧'}</div>
+    <div class="d-nm">${d.name}</div>
+    <div class="d-cw"><span>$</span><input class="d-ci" type="number" value="${d.repair_cost||0}" onchange="updDefCost(${i},this.value)" onclick="event.stopPropagation()"/></div>
+    <button class="d-del" onclick="delDefect(${i})">✕</button>
+  </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════
+   UPSELLS
+══════════════════════════════════════════════════════ */
+function renderUpsells(id,st){
+  const def=getDef(id);const area=$('upsellArea');if(!area||!def)return;
+  const upsells=def.upsells||[];
+  if(!upsells.length){area.innerHTML='';return;}
+  area.innerHTML=`<div class="upsell-card" style="margin:0 14px 11px">
+    <div class="upsell-t">💡 Suggested Upsells</div>
+    ${upsells.map((u,i)=>`<div class="upsell-item">
+      <div style="font-size:12px;color:rgba(255,255,255,.75)">${u}</div>
+      <button class="ui-add-btn" onclick="addUpsellNote(${i},'${id}')">Note</button>
+    </div>`).join('')}
+  </div>`;
+  // Check for trigger upsells (garage door, hvac)
+  if(id==='doors'&&(st&&st.defects||[]).some(d=>/spring|track|cable|opener/i.test(d.name))){
+    area.innerHTML+='<div class="upsell-card" style="margin:0 14px 11px;border-color:rgba(251,191,36,.3);background:#1a1400"><div class="upsell-t" style="color:#fbbf24">⚠️ Trigger: Spring/Track Detected</div><div style="font-size:12px;color:rgba(255,255,255,.7);margin-bottom:9px">Opener upgrade may be needed. Add to quote?</div><div class="upsell-item"><div style="font-size:12px;color:rgba(255,255,255,.75)">Belt Drive Opener Install — $450–$700</div><button class="ui-add-btn" onclick="quickAddDef(\'Belt Drive Opener Install\',575)">+ Add $575</button></div></div>';
+  }
+  if(id==='hvac'&&svcTotal(id)>1500){
+    area.innerHTML+='<div class="upsell-card" style="margin:0 14px 11px;border-color:rgba(251,191,36,.3);background:#1a1400"><div class="upsell-t" style="color:#fbbf24">⚠️ High Repair Cost</div><div style="font-size:12px;color:rgba(255,255,255,.7)">Repair exceeds $1,500 — full replacement may be more efficient long-term.</div></div>';
+  }
+}
+function addUpsellNote(i,id){const def=getDef(id);if(!def)return;const u=def.upsells?.[i];if(!u)alert('Note: '+u);}
+function quickAddDef(name,cost){addDefect(name,cost,'medium','Upsell recommendation','💡');}
+
+/* ═══════════════════════════════════════════════════════
+   CUSTOM ISSUE
+══════════════════════════════════════════════════════ */
+function openCust(){$('custNm').value='';$('custCost').value='';$('custSov').classList.add('show');setTimeout(()=>$('custNm').focus(),80);}
+function closeCust(){$('custSov').classList.remove('show');S.pending=null;}
+function confirmCust(){
+  const nm=$('custNm').value.trim();const cost=+$('custCost').value||0;
+  if(!nm){closeCust();return;}
+  if(S.pending){
+    const cols=['#ef4444','#f59e0b','#3b82f6','#22c55e','#a855f7'];
+    S.pending.lbl=nm;S.pending.cost=cost;S.pending.emoji='🔧';
+    S.pending.clr=cols[getAnnos().length%cols.length];
+    getAnnos().push(S.pending);S.pending=null;redraw();
+  }
+  addDefect(nm,cost,'medium','Custom issue','🔧');closeCust();
+}
+
+/* ═══════════════════════════════════════════════════════
+   AI — SINGLE + BATCH (PARALLEL)
+══════════════════════════════════════════════════════ */
+function getKey(){
+  return(localStorage.getItem('ps_key')||localStorage.getItem('fs_key')||'')
+    .replace(/\s/g,'').replace(/\u25CF/g,'').replace(/[^\x21-\x7E]/g,'');
+}
+
+async function analyzeOne(ph,def,notes){
+  const prompt=`You are an expert ${def.n} contractor inspecting a job site photo.
+Find ALL visible defects, damage, or needed repairs in this image.
+RESPOND ONLY with raw JSON. No text before or after. No markdown. No code blocks.
+{"service_type":"${def.n}","condition_score":7.5,"defects":[{"name":"Defect Name","severity":"high","description":"One sentence.","repair_cost":250,"emoji":"🔧","confidence":0.92,"x_pct":0.45,"y_pct":0.40}],"summary":"One sentence professional condition summary."}
+Contractor notes: ${notes||'none'}`;
+  const resp=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:MODEL,max_tokens:1500,system:'You are a field inspection API. Output ONLY valid raw JSON. Nothing else.',messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:ph.mime,data:ph.b64}},{type:'text',text:prompt}]}]})
+  });
+  if(!resp.ok){const ej=await resp.json().catch(()=>({}));throw new Error(ej.error?.message||'HTTP '+resp.status);}
+  const data=await resp.json();
+  if(!data.content?.length)throw new Error('Empty response from API');
+  let raw=data.content.map(x=>x.text||'').join('').trim().replace(/```json|```/g,'').trim();
+  const j1=raw.indexOf('{'),j2=raw.lastIndexOf('}');
+  if(j1<0)throw new Error('No JSON found in response');
+  return JSON.parse(raw.slice(j1,j2+1).replace(/,\s*}/g,'}').replace(/,\s*]/g,']').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,' '));
+}
+
+async function runAI(batchAll){
+  const key=getKey();
+  if(!key){openSettings();return;}
+  const id=getSvc();const st=getSt(id);const def=getDef(id);if(!st||!def)return;
+  const photos=st.photos||[];
+  const b=$('aiBar');const notes=$('jobNotes')?.value||'';
+  if(!photos.length){b.className='ai-bar warn';b.textContent='⚠️ Add at least one photo first.';return;}
+
+  if(batchAll){
+    // ── PARALLEL BATCH (Promise.allSettled) ──
+    const total=photos.length;let done=0;
+    b.className='ai-bar loading';
+    b.innerHTML=`<div style="font-weight:700">🤖 Sending all ${total} photos simultaneously…</div><div class="ai-prog"><div class="ai-prog-b"></div></div><div id="bProg" style="font-size:11px;margin-top:3px">0 / ${total} analyzed…</div>`;
+    const results=await Promise.allSettled(
+      photos.map((ph,i)=>analyzeOne(ph,def,notes).then(r=>{done++;const bp=$('bProg');if(bp)bp.textContent=done+' / '+total+' analyzed…';return r;}).catch(e=>{done++;const bp=$('bProg');if(bp)bp.textContent=done+' / '+total+' analyzed ('+e.message+')';throw e;}))
+    );
+    const allDefs=[];let errCnt=0;
+    results.forEach(r=>{
+      if(r.status==='fulfilled'){
+        (r.value.defects||[]).forEach(d=>{
+          if((d.confidence||0)<AI_THRESHOLD)return; // 85%+ only
+          const ex=allDefs.find(x=>x.name===d.name);
+          if(!ex)allDefs.push(d);
+          else if((d.confidence||0)>(ex.confidence||0))Object.assign(ex,d);
+        });
+      }else errCnt++;
+    });
+    if(!allDefs.length){
+      b.className='ai-bar '+(errCnt===total?'err':'done');
+      b.textContent=errCnt===total?`❌ All ${total} photos failed — check API key in ⚙️`:`✅ Analyzed ${total} photos — no defects above 85% confidence found. Looks clean!`;
+      return;
+    }
+    const summary=`Analyzed ${total} photos simultaneously. Found ${allDefs.length} unique issue${allDefs.length!==1?'s':''} at 85%+ confidence.${errCnt?' ('+errCnt+' photo failed)':''}`;
+    pendingAI={defects:allDefs,summary};
+    b.className='ai-bar done';
+    b.innerHTML=`✅ Analyzed <strong>all ${total} photos</strong> · <strong>${allDefs.length} issues at 85%+ confidence</strong> — review below`;
+    showAIReview(pendingAI);
+  }else{
+    // ── SINGLE PHOTO ──
+    const photoIdx=S.activePhotoIdx>=0?S.activePhotoIdx:0;
+    const ph=photos[photoIdx];
+    b.className='ai-bar loading';
+    b.innerHTML=`<div style="font-weight:700">🤖 Analyzing photo ${photoIdx+1} of ${photos.length}…</div><div class="ai-prog"><div class="ai-prog-b"></div></div><div style="font-size:11px;margin-top:3px">Finding ${def.n.toLowerCase()} defects at 85%+ confidence…</div>`;
+    try{
+      const result=await analyzeOne(ph,def,notes);
+      // Filter to 85%+ only
+      result.defects=(result.defects||[]).filter(d=>(d.confidence||0)>=AI_THRESHOLD);
+      pendingAI=result;
+      b.className='ai-bar done';
+      b.innerHTML=`✅ Found <strong>${result.defects.length} issue${result.defects.length!==1?'s':''} at 85%+ confidence</strong> — review below${result.defects.length===0?' (looks clean!)':''}`;
+      if(result.defects.length>0)showAIReview(result);
+    }catch(err){
+      b.className='ai-bar err';
+      b.innerHTML=`❌ ${err.message}<br/><small>• Verify key starts with sk-ant- and is 100+ chars<br/>• Tap ⚙️ Settings to re-enter key</small>`;
+      console.error('AI error:',err);
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   AI REVIEW SHEET
+══════════════════════════════════════════════════════ */
+function showAIReview(p){
+  if(!p||!p.defects)return;
+  $('rvSum').textContent=p.summary||'';
+  const defs=(p.defects||[]).filter(d=>(d.confidence||0)>=AI_THRESHOLD).sort((a,b)=>(b.confidence||0)-(a.confidence||0));
+  if(!defs.length){$('rvBody').innerHTML='<div class="d-empty">✅ No defects above 85% confidence — looks clean!</div>';$('rvOv').classList.add('show');return;}
+  let html='';
+  defs.forEach((d,i)=>{html+=rvItem(d,i);});
+  $('rvBody').innerHTML=html;
+  updateRvCnt();
+  $('rvOv').classList.add('show');
+}
+function rvItem(d,idx){
+  const c=d.confidence||0,cp=Math.round(c*100);
+  const cc=c>=0.9?'#16a34a':c>=0.85?'#d97706':'#dc2626';
+  const sc=d.severity==='high'?'sv-h':d.severity==='medium'?'sv-m':'sv-l';
+  return`<div class="rv-item" id="rvi-${idx}" onclick="toggleRv(${idx})">
+    <div class="rv-chk" id="rvchk-${idx}"></div>
+    <div style="font-size:17px;flex-shrink:0">${d.emoji||'🔧'}</div>
+    <div class="rv-info">
+      <div class="rv-nm">${d.name}</div>
+      <div class="rv-desc">${d.description||''}</div>
+      <div class="rv-conf-row"><div class="rv-cb"><div class="rv-cf" style="width:${cp}%;background:${cc}"></div></div><span class="rv-pct">${cp}%</span><span class="rv-sev ${sc}">${d.severity||'med'}</span></div>
+    </div>
+    <div class="rv-cost-col" onclick="event.stopPropagation()">
+      <div class="rv-cost-lbl">Fix cost $</div>
+      <input class="rv-ci" type="number" id="rvcost-${idx}" value="${d.repair_cost||0}"/>
+    </div>
+  </div>`;
+}
+const CHK='<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function toggleRv(idx){const item=$('rvi-'+idx),chk=$('rvchk-'+idx);const on=item.classList.toggle('chk');chk.innerHTML=on?CHK:'';updateRvCnt();}
+function updateRvCnt(){const n=document.querySelectorAll('.rv-item.chk').length;$('rvCnt').textContent=n+' issue'+(n!==1?'s':'')+' selected';}
+function cancelRv(){$('rvOv').classList.remove('show');pendingAI=null;}
+function approveRv(){
+  if(!pendingAI)return;
+  const defs=(pendingAI.defects||[]).filter(d=>(d.confidence||0)>=AI_THRESHOLD).sort((a,b)=>(b.confidence||0)-(a.confidence||0));
+  document.querySelectorAll('.rv-item').forEach((item,idx)=>{
+    if(!item.classList.contains('chk'))return;
+    const d=defs[idx];if(!d)return;
+    const cost=+($('rvcost-'+idx)?.value||d.repair_cost||0);
+    addDefect(d.name,cost,d.severity,d.description,d.emoji,d.x_pct,d.y_pct);
+  });
+  cancelRv();
+  // Plot AI annotations on current photo
+  placeAIAnnos();
+  const st=curSt();const n=(st&&st.defects||[]).length;
+  $('aiBar').className='ai-bar done';
+  $('aiBar').innerHTML=`✅ ${n} issue${n!==1?'s':''} added — labeled on photo. Keep marking or Analyze next photo.`;
+}
+function placeAIAnnos(){
+  if(!canvas||S.activePhotoIdx<0)return;
+  const cols=['#ef4444','#f59e0b','#3b82f6','#22c55e','#a855f7'];
+  const cw=canvas.width,ch=canvas.height;const st=curSt();if(!st)return;
+  (st.defects||[]).forEach((d,i)=>{
+    const annos=getAnnos();if(annos.find(a=>a.lbl===d.name))return;
+    const col=cols[i%cols.length];
+    let cx=d.x_pct!=null?cw*d.x_pct:cw*.5;let cy=d.y_pct!=null?ch*d.y_pct:ch*.5;
+    const rx=Math.min(45,cw/10),ry=Math.min(30,ch/9);
+    cx=Math.max(rx,Math.min(cw-rx,cx));cy=Math.max(ry,Math.min(ch-ry,cy));
+    annos.push({type:'circle',clr:col,sx:cx-rx,sy:cy-ry,ex:cx+rx,ey:cy+ry,lbl:d.name,cost:d.repair_cost||0,emoji:d.emoji||''});
+  });redraw();
+}
+
+/* ═══════════════════════════════════════════════════════
+   RECALC
+══════════════════════════════════════════════════════ */
+function recalc(){
+  const sub=r2(S.selSvcs.reduce((s,id)=>s+svcTotal(id),0));
+  const markup=(+($('pMarkup')?.value||0))/100;
+  const tax=(+($('pTax')?.value||0))/100;
+  const comMult=+($('pComMult')?.value||1);
+  const permit=+(+($('pPermit')?.value||0));
+  const disc=+(+($('pDisc')?.value||0));
+  const dep=(+($('pDep')?.value||0))/100;
+  const finRate=(+($('pFin')?.value||2.9))/100;
+  const adjSub=r2(sub*comMult);
+  const mkAmt=r2(adjSub*markup);
+  const preTax=r2(Math.max(0,adjSub+mkAmt+permit-disc));
+  const taxAmt=r2(preTax*tax);const total=r2(preTax+taxAmt);
+  const deposit=r2(total*dep);const balance=r2(total-deposit);
+  const monthly=total>0?r2(total*(finRate/12)/(1-Math.pow(1+finRate/12,-36))):0;
+  const totalDefs=S.selSvcs.reduce((s,id)=>{const st=getSt(id);return s+(st&&st.defects?st.defects.length:0);},0);
+  if($('ehSvcs'))$('ehSvcs').textContent=S.selSvcs.length;
+  if($('ehIss'))$('ehIss').textContent=totalDefs;
+  if($('ehTot'))$('ehTot').textContent=money(total);
+  if($('tSub'))$('tSub').textContent=money(adjSub);
+  if($('tMkup'))$('tMkup').textContent=money(mkAmt);
+  if($('tTax'))$('tTax').textContent=money(taxAmt);
+  if($('tDisc'))$('tDisc').textContent=disc>0?'−'+money(disc):'—';
+  if($('tTot'))$('tTot').textContent=money(total);
+  if($('grandDep'))$('grandDep').textContent='Deposit '+money(deposit)+' · Balance '+money(balance);
+  if($('tMo'))$('tMo').textContent=money(monthly)+'/mo';
+  if($('qTotV'))$('qTotV').textContent=money(total);
+  if($('qTotSub'))$('qTotSub').textContent='Deposit '+money(deposit)+' · Balance '+money(balance);
+  if($('qMo'))$('qMo').textContent=money(monthly)+'/mo';
+  const svr=$('svcTots');
+  if(svr&&S.selSvcs.length)svr.innerHTML=S.selSvcs.map(id=>{const def=getDef(id);const tot=svcTotal(id);return`<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--bd)"><div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600"><span style="font-size:18px">${def?def.ico:''}</span>${def?def.n:id}</div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--a)">${money(tot)}</div></div>`;}).join('');
+  else if(svr)svr.innerHTML='<div style="padding:14px;font-size:13px;color:var(--mt);text-align:center">No services yet</div>';
+}
+
+/* ═══════════════════════════════════════════════════════
+   QUOTE BUILD
+══════════════════════════════════════════════════════ */
+function buildQuote(){
+  recalc();
+  const coName=localStorage.getItem('ps_co_name')||'Andrew Mays';
+  const coPhone=localStorage.getItem('ps_co_phone')||'';
+  const acornUrl=localStorage.getItem('ps_acorn_url')||'';
+  const logo=localStorage.getItem('ps_logo');
+  const date=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  $('qNum').textContent='PS-'+(Date.now()+'').slice(-4);
+  $('qDt').textContent=date;
+  $('qCustNm').textContent=$('cName').value||'Client';
+  $('qCustEm').textContent=$('cEmail').value||'—';
+  $('qCustAd').textContent=$('jAddr').value||'—';
+  $('qCoNm').textContent=coName;$('qFromNm').textContent=coName;$('qFromPh').textContent=coPhone;
+  if(!$('sendEmail').value&&$('cEmail').value)$('sendEmail').value=$('cEmail').value;
+  const qLogo=$('qLogo');
+  if(logo){qLogo.innerHTML=`<img src="${logo}" style="width:100%;height:100%;object-fit:cover"/>`;qLogo.style.padding='0';}
+  else{qLogo.textContent='PS';qLogo.style.padding='';}
+  if(acornUrl){$('acornBand').className='acorn-band show';$('acornLnk').href=acornUrl;}
+  else $('acornBand').className='acorn-band';
+  // Build service blocks + collect clauses
+  const allClauses=[...GLOBAL_CLAUSES];
+  if(S.propType==='com')allClauses.push('Commercial projects may require permits, compliance, additional labor, and inspections which may impact cost and timeline.');
+  let blocks='';
+  S.selSvcs.forEach(id=>{
+    const def=getDef(id);const st=getSt(id);if(!def||!st)return;
+    const tot=svcTotal(id);
+    // Clauses per service
+    (def.clauses||[]).forEach(c=>{if(!allClauses.includes(c))allClauses.push(c);});
+    if(S.propType==='com'&&def.commercialNote&&!allClauses.includes(def.commercialNote))allClauses.push(def.commercialNote);
+    blocks+=`<div style="border-bottom:1px solid var(--bd)">`;
+    blocks+=`<div class="q-svc-hdr"><span style="font-size:16px">${def.ico}</span><span class="q-svc-nm">${def.n}${st.jobType?' · '+st.jobType:''}</span><span class="q-svc-tot">${money(tot)}</span></div>`;
+    (st.sections||[]).forEach(sec=>{
+      const mat=(def.materials||[]).find(m=>m.id===sec.matId)||(def.materials||[])[0];
+      const c=secCost(id,sec);if(c>0||(sec.qty||0)>0)blocks+=`<div class="q-line"><span class="q-line-l">${sec.name} — ${mat?mat.l:''} (${(sec.qty||0).toLocaleString()} ${def.unit}${sec.tearout?' · tear-out':''}${sec.slope?' · slope':''})</span><span class="q-line-v">${money(c)}</span></div>`;
+    });
+    (st.repairItems||[]).forEach(r=>{blocks+=`<div class="q-line"><span class="q-line-l">🔧 ${r.label} × ${r.qty||1} ${r.unit}</span><span class="q-line-v">${money((r.qty||1)*(r.rate||0))}</span></div>`;});
+    (st.defects||[]).forEach(d=>{if((d.repair_cost||0)>0)blocks+=`<div class="q-line"><span class="q-line-l">${d.emoji||'🔧'} ${d.name}</span><span class="q-line-v">${money(d.repair_cost)}</span></div>`;});
+    if(st.laborCost>0)blocks+=`<div class="q-line"><span class="q-line-l">👷 Labor (override)</span><span class="q-line-v">${money(st.laborCost)}</span></div>`;
+    blocks+='</div>';
+  });
+  $('qSvcBlocks').innerHTML=blocks||'<div style="padding:14px;font-size:13px;color:var(--mt);text-align:center">No services quoted</div>';
+  // Clauses section
+  const qc=$('qClauses');
+  if(qc&&allClauses.length){
+    qc.innerHTML='<div class="q-clause-t">📋 Terms & Conditions</div>'+allClauses.map(c=>`<div class="q-clause-item">${c}</div>`).join('');
+  }
+  // Save to quotes list
+  saveQuote();
+}
+function saveQuote(){
+  const q={id:'PS-'+(Date.now()+'').slice(-4),customer:$('cName').value||'Client',address:$('jAddr').value||'',services:S.selSvcs.map(id=>getDef(id)?.ico+''+getDef(id)?.n).join(', '),total:+($('tTot')?.textContent?.replace(/[^0-9.]/g,'')||0),date:new Date().toLocaleDateString(),status:'draft'};
+  S.quotes=S.quotes.filter(x=>x.id!==q.id);S.quotes.unshift(q);
+  renderHomeSummary();renderQuotesList();
+}
+function renderHomeSummary(){
+  const total=S.quotes.reduce((s,q)=>s+(q.total||0),0);
+  const open=S.quotes.filter(q=>q.status!=='sent').length;
+  if($('hSvcs'))$('hSvcs').textContent=S.quotes.length;
+  if($('hRev'))$('hRev').textContent=money(total);
+  if($('hOpen'))$('hOpen').textContent=open;
+  const el=$('recentList');
+  if(!el)return;
+  if(!S.quotes.length){el.innerHTML='<div class="d-empty">📋 No quotes yet</div>';return;}
+  el.innerHTML=S.quotes.slice(0,5).map(q=>`<div class="recent-row"><div><div class="rr-nm">${q.customer}</div><div class="rr-d">${q.date} · ${q.services||''}</div></div><div class="rr-amt">${money(q.total)}</div></div>`).join('');
+}
+function renderQuotesList(){
+  const el=$('quotesList');if(!el)return;
+  if(!S.quotes.length){el.innerHTML='<div class="empty-state"><div class="es-ico">📋</div><div>No quotes yet — tap New Quote on home</div></div>';return;}
+  el.innerHTML=S.quotes.map(q=>`<div class="q-row"><div class="q-ico">${q.services?q.services[0]:'📋'}</div><div class="q-info"><div class="q-nm">${q.customer}</div><div class="q-meta">${q.date} · ${q.address||'No address'}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><div class="q-amt">${money(q.total)}</div><span class="status-pill sp-${q.status}">${q.status}</span></div></div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════
+   SEND
+══════════════════════════════════════════════════════ */
+function doEmail(){
+  const emailEl=$('sendEmail');
+  if(!emailEl.value&&$('cEmail').value)emailEl.value=$('cEmail').value;
+  const email=emailEl.value.trim();
+  if(!email){emailEl.focus();emailEl.style.borderColor='var(--red)';return;}
+  emailEl.style.borderColor='';
+  const coName=localStorage.getItem('ps_co_name')||'Andrew Mays';
+  const acornUrl=localStorage.getItem('ps_acorn_url')||'';
+  const svcLines=S.selSvcs.map(id=>{const def=getDef(id);return`${def?def.ico+' '+def.n:id}: ${money(svcTotal(id))}`}).join('\n');
+  const body=`Hi ${$('cName').value||'there'},\n\nThank you for the opportunity to quote your project.\n\nESTIMATE SUMMARY\n${svcLines}\n\nTotal: ${$('tTot').textContent}\nDeposit: ${$('grandDep').textContent.split('·')[0].replace('Deposit','').trim()}\nEst. monthly payment: ${$('tMo').textContent}${acornUrl?'\n\nFinancing available: '+acornUrl:''}\n\nThis estimate is valid for 30 days.\n\nThank you!\n${coName}\n${$('qFromPh').textContent}`;
+  window.open(`mailto:${email}?subject=${encodeURIComponent('Project Quote — '+coName)}&body=${encodeURIComponent(body)}`,'_blank');
+  const q=S.quotes[0];if(q)q.status='sent';renderHomeSummary();renderQuotesList();
+  $('okBox').className='ok-box show';
+  $('okBox').innerHTML=`✅ Quote ready — tap Send in your email app<br/><small>To: ${email}</small>`;
+}
+function doText(){
+  const phone=($('cPhone').value||'').replace(/\D/g,'');
+  const coName=localStorage.getItem('ps_co_name')||'Andrew Mays';
+  const acornUrl=localStorage.getItem('ps_acorn_url')||'';
+  const msg=`Quote from ${coName}.\nTotal: ${$('tTot').textContent}\nMonthly: ${$('tMo').textContent}${acornUrl?'\nFinancing: '+acornUrl:''}\nValid 30 days.`;
+  window.open('sms:'+(phone||'')+'?body='+encodeURIComponent(msg),'_blank');
+}
+
+/* ═══════════════════════════════════════════════════════
+   SETTINGS
+══════════════════════════════════════════════════════ */
+function openSettings(){showScreen('scr-settings');loadSettingsScreen();}
+function loadSettingsScreen(){
+  const k=getKey();
+  const stat=$('settApiStat');if(!stat)return;
+  stat.className='api-stat '+(k?'api-set':'api-unset');
+  stat.textContent=k?`✅ Key stored — ends …${k.slice(-6)} (${k.length} chars) — AI ready`:'⚠️ No key — paste one below, then Save';
+  const ki=$('settKeyInfo');if(k&&ki){ki.style.display='block';ki.textContent=`Stored: ${k.slice(0,14)}…${k.slice(-8)} (${k.length} chars)`;}else if(ki)ki.style.display='none';
+  if($('apiInp'))$('apiInp').value=''; // ALWAYS empty
+  if($('testRes'))$('testRes').style.display='none';
+  if($('settNm'))$('settNm').value=localStorage.getItem('ps_co_name')||'Andrew Mays';
+  if($('settPh'))$('settPh').value=localStorage.getItem('ps_co_phone')||'';
+  if($('settAcorn'))$('settAcorn').value=localStorage.getItem('ps_acorn_url')||'';
+}
+function saveKey(){
+  const raw=$('apiInp').value;
+  const clean=raw.replace(/\s/g,'').replace(/\u25CF/g,'').replace(/[^\x21-\x7E]/g,'');
+  if(clean.length>20){
+    localStorage.setItem('ps_key',clean);localStorage.setItem('fs_key',clean);
+    const stat=$('settApiStat');if(stat){stat.className='api-stat api-set';stat.textContent=`✅ Saved (…${clean.slice(-6)}, ${clean.length} chars) — testing…`;}
+    $('apiInp').value='';
+    setTimeout(testKey,600);
+  }else if(clean.length===0){
+    localStorage.removeItem('ps_key');localStorage.removeItem('fs_key');
+    loadSettingsScreen();
+  }else{
+    showTestRes(`⚠️ Key only ${clean.length} chars — full key should be 100+ chars. Paste the complete key from console.anthropic.com`,'err');
+  }
+}
+function clearKey(){
+  localStorage.removeItem('ps_key');localStorage.removeItem('fs_key');
+  loadSettingsScreen();
+}
+async function testKey(){
+  const k=getKey();if(!k){showTestRes('⚠️ Paste a key first, then Save.','err');return;}
+  showTestRes('🔄 Testing connection to Anthropic…','info');
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:MODEL,max_tokens:5,messages:[{role:'user',content:'Hi'}]})
+    });
+    const data=await resp.json();
+    if(resp.ok)showTestRes('✅ Connected! AI photo analysis is ready.','ok');
+    else showTestRes(`❌ ${data.error?.message||'HTTP '+resp.status}. Get a new key at console.anthropic.com`,'err');
+  }catch(err){showTestRes('❌ '+err.message,'err');}
+}
+function showTestRes(msg,type){
+  const r=$('settTestRes');if(!r)return;r.style.display='block';
+  const styles={ok:'background:#f0fdf4;color:#166534;border:1px solid #bbf7d0',err:'background:#fef2f2;color:#b91c1c;border:1px solid #fecaca',info:'background:var(--as);color:var(--a);border:1px solid rgba(109,40,217,.2)'};
+  r.style.cssText='display:block;padding:9px 12px;border-radius:9px;font-size:12px;margin-bottom:10px;'+styles[type];
+  r.textContent=msg;
+}
+
+/* ═══════════════════════════════════════════════════════
+   BRANDING
+══════════════════════════════════════════════════════ */
+function openBranding(){showScreen('scr-settings');}
+function saveBrand(){
+  localStorage.setItem('ps_co_name',$('settNm').value.trim()||'Andrew Mays');
+  localStorage.setItem('ps_co_phone',$('settPh').value.trim());
+  localStorage.setItem('ps_acorn_url',$('settAcorn').value.trim());
+  localStorage.setItem('ps_brand_color',document.documentElement.style.getPropertyValue('--a')||'#6d28d9');
+  const nm=localStorage.getItem('ps_co_name');
+  if($('bSub'))$('bSub').textContent=nm;
+  alert('Brand saved!');
+}
+function setBrandColor(hex){
+  document.documentElement.style.setProperty('--a',hex);
+  try{const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);document.documentElement.style.setProperty('--ah',`rgba(${r},${g},${b},.13)`);}catch(e){}
+  document.querySelectorAll('.cs').forEach(s=>s.classList.toggle('active',s.style.background===hex));
+  if($('colorPick'))$('colorPick').value=hex;
+  if($('bLogo'))$('bLogo').style.background=hex;
+  if($('qLogo'))$('qLogo').style.background=hex;
+}
+function loadBranding(){
+  const color=localStorage.getItem('ps_brand_color');if(color)setBrandColor(color);
+  const name=localStorage.getItem('ps_co_name');if(name&&$('bSub'))$('bSub').textContent=name;
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded',()=>{
+  loadBranding();recalc();renderHomeSummary();
+  // Warn if no key
+  const k=getKey();
+  if(!k)console.log('No API key — AI disabled. Tap Settings to add.');
+  // Block double-tap zoom on iOS
+  let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<300)e.preventDefault();lt=n;},{passive:false});
+});
+
+</script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDv7qvvjkVxLy9etCXVVWyMm8dkKsXi5uk&libraries=places,drawing,geometry&callback=initMap" async defer></script>
+</body></html>

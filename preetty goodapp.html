@@ -1,0 +1,1578 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/><meta name="theme-color" content="#0a0a0f"/>
+<title>ProScope Field</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--a:#6d28d9;--ah:rgba(109,40,217,.12);--as:#ede9fe;--dk:#0a0a0f;--d2:#13121a;--d3:#1c1b26;--d4:#252336;--sf:#ffffff;--s2:#f8f7ff;--s3:#f1f0fa;--bd:#e8e6f4;--b2:#d4d1e8;--tx:#0f0e17;--mt:#6b7280;--m2:#9ca3af;--red:#ef4444;--grn:#16a34a;--amb:#f59e0b;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;overflow:hidden;background:var(--dk);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--tx)}
+.app{display:flex;flex-direction:column;height:100dvh;max-width:430px;margin:0 auto;background:var(--s2);position:relative;overflow:hidden}
+.safe-top{height:calc(var(--sat) + 2px);background:var(--dk);flex-shrink:0}
+/* TOPBAR */
+.topbar{background:var(--dk);padding:10px 14px 0;flex-shrink:0}
+.tb-row1{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-logo{width:32px;height:32px;border-radius:9px;background:var(--a);display:grid;place-items:center;font-family:'Syne',sans-serif;font-weight:800;font-size:10px;color:#fff;flex-shrink:0;transition:background .3s}
+.brand-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.brand-sub{font-size:10px;color:rgba(255,255,255,.35);margin-top:1px}
+.tb-actions{display:flex;align-items:center;gap:7px}
+.icon-btn{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.07);border:none;color:rgba(255,255,255,.6);font-size:14px;cursor:pointer;display:grid;place-items:center}
+.avatar-btn{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--a),#a78bfa);border:none;color:#fff;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;cursor:pointer}
+/* STEP BAR */
+.stepbar{display:flex;padding-bottom:12px;position:relative}
+.stepbar::before{content:'';position:absolute;bottom:22px;left:24px;right:24px;height:1.5px;background:rgba(255,255,255,.08)}
+.step-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;position:relative;z-index:1}
+.step-dot{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.15);display:grid;place-items:center;background:var(--dk);font-size:9px;font-weight:700;color:rgba(255,255,255,.28);transition:all .25s}
+.step-item.on .step-dot{background:#fff;border-color:#fff;color:var(--a);box-shadow:0 0 0 4px rgba(255,255,255,.1)}
+.step-item.done .step-dot{background:var(--a);border-color:var(--a);color:#fff}
+.step-lbl{font-size:9px;font-weight:700;letter-spacing:.04em;color:rgba(255,255,255,.25);transition:color .25s;text-transform:uppercase}
+.step-item.on .step-lbl{color:rgba(255,255,255,.85)}
+.step-item.done .step-lbl{color:rgba(255,255,255,.38)}
+.step-num{display:block}.step-chk{display:none}
+.step-item.done .step-num{display:none}.step-item.done .step-chk{display:block}
+/* CONTENT + PANE */
+.content{flex:1;overflow:hidden;position:relative}
+.pane{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--s2);padding-bottom:calc(var(--sab) + 90px);transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .28s}
+.pane.show{transform:translateX(0);opacity:1;pointer-events:auto}
+.pane.left{transform:translateX(-100%);opacity:0;pointer-events:none}
+.pane.right{transform:translateX(100%);opacity:0;pointer-events:none}
+/* BOTTOM NAV */
+.botnav{flex-shrink:0;background:var(--sf);border-top:1px solid var(--bd);padding:10px 14px;padding-bottom:calc(10px + var(--sab));display:flex;gap:10px}
+.btn-back{padding:13px 18px;border:1px solid var(--b2);border-radius:13px;background:var(--sf);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--mt);cursor:pointer;display:none;transition:.15s;flex-shrink:0}
+.btn-next{flex:1;padding:14px;border-radius:13px;border:none;background:var(--a);color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(109,40,217,.35);transition:background .3s}
+.btn-next.finish{background:linear-gradient(135deg,#15803d,#22c55e);box-shadow:0 4px 14px rgba(22,163,74,.3)}
+.btn-next:active{transform:scale(.98)}
+/* SEC HDR */
+.sec-hdr{background:var(--d2);padding:14px 14px 12px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-shrink:0}
+.sec-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff;letter-spacing:-.4px;line-height:1}
+.sec-sub{font-size:11px;color:rgba(255,255,255,.38);margin-top:3px}
+.sec-action{padding:9px 14px;border-radius:99px;border:none;background:var(--a);color:#fff;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;box-shadow:0 2px 8px rgba(109,40,217,.35);transition:background .3s}
+/* CARDS */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:hidden;margin:12px 14px 0}
+.card-head{padding:11px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;background:var(--s2)}
+.card-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.card-sub{font-size:11px;color:var(--mt)}
+.card-body{padding:14px}
+/* FORM */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2)}
+.field input,.field select,.field textarea{border:1.5px solid var(--b2);border-radius:10px;padding:12px 13px;font-family:'DM Sans',sans-serif;font-size:15px;background:var(--s2);color:var(--tx);outline:none;width:100%;transition:.15s;-webkit-appearance:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--a);box-shadow:0 0 0 3px var(--ah);background:var(--sf)}
+.field textarea{resize:none;min-height:70px;font-size:14px;line-height:1.6}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239ca3af' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.span2{grid-column:1/-1}
+.addr-wrap{position:relative}.addr-wrap input{width:100%}
+.pac-container{border-radius:12px!important;border:1px solid var(--bd)!important;box-shadow:0 8px 24px rgba(0,0,0,.12)!important;font-family:'DM Sans',sans-serif!important;margin-top:4px!important;overflow:hidden!important}
+.pac-item{padding:10px 14px!important;font-size:14px!important;cursor:pointer!important;border-top:1px solid var(--bd)!important}
+.pac-item:hover{background:var(--s2)!important}
+.pac-item-query{font-weight:600!important;color:var(--tx)!important}
+.pac-icon{display:none!important}
+.type-toggle{display:flex;gap:8px;margin-bottom:12px}
+.type-btn{flex:1;padding:11px 8px;border-radius:11px;border:1.5px solid var(--b2);background:var(--sf);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:var(--mt);cursor:pointer;text-align:center;transition:.18s}
+.type-btn.on{border-color:var(--a);background:var(--ah);color:var(--a)}
+/* SERVICE SELECTION GRID */
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+.svc-card{background:var(--d3);border:2px solid var(--d4);border-radius:16px;padding:16px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:.18s;position:relative}
+.svc-card:active{transform:scale(.97)}
+.svc-card.sel{border-color:var(--a);background:rgba(109,40,217,.15)}
+.svc-card-left{display:flex;align-items:center;gap:11px}
+.svc-ico{font-size:28px;flex-shrink:0}
+.svc-nm{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#fff;line-height:1.2}
+.svc-chk{width:24px;height:24px;border-radius:7px;border:2.5px solid rgba(255,255,255,.18);background:transparent;flex-shrink:0;display:grid;place-items:center;transition:.18s}
+.svc-card.sel .svc-chk{background:var(--a);border-color:var(--a)}
+/* SVC NAV BAR (within build step) */
+.svc-nav{background:var(--d2);padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.svc-nav-lbl{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:#fff}
+.svc-nav-prog{font-size:11px;color:rgba(255,255,255,.38);margin-top:2px}
+.svc-nav-btn{padding:8px 13px;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:transparent;color:rgba(255,255,255,.55);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:.18s}
+.svc-nav-btn:active{background:rgba(255,255,255,.1)}
+.svc-nav-btn.done-btn{background:var(--a);border-color:var(--a);color:#fff}
+/* SECTION CARDS */
+.sections-list{padding:0 14px}
+.section-card{background:var(--sf);border:1.5px solid var(--bd);border-radius:14px;overflow:hidden;margin-bottom:12px;transition:.18s}
+.section-card.active{border-color:var(--a);box-shadow:0 0 0 3px var(--ah)}
+.sc-head{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;background:var(--sf)}
+.sc-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700}
+.sc-meta{font-size:12px;color:var(--mt);margin-top:2px}
+.sc-cost{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--a)}
+.sc-body{padding:14px;border-top:1px solid var(--bd);display:none}
+.sc-body.open{display:block}
+.sc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.sc-row.r3{grid-template-columns:1fr 1fr 1fr}
+.sc-del{width:100%;padding:11px;border-radius:10px;border:1px solid #fecaca;background:#fef2f2;color:var(--red);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;margin-top:4px}
+.add-section-btn{width:100%;padding:14px;border:2px dashed var(--b2);border-radius:14px;background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;color:var(--mt);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.18s;margin-bottom:12px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--bd);margin-top:8px}
+.toggle-lbl{font-size:13px;font-weight:600;color:var(--tx)}
+.toggle-sub{font-size:11px;color:var(--mt);margin-top:2px}
+.toggle{width:44px;height:26px;border-radius:99px;background:var(--b2);border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--a)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.toggle.on::after{left:21px}
+/* MAP */
+.map-search-bar{display:flex;gap:8px;padding:10px 14px;background:var(--sf);border-bottom:1px solid var(--bd)}
+.map-search-bar input{flex:1;border:1.5px solid var(--b2);border-radius:10px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:14px;background:var(--s2);color:var(--tx);outline:none}
+.map-search-bar input:focus{border-color:var(--a)}
+.map-search-bar button{padding:10px 16px;background:var(--a);color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .3s}
+#gmap{width:100%;background:var(--d3)}
+.map-tools{display:flex;gap:8px;padding:10px 14px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.map-wrap{position:relative}
+.mtool{flex:1;padding:10px 6px;border-radius:10px;border:none;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:.15s}
+.mtool:active{transform:scale(.97)}
+.mtool-draw{background:var(--a);color:#fff}
+.mtool-pan{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.mtool-clear{background:rgba(239,68,68,.8);color:#fff;flex:none;padding:10px 14px}
+.map-stats{padding:14px}
+.lf-num{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:var(--a);letter-spacing:-2px;line-height:1}
+.lf-unit{font-size:13px;font-weight:600;color:var(--mt);margin-left:4px}
+.lf-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:4px}
+.manual-lf{display:flex;align-items:center;gap:8px;margin-top:8px}
+.manual-lf label{font-size:12px;font-weight:600;color:var(--mt);white-space:nowrap}
+.manual-lf input{flex:1;border:1.5px solid var(--b2);border-radius:9px;padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;text-align:right;background:var(--s2);color:var(--tx);outline:none}
+.manual-lf input:focus{border-color:var(--a)}
+.seg-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--s3);border:1px solid var(--bd);border-radius:10px;margin-bottom:6px;font-size:13px}
+.seg-del{background:none;border:none;cursor:pointer;color:var(--m2);font-size:16px;padding:2px 6px}
+.map-hint{font-size:12px;color:var(--mt);line-height:1.6;padding:10px 12px;background:var(--s3);border-radius:10px;border-left:3px solid var(--a);margin-top:8px}
+.apply-btn{width:100%;padding:14px;background:var(--a);color:#fff;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:12px;box-shadow:0 3px 12px rgba(109,40,217,.3)}
+/* PHOTOS */
+.photo-count-bar{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:var(--s2);border-bottom:1px solid var(--bd)}
+.photo-count-lbl{font-size:13px;font-weight:600;color:var(--mt)}
+.photo-count-val{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--a)}
+.photo-add-btns{display:flex;gap:8px;padding:12px 14px}
+.photo-add-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:13px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:.18s}
+.pab-cam{background:var(--a);color:#fff}
+.pab-upl{background:var(--s3);color:var(--mt);border:1.5px solid var(--b2)}
+.photo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 14px 14px}
+.photo-thumb{position:relative;border-radius:9px;overflow:hidden;aspect-ratio:1;cursor:pointer;border:2px solid transparent;transition:.18s}
+.photo-thumb.active{border-color:var(--a)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-thumb-del{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(239,68,68,.85);border:none;color:#fff;font-size:11px;cursor:pointer;display:grid;place-items:center;font-weight:700}
+.photo-canvas-wrap{margin:0 14px 12px;position:relative;border-radius:12px;overflow:hidden;background:#000;display:none}
+#cv{display:block;width:100%}
+.canvas-overlay{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;display:flex;align-items:flex-start;justify-content:flex-end;padding:8px}
+.photo-canvas-btns{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.pbtn{padding:6px 11px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px)}
+.pbtn-rep{background:rgba(0,0,0,.55);color:#fff}
+.pbtn-del{background:rgba(239,68,68,.7);color:#fff}
+.draw-tools{display:flex;gap:8px;margin-bottom:10px;align-items:center;padding:0 14px}
+.draw-lbl{font-size:11px;font-weight:700;color:var(--m2);flex-shrink:0}
+.dtool{width:40px;height:40px;border:1.5px solid var(--b2);border-radius:10px;background:var(--sf);cursor:pointer;display:grid;place-items:center;transition:.15s;flex-shrink:0}
+.dtool.on{background:var(--as);border-color:var(--a)}
+.defect-picker-wrap{display:flex;gap:8px;margin-bottom:10px;padding:0 14px}
+.defect-picker{flex:1;border:1.5px solid var(--b2);border-radius:10px;padding:11px 12px;font-family:'DM Sans',sans-serif;font-size:14px;background:var(--sf);color:var(--tx);outline:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239ca3af' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:28px}
+.defect-picker:focus{border-color:var(--a)}
+.cost-pill{display:flex;align-items:center;gap:3px;background:var(--s2);border:1.5px solid var(--b2);border-radius:10px;padding:9px 11px}
+.cost-pill span{font-size:13px;font-weight:700;color:var(--mt)}
+.cost-pill input{width:60px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;color:var(--tx);outline:none;text-align:right;-webkit-appearance:none}
+.draw-btn{padding:11px 16px;border-radius:10px;border:none;background:var(--a);color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:none}
+.draw-btn.show{display:block}
+.draw-hint{display:none;padding:9px 12px;background:#fef3c7;border-radius:9px;font-size:12px;font-weight:700;color:#92400e;border-left:2px solid var(--amb);margin:0 14px 10px}
+.undo-row{display:flex;gap:8px;margin:0 14px 8px}
+.undo-btn{flex:1;padding:10px;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer}
+.undo-u{border:1px solid var(--b2);background:var(--sf);color:var(--mt)}
+.undo-c{border:1px solid #fecaca;background:#fef2f2;color:var(--red)}
+/* AI */
+.ai-bar{display:none;border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.6;margin:0 14px 10px;border:1px solid transparent}
+.ai-bar.loading{display:flex;flex-direction:column;gap:6px;background:var(--as);border-color:rgba(109,40,217,.2);color:var(--a)}
+.ai-bar.done{display:block;background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.ai-bar.err{display:block;background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+.ai-bar.warn{display:block;background:#fef3c7;border-color:#fde68a;color:#92400e}
+.ai-progress{height:3px;border-radius:99px;background:rgba(109,40,217,.15);overflow:hidden;margin-top:4px}
+.ai-progress-bar{height:100%;width:30%;border-radius:99px;background:var(--a);animation:prog 1.2s linear infinite}
+@keyframes prog{0%{transform:translateX(-100%)}100%{transform:translateX(440%)}}
+.dl-hdr{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-top:1px solid var(--bd);margin-top:10px}
+.dl-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2)}
+.dl-count{font-size:11px;font-weight:700;color:var(--a);background:var(--as);padding:2px 9px;border-radius:99px}
+.d-empty{font-size:13px;color:var(--m2);padding:10px 14px;display:flex;align-items:center;gap:7px}
+.d-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bd)}
+.d-row:last-child{border-bottom:0}
+.d-emoji{font-size:20px;flex-shrink:0}
+.d-info{flex:1;min-width:0}
+.d-name{font-weight:600;font-size:14px}
+.d-desc{font-size:12px;color:var(--mt);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-right{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.d-cost-wrap{display:flex;align-items:center;gap:3px;background:var(--s2);border:1px solid var(--b2);border-radius:8px;padding:5px 9px}
+.d-cost-wrap span{font-size:11px;font-weight:700;color:var(--mt)}
+.d-cost-inp{width:56px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;color:var(--red);outline:none;text-align:right;-webkit-appearance:none}
+.d-del{width:30px;height:30px;border-radius:7px;border:1px solid #fecaca;background:#fef2f2;color:var(--red);cursor:pointer;font-size:13px;display:grid;place-items:center;flex-shrink:0;font-weight:700}
+/* AI REVIEW */
+.rv-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:8000;display:none;align-items:flex-end;justify-content:center}
+.rv-overlay.show{display:flex}
+.rv-sheet{background:var(--sf);border-radius:22px 22px 0 0;width:100%;max-width:430px;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:var(--sab)}
+.rv-top{padding:16px 16px 12px;border-bottom:1px solid var(--bd);flex-shrink:0}
+.rv-handle{width:38px;height:4px;border-radius:99px;background:var(--b2);margin:0 auto 14px}
+.rv-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:4px}
+.rv-sub{font-size:13px;color:var(--mt);line-height:1.55}
+.rv-summary{margin-top:10px;padding:9px 12px;background:var(--as);border-radius:9px;font-size:12px;color:#4c1d95;line-height:1.6;border:1px solid rgba(109,40,217,.15)}
+.rv-body{overflow-y:auto;flex:1;padding:12px 16px;-webkit-overflow-scrolling:touch}
+.rv-section-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:8px;margin-top:14px}
+.rv-section-lbl:first-child{margin-top:0}
+.rv-item{display:flex;align-items:flex-start;gap:10px;padding:12px 13px;border:1.5px solid var(--bd);border-radius:12px;margin-bottom:8px;cursor:pointer;transition:.15s}
+.rv-item.checked{border-color:var(--a);background:var(--ah)}
+.rv-chk{width:22px;height:22px;border-radius:6px;border:2px solid var(--b2);background:var(--sf);display:grid;place-items:center;flex-shrink:0;margin-top:1px;transition:.15s}
+.rv-item.checked .rv-chk{background:var(--a);border-color:var(--a)}
+.rv-emoji{font-size:20px;flex-shrink:0}
+.rv-info{flex:1;min-width:0}
+.rv-name{font-weight:700;font-size:14px;margin-bottom:2px}
+.rv-desc{font-size:12px;color:var(--mt);line-height:1.5;margin-bottom:6px}
+.rv-conf-bar{height:4px;border-radius:99px;background:var(--s3);overflow:hidden;margin-bottom:4px}
+.rv-conf-fill{height:100%;border-radius:99px;transition:width .4s}
+.rv-conf-lbl{font-size:10px;color:var(--m2);font-weight:600}
+.rv-sev{font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;margin-left:4px}
+.sv-high{background:#fee2e2;color:#b91c1c}
+.sv-med{background:#fef3c7;color:#92400e}
+.sv-low{background:#dcfce7;color:#15803d}
+.rv-cost-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.rv-cost-inp{width:78px;border:1.5px solid var(--b2);border-radius:8px;padding:7px 9px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;text-align:right;background:var(--s2);color:var(--tx);outline:none;-webkit-appearance:none}
+.rv-footer{padding:12px 16px;border-top:1px solid var(--bd);display:flex;gap:10px;align-items:center;flex-shrink:0}
+.rv-count{flex:1;font-size:13px;color:var(--mt)}
+.rv-cancel{padding:11px 16px;border:1px solid var(--b2);border-radius:11px;background:var(--sf);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;color:var(--mt)}
+.rv-approve{flex:1;padding:12px;border:none;border-radius:11px;background:var(--a);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+/* ESTIMATE */
+.est-hero{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--d2)}
+.eh-cell{padding:14px 10px;background:var(--d3);text-align:center}
+.eh-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff;letter-spacing:-.5px;margin-bottom:3px}
+.eh-lbl{font-size:9px;font-weight:700;text-transform:uppercase;color:rgba(255,255,255,.32);letter-spacing:.05em}
+.eh-cell.main{background:linear-gradient(135deg,rgba(109,40,217,.65),rgba(139,92,246,.45))}
+.eh-cell.main .eh-val{font-size:20px}
+.svc-total-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--bd)}
+.svc-total-nm{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.svc-total-ico{font-size:18px}
+.svc-total-amt{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--a)}
+.price-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--bd)}
+.price-row:last-child{border-bottom:0}
+.price-lbl{font-size:13px;color:var(--mt)}
+.price-inp{width:90px;border:1.5px solid var(--b2);border-radius:9px;padding:8px 11px;font-family:'DM Sans',sans-serif;font-size:14px;text-align:right;background:var(--s2);color:var(--tx);outline:none;-webkit-appearance:none}
+.price-inp:focus{border-color:var(--a);background:var(--sf)}
+.sum-row{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bd);font-size:14px}
+.sum-row:last-child{border-bottom:0}
+.sum-lbl{color:var(--mt)}.sum-val{font-weight:600}
+.grand-band{margin:12px 14px;padding:16px;border-radius:14px;background:var(--a);display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 14px rgba(109,40,217,.3)}
+.grand-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.55);margin-bottom:3px}
+.grand-dep{font-size:11px;color:rgba(255,255,255,.6)}
+.grand-val{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:#fff;letter-spacing:-1px}
+.finance-pill{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(109,40,217,.08);border-top:1px solid rgba(109,40,217,.15)}
+.finance-lbl{font-size:12px;color:var(--a);font-weight:600}
+.finance-val{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--a)}
+/* QUOTE CARD */
+.qcard{background:var(--sf);border:1px solid var(--b2);border-radius:16px;overflow:hidden;margin:12px 14px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.q-header{padding:18px 16px;background:linear-gradient(135deg,#0f0e17,#1e1b2e);color:#fff;display:flex;justify-content:space-between;align-items:flex-start}
+.q-logo-wrap{display:flex;align-items:center;gap:10px}
+.q-logo{width:38px;height:38px;border-radius:11px;background:var(--a);display:grid;place-items:center;font-family:'Syne',sans-serif;font-weight:800;font-size:11px;color:#fff;overflow:hidden;flex-shrink:0;transition:background .3s}
+.q-co-name{font-family:'Syne',sans-serif;font-weight:700;font-size:15px}
+.q-co-tag{font-size:10px;color:rgba(255,255,255,.35);margin-top:2px}
+.q-num-wrap{text-align:right}
+.q-num-lbl{font-size:9px;color:rgba(255,255,255,.32);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.q-num{font-family:'Syne',sans-serif;font-weight:800;font-size:15px}
+.q-date{font-size:10px;color:rgba(255,255,255,.25);margin-top:2px}
+.q-parties{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--bd)}
+.q-party{padding:12px 16px}
+.q-party:first-child{border-right:1px solid var(--bd)}
+.q-party-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:5px}
+.q-party-name{font-weight:700;font-size:13px;margin-bottom:2px}
+.q-party-detail{font-size:11px;color:var(--mt);margin-bottom:1px}
+.q-svc-block{padding:12px 16px;border-bottom:1px solid var(--bd)}
+.q-svc-lbl{padding:7px 16px;background:var(--s2);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--m2)}
+.q-line-row{display:flex;justify-content:space-between;padding:8px 16px;border-bottom:1px solid var(--bd);font-size:13px}
+.q-line-row:last-child{border-bottom:0}
+.q-total-band{padding:14px 16px;background:var(--as);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(109,40,217,.15)}
+.q-total-lbl{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--a)}
+.q-total-sub{font-size:11px;color:var(--mt);margin-top:2px}
+.q-total-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--a);letter-spacing:-1px}
+.q-finance-row{padding:10px 16px;background:rgba(109,40,217,.05);border-bottom:1px solid rgba(109,40,217,.1);display:flex;justify-content:space-between;align-items:center}
+.q-finance-lbl{font-size:12px;color:var(--a);font-weight:600}
+.q-finance-val{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--a)}
+.q-footer{padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+.q-footer-txt{font-size:11px;color:var(--m2)}
+.print-btn{padding:7px 13px;background:var(--a);color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer}
+.send-btns{display:flex;flex-direction:column;gap:9px;margin:12px 14px}
+.sbtn{display:flex;align-items:center;justify-content:center;gap:7px;padding:14px;border-radius:13px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;border:none;width:100%;transition:.18s}
+.sbtn:active{transform:scale(.98)}
+.sbtn-primary{background:var(--a);color:#fff;box-shadow:0 4px 14px rgba(109,40,217,.3)}
+.sbtn-secondary{background:var(--sf);color:var(--tx);border:1.5px solid var(--b2)}
+.sbtn-ghost{background:var(--s2);color:var(--mt);border:1px solid var(--b2)}
+.success-box{display:none;padding:13px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:11px;font-size:13px;color:#166534;font-weight:600;text-align:center;line-height:1.6;margin:0 14px 12px}
+.success-box.show{display:block}
+/* SHEETS */
+.sheet-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;display:none;align-items:flex-end;justify-content:center}
+.sheet-ov.show{display:flex}
+.sheet{background:var(--sf);border-radius:22px 22px 0 0;padding:22px 18px calc(22px + var(--sab));width:100%;max-width:430px;max-height:80dvh;overflow-y:auto;box-shadow:0 -8px 32px rgba(0,0,0,.18)}
+.sheet-handle{width:38px;height:4px;border-radius:99px;background:var(--b2);margin:0 auto 18px}
+.sheet-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:4px}
+.sheet-sub{font-size:13px;color:var(--mt);margin-bottom:16px;line-height:1.6}
+.sheet-inp{width:100%;border:1.5px solid var(--b2);border-radius:12px;padding:13px 14px;font-family:'DM Sans',sans-serif;font-size:16px;outline:none;margin-bottom:10px;color:var(--tx);background:var(--s2);transition:.15s;-webkit-appearance:none}
+.sheet-inp:focus{border-color:var(--a);background:var(--sf)}
+.sheet-btns{display:flex;gap:10px}
+.sheet-cancel{flex:1;padding:13px;border:1.5px solid var(--b2);border-radius:12px;background:var(--s2);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;color:var(--mt)}
+.sheet-ok{flex:2;padding:13px;border:none;border-radius:12px;background:var(--a);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+.api-status{font-size:12px;margin-bottom:12px;padding:9px 12px;border-radius:9px}
+.api-set{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+.api-unset{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+/* BRANDING */
+.color-swatches{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:12px}
+.color-swatch{width:38px;height:38px;border-radius:9px;border:3px solid transparent;cursor:pointer;transition:.15s}
+.color-swatch.active{border-color:#fff;transform:scale(1.1)}
+.logo-preview{width:52px;height:52px;border-radius:12px;background:var(--a);display:grid;place-items:center;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:#fff;overflow:hidden;flex-shrink:0}
+/* PROFILE DD */
+.pd-wrap{position:relative}
+.pd-dd{position:fixed;right:14px;top:56px;background:var(--sf);border:1px solid var(--bd);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.18);min-width:220px;display:none;z-index:8000;overflow:hidden}
+.pd-dd.open{display:block}
+.pd-dd-hdr{padding:13px 15px;background:linear-gradient(135deg,var(--dk),var(--d2));color:#fff}
+.pd-dd-name{font-family:'Syne',sans-serif;font-weight:700;font-size:14px}
+.pd-dd-role{font-size:11px;color:rgba(255,255,255,.38);margin-top:2px}
+.pd-div{height:1px;background:var(--bd)}
+.pd-item{display:flex;align-items:center;gap:10px;padding:13px 15px;cursor:pointer;font-size:14px;font-weight:500;color:var(--tx);border:none;background:transparent;width:100%;text-align:left;font-family:'DM Sans',sans-serif}
+.pd-item:active{background:var(--s2)}
+.pd-item.danger{color:var(--red)}
+.pd-ico{font-size:17px;width:22px;text-align:center}
+
+</style></head><body>
+<div class="app">
+<div class="safe-top"></div>
+<div class="topbar">
+<div class="tb-row1">
+<div class="brand"><div class="brand-logo" id="brandLogo">PS</div><div><div class="brand-name">ProScope Field</div><div class="brand-sub" id="brandSubName">Andrew Mays</div></div></div>
+<div class="tb-actions"><button class="icon-btn" onclick="openSettings()">⚙️</button>
+<div class="pd-wrap"><button class="avatar-btn" onclick="togglePD()">AM</button>
+<div class="pd-dd" id="pdDD">
+<div class="pd-dd-hdr"><div class="pd-dd-name" id="pdName">Andrew Mays</div><div class="pd-dd-role">ProScope Contractor</div></div>
+<button class="pd-item" onclick="closePD();openBranding()"><span class="pd-ico">🎨</span>Brand &amp; Color</button>
+<button class="pd-item" onclick="closePD();openSettings()"><span class="pd-ico">🔑</span>API Key</button>
+<div class="pd-div"></div>
+<button class="pd-item" onclick="closePD();startNew()"><span class="pd-ico">＋</span>New Job</button>
+<button class="pd-item danger" onclick="closePD()"><span class="pd-ico">🚪</span>Sign Out</button>
+</div></div></div></div>
+<div class="stepbar">
+<div class="step-item on" id="s0" onclick="tryNav(0)">
+<div class="step-dot"><span class="step-num">1</span><svg class="step-chk" width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<span class="step-lbl">Setup</span></div>
+<div class="step-item" id="s1" onclick="tryNav(1)">
+<div class="step-dot"><span class="step-num">2</span><svg class="step-chk" width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<span class="step-lbl">Services</span></div>
+<div class="step-item" id="s2" onclick="tryNav(2)">
+<div class="step-dot"><span class="step-num">3</span><svg class="step-chk" width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<span class="step-lbl">Build</span></div>
+<div class="step-item" id="s3" onclick="tryNav(3)">
+<div class="step-dot"><span class="step-num">4</span><svg class="step-chk" width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<span class="step-lbl">Quote</span></div>
+</div></div>
+<div class="content">
+<div class="pane show" id="pane0">
+<div class="sec-hdr"><div><div class="sec-title">New Job</div><div class="sec-sub">Customer &amp; property info</div></div></div>
+<div class="card"><div class="card-head"><span class="card-title">👤 Customer</span></div><div class="card-body">
+<div class="grid2">
+<div class="field"><label>Name</label><input id="cName" placeholder="Jane Smith"/></div>
+<div class="field"><label>Phone</label><input id="cPhone" type="tel" placeholder="(555) 000-0000"/></div>
+<div class="field span2"><label>Email <span style="font-size:10px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--m2)">— optional</span></label><input id="cEmail" type="email" placeholder="jane@email.com"/></div>
+<div class="field span2"><label>Property Address</label><div class="addr-wrap"><input id="jAddr" placeholder="Start typing address…" autocomplete="off"/></div></div>
+</div></div></div>
+<div class="card" style="margin-top:10px"><div class="card-head"><span class="card-title">🏠 Property Type</span></div><div class="card-body">
+<div class="type-toggle">
+<button class="type-btn on" id="btnResType" onclick="setPropType('res')">🏠 Residential</button>
+<button class="type-btn" id="btnComType" onclick="setPropType('com')">🏢 Commercial</button>
+</div></div></div>
+<div class="card" style="margin-top:10px;margin-bottom:14px"><div class="card-head"><span class="card-title">🗒 Notes</span><span class="card-sub">optional</span></div><div class="card-body"><div class="field" style="margin:0"><textarea id="jobNotes" placeholder="Describe project scope, special conditions, customer requests…"></textarea></div></div></div>
+</div>
+<div class="pane right" id="pane1">
+<div class="sec-hdr"><div><div class="sec-title">Select Services</div><div class="sec-sub">Each gets its own page — select all needed</div></div></div>
+<div class="svc-grid" id="svcGrid">
+<div class="svc-card" id="svc-fence" onclick="toggleSvc('fence')">
+<div class="svc-card-left"><span class="svc-ico">🚧</span><div class="svc-nm">Fence, Gates & Walls</div></div>
+<div class="svc-chk" id="chk-fence"><svg id="chksvg-fence" width="11" height="11" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="svc-roofing" onclick="toggleSvc('roofing')">
+<div class="svc-card-left"><span class="svc-ico">🏠</span><div class="svc-nm">Roofing</div></div>
+<div class="svc-chk" id="chk-roofing"><svg id="chksvg-roofing" width="11" height="11" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="svc-pool" onclick="toggleSvc('pool')">
+<div class="svc-card-left"><span class="svc-ico">🏊</span><div class="svc-nm">Pool</div></div>
+<div class="svc-chk" id="chk-pool"><svg id="chksvg-pool" width="11" height="11" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="svc-deck" onclick="toggleSvc('deck')">
+<div class="svc-card-left"><span class="svc-ico">🏗️</span><div class="svc-nm">Deck</div></div>
+<div class="svc-chk" id="chk-deck"><svg id="chksvg-deck" width="11" height="11" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="svc-driveways" onclick="toggleSvc('driveways')">
+<div class="svc-card-left"><span class="svc-ico">🧱</span><div class="svc-nm">Driveways & Concrete</div></div>
+<div class="svc-chk" id="chk-driveways"><svg id="chksvg-driveways" width="11" height="11" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="svc-landscaping" onclick="toggleSvc('landscaping')">
+<div class="svc-card-left"><span class="svc-ico">🌿</span><div class="svc-nm">Landscaping</div></div>
+<div class="svc-chk" id="chk-landscaping"><svg id="chksvg-landscaping" width="11" height="11" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="svc-windows" onclick="toggleSvc('windows')">
+<div class="svc-card-left"><span class="svc-ico">🪟</span><div class="svc-nm">Windows</div></div>
+<div class="svc-chk" id="chk-windows"><svg id="chksvg-windows" width="11" height="11" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="svc-doors" onclick="toggleSvc('doors')">
+<div class="svc-card-left"><span class="svc-ico">🚪</span><div class="svc-nm">Doors & Garage Doors</div></div>
+<div class="svc-chk" id="chk-doors"><svg id="chksvg-doors" width="11" height="11" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="svc-floors" onclick="toggleSvc('floors')">
+<div class="svc-card-left"><span class="svc-ico">🪵</span><div class="svc-nm">Floors & Stairs</div></div>
+<div class="svc-chk" id="chk-floors"><svg id="chksvg-floors" width="11" height="11" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="svc-painting" onclick="toggleSvc('painting')">
+<div class="svc-card-left"><span class="svc-ico">🎨</span><div class="svc-nm">Painting</div></div>
+<div class="svc-chk" id="chk-painting"><svg id="chksvg-painting" width="11" height="11" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="svc-outdoor" onclick="toggleSvc('outdoor')">
+<div class="svc-card-left"><span class="svc-ico">⛺</span><div class="svc-nm">Outdoor Structures</div></div>
+<div class="svc-chk" id="chk-outdoor"><svg id="chksvg-outdoor" width="11" height="11" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="svc-moving" onclick="toggleSvc('moving')">
+<div class="svc-card-left"><span class="svc-ico">📦</span><div class="svc-nm">Moving Services</div></div>
+<div class="svc-chk" id="chk-moving"><svg id="chksvg-moving" width="11" height="11" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="svc-plumbing" onclick="toggleSvc('plumbing')">
+<div class="svc-card-left"><span class="svc-ico">🔧</span><div class="svc-nm">Plumbing</div></div>
+<div class="svc-chk" id="chk-plumbing"><svg id="chksvg-plumbing" width="11" height="11" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="svc-hvac" onclick="toggleSvc('hvac')">
+<div class="svc-card-left"><span class="svc-ico">❄️</span><div class="svc-nm">HVAC</div></div>
+<div class="svc-chk" id="chk-hvac"><svg id="chksvg-hvac" width="11" height="11" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="svc-card" id="svc-maintenance" onclick="toggleSvc('maintenance')">
+<div class="svc-card-left"><span class="svc-ico">🧹</span><div class="svc-nm">Maintenance</div></div>
+<div class="svc-chk" id="chk-maintenance"><svg id="chksvg-maintenance" width="11" height="11" viewBox="0 0 12 12" fill="none" style="display:none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+</div>
+</div>
+<div class="pane right" id="pane2">
+<div class="svc-nav" id="svcNavBar">
+<div><div class="svc-nav-lbl" id="svcNavTitle">—</div><div class="svc-nav-prog" id="svcNavProg"></div></div>
+<div style="display:flex;gap:7px"><button class="svc-nav-btn" id="svcPrevBtn" onclick="prevSvc()" style="display:none">← Prev</button><button class="svc-nav-btn" id="svcNextBtn" onclick="nextSvc()">Next Svc →</button></div>
+</div>
+<div id="mapSection" style="display:none">
+<div class="map-search-bar"><input id="mapSearch" placeholder="Search address…" onkeydown="if(event.key==='Enter')geocodeMap()"/><button onclick="geocodeMap()">Go</button></div>
+<div class="map-wrap"><div id="gmap" style="height:240px"></div><div class="map-tools"><button class="mtool mtool-draw" id="mapDrawBtn" onclick="mapDraw()">✏️ Draw</button><button class="mtool mtool-pan" onclick="mapPan()">✋ Pan</button><button class="mtool mtool-clear" onclick="mapClear()">🗑</button></div></div>
+<div class="map-stats"><div class="lf-label" id="lfLabel">Total Measurement</div>
+<div style="margin-bottom:8px"><span class="lf-num" id="lfNum">0</span><span class="lf-unit" id="lfUnit">lf</span></div>
+<div class="manual-lf"><label id="manLabel">Manual:</label><input type="number" id="manualLF" placeholder="0" min="0" oninput="onManualLF(this.value)"/></div>
+<div id="segList" style="margin-top:10px"></div>
+<div class="map-hint" id="mapHint">Tap Draw then click to measure</div>
+<button class="apply-btn" onclick="applyMeasure()">Apply Measurement → Sections</button>
+</div></div>
+<div class="sec-hdr" id="secHdr"><div><div class="sec-title" id="secTitle">Sections</div><div class="sec-sub" id="secSub">Add each area</div></div><button class="sec-action" onclick="addSection()">＋ Add Section</button></div>
+<div id="sectionsList" style="padding:12px 14px 0"></div>
+<div style="padding:0 14px 4px"><button class="add-section-btn" onclick="addSection()">＋ Add Another Section</button></div>
+<div class="card" style="margin-bottom:12px"><div class="card-head"><span class="card-title">📊 Section Summary</span></div><div id="sectionSummary" style="padding:14px;font-size:14px;color:var(--mt)">Add sections above to see totals</div></div>
+<div class="card" style="margin-bottom:0;border-radius:14px 14px 0 0">
+<div class="card-head"><span class="card-title">📸 Photos</span><span class="card-sub" id="photoCountLbl">0 / 20</span></div>
+</div>
+<div style="background:var(--sf);border:1px solid var(--bd);border-top:none;border-radius:0 0 0 0">
+<div class="photo-add-btns">
+<button class="photo-add-btn pab-cam" onclick="document.getElementById('camInput').click()">📷 Camera</button>
+<button class="photo-add-btn pab-upl" onclick="document.getElementById('uplInput').click()">📁 Upload</button>
+</div>
+<input type="file" id="camInput" accept="image/*" capture="environment" multiple style="display:none" onchange="addPhotos(event)"/>
+<input type="file" id="uplInput" accept="image/*" multiple style="display:none" onchange="addPhotos(event)"/>
+<div class="photo-grid" id="photoGrid"><div style="grid-column:1/-1;text-align:center;padding:20px;font-size:13px;color:var(--m2)">No photos yet — add up to 20</div></div>
+</div>
+<div class="photo-canvas-wrap" id="canvasWrap">
+<canvas id="cv"></canvas>
+<div class="photo-canvas-btns">
+<button class="pbtn pbtn-del" onclick="deleteActivePhoto()">✕ Remove</button>
+</div></div>
+<div class="draw-tools">
+<span class="draw-lbl">Draw:</span>
+<button class="dtool on" id="dt-circle" onclick="setDrawTool('circle')" title="Circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><circle cx="12" cy="12" r="9"/></svg></button>
+<button class="dtool" id="dt-arrow" onclick="setDrawTool('arrow')" title="Arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+<button class="dtool" id="dt-rect" onclick="setDrawTool('rect')" title="Box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></button>
+</div>
+<div class="defect-picker-wrap">
+<select class="defect-picker" id="defectPicker" onchange="onPickerChange()"><option value="">— Select issue to mark —</option></select>
+<div class="cost-pill"><span>$</span><input type="number" id="pickCost" placeholder="0" min="0"/></div>
+<button class="draw-btn" id="drawBtn" onclick="startMarking()">＋ Mark</button>
+</div>
+<input id="customDefect" style="display:none;width:calc(100% - 28px);margin:0 14px 8px;border:1.5px solid var(--b2);border-radius:10px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:14px;background:var(--s2);color:var(--tx);outline:none" placeholder="Custom issue name…"/>
+<div class="draw-hint" id="drawHint">📌 Tap &amp; drag on photo to place annotation</div>
+<div class="undo-row"><button class="undo-btn undo-u" onclick="undoAnno()">↩ Undo</button><button class="undo-btn undo-c" onclick="clearAnnos()">✕ Clear All</button></div>
+<div id="aiBar" class="ai-bar"></div>
+<div style="padding:0 14px 10px;display:flex;gap:9px;margin-top:8px">
+<button class="sec-action" style="flex:1" onclick="runAI()">🤖 AI Analyze Photos</button>
+</div>
+<div class="dl-hdr"><span class="dl-title">Issues Found</span><span class="dl-count" id="defectCount">0</span></div>
+<div id="defectEmpty" class="d-empty">📋 <span>Mark issues or tap AI Analyze for suggestions</span></div>
+<div id="defectList" style="padding-bottom:8px"></div>
+</div>
+<div class="pane right" id="pane3">
+<div class="sec-hdr"><div><div class="sec-title">Quote</div><div class="sec-sub">All services · Review &amp; send</div></div></div>
+<div class="est-hero">
+<div class="eh-cell"><div class="eh-val" id="eh-svcs">0</div><div class="eh-lbl">Services</div></div>
+<div class="eh-cell"><div class="eh-val" id="eh-def">0</div><div class="eh-lbl">Issues</div></div>
+<div class="eh-cell main"><div class="eh-val" id="eh-tot">$0</div><div class="eh-lbl">Total</div></div>
+</div>
+<div class="card" style="margin-top:12px"><div class="card-head"><span class="card-title">📋 Service Totals</span></div><div id="svcTotalRows"><div style="padding:14px;font-size:13px;color:var(--mt);text-align:center">No services quoted yet</div></div></div>
+<div class="card" style="margin-top:10px"><div class="card-head"><span class="card-title">💰 Pricing</span></div>
+<div class="price-row"><span class="price-lbl">Markup %</span><input class="price-inp" type="number" id="pMarkup" value="15" oninput="recalc()"/></div>
+<div class="price-row"><span class="price-lbl">Tax %</span><input class="price-inp" type="number" id="pTax" value="8.25" oninput="recalc()"/></div>
+<div class="price-row"><span class="price-lbl">Permit / misc ($)</span><input class="price-inp" type="number" id="pPermit" value="0" oninput="recalc()"/></div>
+<div class="price-row"><span class="price-lbl">Discount ($)</span><input class="price-inp" type="number" id="pDisc" value="0" oninput="recalc()"/></div>
+<div class="price-row"><span class="price-lbl">Deposit %</span><input class="price-inp" type="number" id="pDep" value="30" oninput="recalc()"/></div>
+<div class="price-row"><span class="price-lbl">Financing rate (monthly %)</span><input class="price-inp" type="number" id="pFinance" value="2.9" oninput="recalc()"/></div>
+</div>
+<div class="card" style="margin-top:10px"><div class="card-head"><span class="card-title">Summary</span></div>
+<div class="sum-row"><span class="sum-lbl">Subtotal</span><span class="sum-val" id="tSub">$0</span></div>
+<div class="sum-row"><span class="sum-lbl">Markup</span><span class="sum-val" id="tMkup">$0</span></div>
+<div class="sum-row"><span class="sum-lbl">Tax</span><span class="sum-val" id="tTax">$0</span></div>
+<div class="sum-row"><span class="sum-lbl">Discount</span><span class="sum-val" id="tDisc">—</span></div>
+</div>
+<div class="grand-band"><div><div class="grand-lbl">Grand Total</div><div class="grand-dep" id="grandDep">Deposit $0 · Balance $0</div></div><div class="grand-val" id="tTotal">$0</div></div>
+<div class="finance-pill"><span class="finance-lbl">💳 Est. Monthly Payment</span><span class="finance-val" id="tMonthly">$0/mo</span></div>
+<div class="qcard">
+<div class="q-header"><div class="q-logo-wrap"><div class="q-logo" id="qLogo">PS</div><div><div class="q-co-name" id="qCoName">Andrew Mays</div><div class="q-co-tag">ProScope Contractors</div></div></div>
+<div class="q-num-wrap"><div class="q-num-lbl">Quote #</div><div class="q-num" id="qNum">PS-0001</div><div class="q-date" id="qDate">—</div></div></div>
+<div class="q-parties"><div class="q-party"><div class="q-party-lbl">From</div><div class="q-party-name" id="qFromName">Andrew Mays</div><div class="q-party-detail" id="qFromPhone"></div></div>
+<div class="q-party"><div class="q-party-lbl">For</div><div class="q-party-name" id="qCustName">—</div><div class="q-party-detail" id="qCustEmail">—</div><div class="q-party-detail" id="qCustAddr">—</div></div></div>
+<div id="qServiceBlocks"></div>
+<div class="q-total-band"><div><div class="q-total-lbl">Total Project Cost</div><div class="q-total-sub" id="qTotalSub">Deposit $0 · Balance $0</div></div><div class="q-total-val" id="qTotalVal">$0</div></div>
+<div class="q-finance-row"><span class="q-finance-lbl">💳 Est. Monthly Payment</span><span class="q-finance-val" id="qMonthly">$0/mo</span></div>
+<div class="q-footer"><div class="q-footer-txt">Valid 30 days · Subject to site conditions</div><button class="print-btn" onclick="window.print()">Print</button></div>
+</div>
+<div class="field" style="padding:0 14px;margin-top:12px"><label>Customer Email</label><input id="sendEmail" type="email" placeholder="jane@email.com"/></div>
+<div class="send-btns">
+<button class="sbtn sbtn-primary" onclick="sendEmailQuote()">📧 Send by Email</button>
+<button class="sbtn sbtn-secondary" onclick="sendTextQuote()">💬 Send by Text</button>
+<button class="sbtn sbtn-secondary" onclick="window.print()">🖨️ Print / PDF</button>
+<button class="sbtn sbtn-ghost" onclick="startNew()">＋ Start New Job</button>
+</div>
+<div class="success-box" id="successBox"></div>
+</div>
+</div>
+<div class="botnav">
+<button class="btn-back" id="btnBack" onclick="goBack()">← Back</button>
+<button class="btn-next" id="btnNext" onclick="goNext()"><span id="nextLbl">Next: Services →</span></button>
+</div>
+<div class="rv-overlay" id="rvOverlay">
+<div class="rv-sheet"><div class="rv-top"><div class="rv-handle"></div><div class="rv-title">🔍 AI Found These</div>
+<div class="rv-sub"><strong>Tap the ones you actually see.</strong> AI is a first pass — you decide what's real.</div>
+<div class="rv-summary" id="rvSummary"></div></div>
+<div class="rv-body" id="rvBody"></div>
+<div class="rv-footer"><div class="rv-count" id="rvCount">0 selected</div><button class="rv-cancel" onclick="cancelReview()">Discard</button><button class="rv-approve" onclick="approveReview()">✓ Add to Job →</button></div>
+</div></div>
+<div class="sheet-ov" id="settingsSheet"><div class="sheet"><div class="sheet-handle"></div>
+<div class="sheet-title">⚙️ API Key</div>
+<div class="sheet-sub">Powers AI Photo Analysis. Stored only on your device.<br/><a href="https://console.anthropic.com" target="_blank" style="color:var(--a)">Get key → console.anthropic.com</a></div>
+<div class="api-status api-unset" id="apiStatus">No API key — AI disabled</div>
+<input class="sheet-inp" type="password" id="apiKeyInp" placeholder="sk-ant-api03-…"/>
+<div class="sheet-btns"><button class="sheet-cancel" onclick="closeSettings()">Cancel</button><button class="sheet-ok" onclick="saveKey()">Save Key</button></div>
+</div></div>
+<div class="sheet-ov" id="labelSheet"><div class="sheet"><div class="sheet-handle"></div>
+<div class="sheet-title">Label this issue</div><div class="sheet-sub">Name it and set a fix cost</div>
+<input class="sheet-inp" id="labelName" placeholder="e.g. Broken Board, Leak…"/>
+<input class="sheet-inp" type="number" id="labelCost" placeholder="Repair/fix cost e.g. 185"/>
+<div class="sheet-btns"><button class="sheet-cancel" onclick="cancelLabel()">Cancel</button><button class="sheet-ok" onclick="confirmLabel()">Add</button></div>
+</div></div>
+<div class="sheet-ov" id="brandingSheet"><div class="sheet" style="max-height:85dvh;overflow-y:auto"><div class="sheet-handle"></div>
+<div class="sheet-title">🎨 Brand &amp; Color</div><div class="sheet-sub">Customize your quotes</div>
+<div class="field"><label>Company Name</label><input class="sheet-inp" style="margin:0" id="brandName" placeholder="Andrew Mays"/></div>
+<div class="field" style="margin-top:10px"><label>Phone</label><input class="sheet-inp" style="margin:0" id="brandPhone" type="tel" placeholder="(555) 000-0000"/></div>
+<div style="margin:14px 0 8px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:10px">Logo</div>
+<div style="display:flex;gap:10px;align-items:center"><div class="logo-preview" id="logoPreview">PS</div>
+<label style="flex:1;display:flex;align-items:center;gap:7px;padding:11px 13px;border:1.5px dashed var(--b2);border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;color:var(--mt)">📁 Upload Logo<input type="file" id="logoUpload" accept="image/*" style="display:none" onchange="handleLogoUpload(this)"/></label>
+<button onclick="removeLogo()" style="padding:8px 11px;border:1px solid #fecaca;border-radius:8px;background:#fef2f2;color:var(--red);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer">✕</button></div></div>
+<div style="margin-bottom:14px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:10px">Brand Color</div>
+<div class="color-swatches" id="colorSwatches">
+<div class="color-swatch active" style="background:#6d28d9" onclick="setBrandColor('#6d28d9')"></div>
+<div class="color-swatch" style="background:#0ea5e9" onclick="setBrandColor('#0ea5e9')"></div>
+<div class="color-swatch" style="background:#16a34a" onclick="setBrandColor('#16a34a')"></div>
+<div class="color-swatch" style="background:#dc2626" onclick="setBrandColor('#dc2626')"></div>
+<div class="color-swatch" style="background:#d97706" onclick="setBrandColor('#d97706')"></div>
+<div class="color-swatch" style="background:#0f172a" onclick="setBrandColor('#0f172a')"></div>
+<div class="color-swatch" style="background:#db2777" onclick="setBrandColor('#db2777')"></div>
+<div class="color-swatch" style="background:#0d9488" onclick="setBrandColor('#0d9488')"></div>
+<input type="color" id="customColorPicker" value="#6d28d9" oninput="setBrandColor(this.value)" style="width:38px;height:38px;border:1.5px solid var(--b2);border-radius:9px;cursor:pointer;padding:2px"/>
+</div></div>
+<div class="sheet-btns"><button class="sheet-cancel" onclick="closeBranding()">Cancel</button><button class="sheet-ok" onclick="saveBranding()">Save</button></div>
+</div></div>
+</div>
+<script>
+'use strict';
+const SVCS_DEF = {"fence":{"n":"Fence, Gates & Walls","ico":"🚧","hasMap":true,"mapMode":"polyline","unit":"lf","unitLabel":"Linear Feet","rateLabel":"Rate / linear ft ($)","defaultRate":26,"hasGates":true,"hasTearout":true,"hasSlope":true,"sectionNames":["Front Yard","Back Yard","Left Side","Right Side","Gate Area","Custom"],"woodMults":{"":1,"cedar":1.12,"pine":0.95,"pt_pine":1.0,"redwood":1.28,"cypress":1.1},"heightMults":{"4":0.82,"5":0.92,"6":1.0,"8":1.28,"10":1.55},"families":{"wood":{"l":"Wood","types":[{"id":"wood_priv","l":"Wood Privacy","r":26},{"id":"shadowbox","l":"Shadowbox","r":28},{"id":"picket","l":"Picket","r":22},{"id":"split_rail","l":"Split Rail","r":18},{"id":"tongue_groove","l":"Tongue & Groove","r":27}]},"metal":{"l":"Metal / Iron","types":[{"id":"wrought_iron","l":"Wrought Iron","r":55},{"id":"aluminum","l":"Aluminum","r":38},{"id":"chain_link","l":"Chain Link","r":17},{"id":"steel_panel","l":"Steel Panel","r":44}]},"vinyl":{"l":"Vinyl","types":[{"id":"vinyl_priv","l":"Vinyl Privacy","r":32},{"id":"vinyl_picket","l":"Vinyl Picket","r":24},{"id":"composite","l":"Composite","r":42}]},"masonry":{"l":"Masonry","types":[{"id":"brick","l":"Brick Wall","r":90},{"id":"stone","l":"Stone Wall","r":85},{"id":"cmu","l":"CMU Block","r":70}]},"agricultural":{"l":"Agricultural","types":[{"id":"farm","l":"Farm/Field","r":10},{"id":"ranch_rail","l":"Ranch Rail","r":15},{"id":"barbed","l":"Barbed Wire","r":8}]}},"defects":["Broken Board|340|#ef4444","Leaning Post|220|#f59e0b","Wood Rot|280|#f59e0b","Sagging Gate|195|#ef4444","Missing Fasteners|95|#22c55e","Warped Board|140|#f59e0b","Rust/Corrosion|185|#ef4444","Damaged Mesh|165|#f59e0b","Failed Footing|285|#ef4444","Faded/Needs Paint|120|#22c55e","Gate Hardware|125|#f59e0b","Custom|0|#3b82f6"]},"roofing":{"n":"Roofing","ico":"🏠","hasMap":true,"mapMode":"polygon","unit":"sq","unitLabel":"Squares (100 sq ft)","rateLabel":"Rate / square ($)","defaultRate":420,"hasGates":false,"hasTearout":true,"hasSlope":true,"sectionNames":["Main Roof","Front Slope","Rear Slope","Garage Roof","Porch","Addition","Custom"],"woodMults":{},"heightMults":{},"families":{"asphalt":{"l":"Asphalt Shingle","types":[{"id":"3tab","l":"3-Tab Shingle","r":320},{"id":"arch","l":"Architectural","r":420},{"id":"impact","l":"Impact Resistant","r":520}]},"metal":{"l":"Metal","types":[{"id":"standing_seam","l":"Standing Seam","r":750},{"id":"metal_shake","l":"Metal Shake","r":680},{"id":"corrugated","l":"Corrugated Steel","r":480}]},"specialty":{"l":"Specialty","types":[{"id":"clay","l":"Clay Tile","r":900},{"id":"slate","l":"Slate","r":1100},{"id":"tpo","l":"TPO/Flat","r":550},{"id":"wood_shake","l":"Wood Shake","r":680}]}},"defects":["Missing Shingles|380|#ef4444","Active Leak|450|#ef4444","Hail Damage|680|#ef4444","Flashing Failure|290|#f59e0b","Sagging Deck|550|#ef4444","Moss/Algae|180|#f59e0b","Granule Loss|220|#f59e0b","Gutter Damage|145|#f59e0b","Fascia/Soffit Damage|195|#f59e0b","Ventilation Issue|230|#f59e0b","Custom|0|#3b82f6"]},"pool":{"n":"Pool","ico":"🏊","hasMap":true,"mapMode":"polygon","unit":"sqft","unitLabel":"Square Feet","rateLabel":"Rate / sq ft ($)","defaultRate":85,"hasGates":false,"hasTearout":false,"hasSlope":false,"sectionNames":["Pool Shell","Deck/Coping","Equipment","Plaster/Pebble","Water Feature","Custom"],"woodMults":{},"heightMults":{},"families":{"gunite":{"l":"Gunite/Concrete","types":[{"id":"plaster","l":"White Plaster","r":85},{"id":"pebble","l":"Pebble Tec","r":110},{"id":"tile","l":"Tile Finish","r":140}]},"fiberglass":{"l":"Fiberglass","types":[{"id":"fg_install","l":"Fiberglass Install","r":120},{"id":"fg_resurface","l":"Resurface","r":65}]},"vinyl":{"l":"Vinyl Liner","types":[{"id":"vl_replace","l":"Liner Replacement","r":55},{"id":"vl_repair","l":"Liner Repair","r":45}]}},"defects":["Cracked Shell|1200|#ef4444","Active Leak|850|#ef4444","Staining/Scaling|380|#f59e0b","Equipment Failure|650|#ef4444","Tile Damage|320|#f59e0b","Algae Buildup|180|#f59e0b","Pump Issues|420|#f59e0b","Plaster Failure|560|#ef4444","Custom|0|#3b82f6"]},"deck":{"n":"Deck","ico":"🏗️","hasMap":true,"mapMode":"polygon","unit":"sqft","unitLabel":"Square Feet","rateLabel":"Rate / sq ft ($)","defaultRate":22,"hasGates":false,"hasTearout":true,"hasSlope":false,"sectionNames":["Main Deck","Upper Level","Pool Deck","Porch","Landing","Steps","Custom"],"woodMults":{},"heightMults":{},"families":{"composite":{"l":"Composite","types":[{"id":"trex","l":"Composite/Trex","r":22},{"id":"pvc","l":"PVC/Azek","r":26},{"id":"capped","l":"Capped Composite","r":24}]},"natural_wood":{"l":"Natural Wood","types":[{"id":"cedar_d","l":"Cedar","r":18},{"id":"pt","l":"Pressure Treated","r":14},{"id":"ipe","l":"Ipe/Hardwood","r":32},{"id":"redwood_d","l":"Redwood","r":28}]},"aluminum":{"l":"Aluminum","types":[{"id":"alum_d","l":"Aluminum Decking","r":30}]}},"defects":["Rotted Decking|280|#ef4444","Loose/Popped Boards|95|#f59e0b","Wobbly Railing|185|#ef4444","Failed Footing|320|#ef4444","Splintered Boards|65|#f59e0b","Rotted Ledger|450|#ef4444","Soft Spots|200|#ef4444","Faded/Gray Wood|120|#f59e0b","Improper Drainage|180|#f59e0b","Custom|0|#3b82f6"]},"driveways":{"n":"Driveways & Concrete","ico":"🧱","hasMap":true,"mapMode":"polygon","unit":"sqft","unitLabel":"Square Feet","rateLabel":"Rate / sq ft ($)","defaultRate":8,"hasGates":false,"hasTearout":true,"hasSlope":false,"sectionNames":["Driveway","Garage Floor","Patio","Sidewalk","Pool Deck","Steps","Apron","Custom"],"woodMults":{},"heightMults":{},"families":{"poured":{"l":"Poured Concrete","types":[{"id":"broom","l":"Broom Finish","r":7},{"id":"smooth","l":"Smooth Finish","r":8},{"id":"exposed","l":"Exposed Aggregate","r":10},{"id":"colored","l":"Colored Concrete","r":11}]},"stamped":{"l":"Stamped","types":[{"id":"stamp_color","l":"Colored Stamped","r":14},{"id":"stamp_plain","l":"Plain Stamped","r":12},{"id":"stamp_border","l":"Stamped w/ Border","r":16}]},"pavers":{"l":"Pavers","types":[{"id":"brick_pav","l":"Brick Pavers","r":16},{"id":"travertine","l":"Travertine","r":22},{"id":"concrete_pav","l":"Concrete Pavers","r":13}]},"epoxy":{"l":"Epoxy/Coating","types":[{"id":"epoxy_std","l":"Standard Epoxy","r":5},{"id":"epoxy_flake","l":"Flake Epoxy","r":6},{"id":"poly_coat","l":"Polyurea Coating","r":7}]}},"defects":["Crack — Structural|280|#ef4444","Crack — Hairline|80|#f59e0b","Spalling/Pitting|150|#f59e0b","Settlement/Sinking|380|#ef4444","Heaving Section|320|#ef4444","Oil Staining|95|#f59e0b","Failed Expansion Joint|110|#f59e0b","Edge Chipping|70|#22c55e","Drainage Issue|220|#ef4444","Custom|0|#3b82f6"]},"landscaping":{"n":"Landscaping","ico":"🌿","hasMap":true,"mapMode":"polygon","unit":"sqft","unitLabel":"Square Feet","rateLabel":"Rate / sq ft ($)","defaultRate":3.5,"hasGates":false,"hasTearout":false,"hasSlope":false,"sectionNames":["Front Lawn","Back Lawn","Flower Beds","Mulch Beds","Side Yard","Irrigation Zone","Custom"],"woodMults":{},"heightMults":{},"families":{"lawn":{"l":"Lawn/Grass","types":[{"id":"sod","l":"Sod Installation","r":3.5},{"id":"hydroseed","l":"Hydroseeding","r":0.45},{"id":"overseed","l":"Overseeding","r":0.12},{"id":"cleanup","l":"Lawn Cleanup","r":0.08}]},"beds":{"l":"Beds & Ground Cover","types":[{"id":"mulch","l":"Mulch (3\" deep)","r":1.2},{"id":"pine_straw","l":"Pine Straw","r":0.65},{"id":"rock","l":"Rock/Gravel","r":4.5},{"id":"edging","l":"Bed Edging","r":3.0}]},"planting":{"l":"Trees & Planting","types":[{"id":"shrubs","l":"Shrub Planting","r":12},{"id":"perennials","l":"Perennials","r":8},{"id":"seasonal","l":"Seasonal Color","r":6},{"id":"ornamental","l":"Ornamental Grasses","r":9}]},"irrigation":{"l":"Irrigation","types":[{"id":"drip","l":"Drip System","r":2.2},{"id":"spray","l":"Spray System","r":1.8},{"id":"smart_ctrl","l":"Smart Controller","r":0}]}},"defects":["Dead Grass/Bare Patch|180|#ef4444","Overgrown Beds|95|#f59e0b","Diseased/Dead Plant|85|#ef4444","Invasive Weeds|65|#f59e0b","Poor Drainage|280|#ef4444","Erosion Damage|320|#ef4444","Broken Irrigation|45|#f59e0b","Stump Removal|285|#ef4444","Root Intrusion|180|#f59e0b","Custom|0|#3b82f6"]},"windows":{"n":"Windows","ico":"🪟","hasMap":false,"mapMode":"none","unit":"units","unitLabel":"Units","rateLabel":"Rate / window ($)","defaultRate":450,"hasGates":false,"hasTearout":true,"hasSlope":false,"sectionNames":["Living Room","Master Bedroom","Bedrooms","Kitchen","Bathroom","Garage","Custom"],"woodMults":{},"heightMults":{},"families":{"vinyl_w":{"l":"Vinyl","types":[{"id":"vh_single","l":"Single Hung","r":350},{"id":"vh_double","l":"Double Hung","r":420},{"id":"vh_casement","l":"Casement","r":480},{"id":"vh_slider","l":"Slider","r":400}]},"aluminum_w":{"l":"Aluminum","types":[{"id":"ah_single","l":"Single Hung","r":380},{"id":"ah_casement","l":"Casement","r":520}]},"wood_w":{"l":"Wood","types":[{"id":"wh_double","l":"Double Hung","r":650},{"id":"wh_casement","l":"Casement","r":750}]},"specialty_w":{"l":"Specialty","types":[{"id":"bay","l":"Bay/Bow","r":1200},{"id":"skylight","l":"Skylight","r":900},{"id":"picture","l":"Picture/Fixed","r":600}]}},"defects":["Broken Glass|280|#ef4444","Failed Seal|180|#f59e0b","Frame Damage|220|#ef4444","Air Gap/Draft|90|#f59e0b","Hardware Failure|120|#f59e0b","Fogging Between Panes|160|#f59e0b","Water Intrusion|240|#ef4444","Custom|0|#3b82f6"]},"doors":{"n":"Doors & Garage Doors","ico":"🚪","hasMap":false,"mapMode":"none","unit":"units","unitLabel":"Units","rateLabel":"Rate / door ($)","defaultRate":800,"hasGates":false,"hasTearout":true,"hasSlope":false,"sectionNames":["Front Entry","Back Entry","Interior Doors","Garage Door","Sliding Patio","Storm Door","Custom"],"woodMults":{},"heightMults":{},"families":{"entry":{"l":"Entry Doors","types":[{"id":"steel_entry","l":"Steel Entry","r":1200},{"id":"fiberglass_entry","l":"Fiberglass Entry","r":1500},{"id":"wood_entry","l":"Wood Entry","r":1800},{"id":"french","l":"French Doors","r":2400}]},"garage":{"l":"Garage Doors","types":[{"id":"garage_single","l":"Single (8×7)","r":1100},{"id":"garage_double","l":"Double (16×7)","r":1800},{"id":"garage_carriage","l":"Carriage Style","r":2200},{"id":"garage_custom","l":"Custom/Glass","r":3200},{"id":"garage_opener","l":"Opener Only","r":450}]},"sliding":{"l":"Sliding & Patio","types":[{"id":"slider_vinyl","l":"Vinyl Slider","r":1400},{"id":"slider_alum","l":"Aluminum Slider","r":1200},{"id":"barn_door","l":"Barn Door","r":1600}]},"interior":{"l":"Interior Doors","types":[{"id":"int_hollow","l":"Hollow Core","r":280},{"id":"int_solid","l":"Solid Core","r":420},{"id":"int_pocket","l":"Pocket Door","r":650}]}},"defects":["Broken/Damaged Door|320|#ef4444","Won't Close Properly|180|#f59e0b","Broken Spring|280|#ef4444","Opener Failure|240|#f59e0b","Frame Damage|350|#ef4444","Air Leak/Draft|90|#f59e0b","Rotted Wood|220|#f59e0b","Security Issue|380|#ef4444","Custom|0|#3b82f6"]},"floors":{"n":"Floors & Stairs","ico":"🪵","hasMap":false,"mapMode":"none","unit":"sqft","unitLabel":"Square Feet","rateLabel":"Rate / sq ft ($)","defaultRate":7,"hasGates":false,"hasTearout":true,"hasSlope":false,"sectionNames":["Living Room","Master Bedroom","Bedrooms","Kitchen","Hallway","Stairs","Bathroom","Custom"],"woodMults":{},"heightMults":{},"families":{"hardwood":{"l":"Hardwood","types":[{"id":"solid_oak","l":"Solid Oak","r":9},{"id":"solid_maple","l":"Solid Maple","r":10},{"id":"eng_oak","l":"Engineered Oak","r":7},{"id":"eng_hick","l":"Engineered Hickory","r":8}]},"lvp":{"l":"LVP/LVT","types":[{"id":"lvp_std","l":"Standard LVP","r":5},{"id":"lvp_prem","l":"Premium LVP","r":6},{"id":"lvt","l":"LVT Tile Look","r":5.5}]},"tile":{"l":"Tile","types":[{"id":"ceramic","l":"Ceramic","r":7},{"id":"porcelain","l":"Porcelain","r":9},{"id":"natural_stone","l":"Natural Stone","r":14}]},"carpet":{"l":"Carpet","types":[{"id":"carpet_std","l":"Standard Carpet","r":4},{"id":"carpet_prem","l":"Premium Carpet","r":6},{"id":"carpet_berber","l":"Berber","r":5}]},"stairs":{"l":"Stairs","types":[{"id":"stair_wood","l":"Wood Stairs","r":85},{"id":"stair_carpet","l":"Carpet Stairs","r":45},{"id":"stair_tile","l":"Tile Stairs","r":95}]}},"defects":["Water Damage|380|#ef4444","Squeaky/Loose|120|#f59e0b","Damaged Section|200|#ef4444","Staining|95|#f59e0b","Mold Under Floor|480|#ef4444","Cupping/Warping|280|#f59e0b","Uneven/Settlement|320|#ef4444","Custom|0|#3b82f6"]},"painting":{"n":"Painting","ico":"🎨","hasMap":false,"mapMode":"none","unit":"sqft","unitLabel":"Square Feet","rateLabel":"Rate / sq ft ($)","defaultRate":3.5,"hasGates":false,"hasTearout":false,"hasSlope":false,"sectionNames":["Exterior Front","Exterior Rear","Living Areas","Bedrooms","Kitchen/Bath","Trim & Doors","Garage","Custom"],"woodMults":{},"heightMults":{},"families":{"exterior":{"l":"Exterior","types":[{"id":"ext_full","l":"Full Exterior","r":3.5},{"id":"ext_trim","l":"Trim Only","r":1.8},{"id":"ext_prime_paint","l":"Prime + Paint","r":4.2},{"id":"stain_fence","l":"Fence/Deck Stain","r":2.0}]},"interior":{"l":"Interior","types":[{"id":"int_walls","l":"Interior Walls","r":2.5},{"id":"int_ceiling","l":"Ceilings","r":2.0},{"id":"int_trim","l":"Trim & Doors","r":1.5},{"id":"cabinets","l":"Cabinet Painting","r":8.0}]},"specialty_p":{"l":"Specialty","types":[{"id":"epoxy_floor_p","l":"Epoxy Floor","r":5.0},{"id":"brick_paint","l":"Brick/Masonry","r":3.0},{"id":"metal_paint","l":"Metal/Railing","r":4.0}]}},"defects":["Peeling/Bubbling|150|#ef4444","Mold/Mildew Stain|180|#ef4444","Water Damage|145|#f59e0b","Fading/Chalking|90|#f59e0b","Caulk Failure|65|#f59e0b","Wood Rot Prep|220|#ef4444","Surface Cracking|110|#f59e0b","Custom|0|#3b82f6"]},"outdoor":{"n":"Outdoor Structures","ico":"⛺","hasMap":false,"mapMode":"none","unit":"sqft","unitLabel":"Square Feet","rateLabel":"Rate / sq ft ($)","defaultRate":35,"hasGates":false,"hasTearout":true,"hasSlope":false,"sectionNames":["Pergola","Patio Cover","Gazebo","Carport","Storage Shed","Screen Room","Outdoor Kitchen","Custom"],"woodMults":{},"heightMults":{},"families":{"pergola":{"l":"Pergola/Patio Cover","types":[{"id":"wood_pergola","l":"Wood Pergola","r":35},{"id":"aluminum_pergola","l":"Aluminum Pergola","r":45},{"id":"vinyl_pergola","l":"Vinyl Pergola","r":40},{"id":"louvered","l":"Louvered/Smart","r":65}]},"enclosure":{"l":"Enclosures","types":[{"id":"screen_room","l":"Screen Room","r":28},{"id":"sunroom","l":"Sunroom","r":120},{"id":"carport","l":"Carport","r":22}]},"storage":{"l":"Storage & Sheds","types":[{"id":"shed_vinyl","l":"Vinyl Shed","r":18},{"id":"shed_wood","l":"Wood Shed","r":22},{"id":"workshop","l":"Workshop/Garage","r":35}]}},"defects":["Rot/Decay|320|#ef4444","Structural Damage|580|#ef4444","Fastener Failure|180|#f59e0b","Screen Damage|85|#f59e0b","Storm Damage|450|#ef4444","Mold/Mildew|220|#f59e0b","Custom|0|#3b82f6"]},"moving":{"n":"Moving Services","ico":"📦","hasMap":false,"mapMode":"none","unit":"hrs","unitLabel":"Hours","rateLabel":"Rate / hour ($)","defaultRate":150,"hasGates":false,"hasTearout":false,"hasSlope":false,"sectionNames":["Labor","Packing","Loading","Unloading","Specialty Items","Storage","Custom"],"woodMults":{},"heightMults":{},"families":{"local":{"l":"Local Moving","types":[{"id":"local_2man","l":"2-Man Crew/hr","r":150},{"id":"local_3man","l":"3-Man Crew/hr","r":195},{"id":"local_4man","l":"4-Man Crew/hr","r":240}]},"longdist":{"l":"Long Distance","types":[{"id":"ld_flat","l":"Flat Rate Move","r":1800},{"id":"ld_weight","l":"Per Pound","r":0.65}]},"packing":{"l":"Packing Services","types":[{"id":"full_pack","l":"Full Packing","r":85},{"id":"partial_pack","l":"Partial Packing","r":65}]},"specialty_m":{"l":"Specialty Items","types":[{"id":"piano","l":"Piano Move","r":450},{"id":"safe","l":"Safe/Heavy Item","r":280},{"id":"antique","l":"Antique/Fragile","r":180}]}},"defects":["Fragile Items Note|0|#3b82f6","Heavy Item Flag|0|#f59e0b","Stair Access|0|#f59e0b","Narrow Hallways|0|#f59e0b","Elevator Required|0|#f59e0b","Custom|0|#3b82f6"]},"plumbing":{"n":"Plumbing","ico":"🔧","hasMap":false,"mapMode":"none","unit":"units","unitLabel":"Units/Jobs","rateLabel":"Rate / item ($)","defaultRate":350,"hasGates":false,"hasTearout":false,"hasSlope":false,"sectionNames":["Water Heater","Drain/Sewer","Fixtures","Pipe Work","Water Line","Gas Line","Leak Repair","Custom"],"woodMults":{},"heightMults":{},"families":{"water_heater":{"l":"Water Heaters","types":[{"id":"wh_tank_gas","l":"Tank Gas (50gal)","r":1200},{"id":"wh_tank_elec","l":"Tank Electric (50gal)","r":950},{"id":"wh_tankless","l":"Tankless Gas","r":2200},{"id":"wh_heat_pump","l":"Heat Pump WH","r":1800}]},"drain":{"l":"Drain & Sewer","types":[{"id":"drain_clean","l":"Drain Cleaning","r":185},{"id":"hydro_jet","l":"Hydro Jetting","r":450},{"id":"sewer_reline","l":"Sewer Relining","r":3500},{"id":"camera_insp","l":"Camera Inspection","r":280}]},"fixtures":{"l":"Fixtures","types":[{"id":"toilet_replace","l":"Toilet Replace","r":350},{"id":"faucet_replace","l":"Faucet Replace","r":280},{"id":"shower_install","l":"Shower Install","r":1200},{"id":"tub_replace","l":"Tub Replace","r":1800}]},"pipe_work":{"l":"Pipe Work","types":[{"id":"pipe_repair","l":"Pipe Repair","r":285},{"id":"repipe_room","l":"Repipe (per room)","r":850},{"id":"water_line","l":"Main Water Line","r":2200},{"id":"gas_line","l":"Gas Line","r":1800}]}},"defects":["Active Leak|285|#ef4444","Slow Drain|185|#f59e0b","Low Pressure|220|#f59e0b","Water Heater Failure|320|#ef4444","Sewer Blockage|450|#ef4444","Corroded Pipes|680|#ef4444","Dripping Faucet|95|#f59e0b","Running Toilet|120|#f59e0b","Custom|0|#3b82f6"]},"hvac":{"n":"HVAC","ico":"❄️","hasMap":false,"mapMode":"none","unit":"units","unitLabel":"Units/Systems","rateLabel":"Rate / system ($)","defaultRate":3500,"hasGates":false,"hasTearout":true,"hasSlope":false,"sectionNames":["AC System","Heating","Ductwork","Ventilation","Mini-Split","Air Handler","Thermostat","Custom"],"woodMults":{},"heightMults":{},"families":{"ac_system":{"l":"AC Systems","types":[{"id":"central_ac_1t","l":"Central AC 1-2 Ton","r":3500},{"id":"central_ac_3t","l":"Central AC 3-4 Ton","r":4800},{"id":"central_ac_5t","l":"Central AC 5 Ton","r":6200}]},"heating":{"l":"Heating","types":[{"id":"gas_furnace","l":"Gas Furnace (80k BTU)","r":2800},{"id":"heat_pump","l":"Heat Pump (3 Ton)","r":4200},{"id":"air_handler","l":"Air Handler","r":1800}]},"mini_split":{"l":"Mini-Split","types":[{"id":"mini_1zone","l":"1-Zone Mini-Split","r":2200},{"id":"mini_2zone","l":"2-Zone Mini-Split","r":3800},{"id":"mini_4zone","l":"4-Zone Mini-Split","r":6500}]},"ductwork":{"l":"Ductwork","types":[{"id":"duct_clean","l":"Duct Cleaning","r":450},{"id":"duct_seal","l":"Duct Sealing","r":850},{"id":"duct_replace","l":"Full Duct Replace","r":3200},{"id":"vent_install","l":"Vent Install","r":180}]}},"defects":["Not Cooling/Heating|380|#ef4444","Refrigerant Leak|450|#ef4444","Compressor Failure|850|#ef4444","Dirty Filter|85|#22c55e","Duct Leak|280|#f59e0b","Thermostat Failure|220|#f59e0b","Frozen Coil|320|#ef4444","Noisy Operation|180|#f59e0b","Custom|0|#3b82f6"]},"maintenance":{"n":"Maintenance","ico":"🧹","hasMap":false,"mapMode":"none","unit":"units","unitLabel":"Services","rateLabel":"Rate / service ($)","defaultRate":250,"hasGates":false,"hasTearout":false,"hasSlope":false,"sectionNames":["Pressure Wash","Gutter Clean","Fence Stain","Deck Seal","Window Clean","Lawn Service","Annual Plan","Custom"],"woodMults":{},"heightMults":{},"families":{"cleaning":{"l":"Cleaning","types":[{"id":"pressure_wash","l":"Pressure Wash House","r":350},{"id":"pressure_drive","l":"Pressure Wash Drive","r":180},{"id":"soft_wash","l":"Soft Wash","r":280},{"id":"window_clean","l":"Window Cleaning","r":220}]},"stain_seal":{"l":"Stain & Seal","types":[{"id":"fence_stain","l":"Fence Stain/Seal","r":3.5},{"id":"deck_seal","l":"Deck Seal (sqft)","r":2.5},{"id":"concrete_seal","l":"Concrete Sealing","r":2.0}]},"lawn_care":{"l":"Lawn Care","types":[{"id":"lawn_mow","l":"Mow/Edge/Blow","r":75},{"id":"lawn_fert","l":"Fertilization","r":120},{"id":"weed_control","l":"Weed Control","r":95},{"id":"leaf_removal","l":"Leaf Removal","r":180}]},"plans":{"l":"Maintenance Plans","types":[{"id":"plan_basic","l":"Basic Annual Plan","r":1200},{"id":"plan_standard","l":"Standard Annual Plan","r":2400},{"id":"plan_premium","l":"Premium Annual Plan","r":4800}]}},"defects":["Algae/Mold Growth|150|#f59e0b","Gutter Clog|120|#f59e0b","Weathered Surface|95|#f59e0b","Pest Damage|180|#f59e0b","Water Damage|220|#ef4444","Fading/Wear|85|#22c55e","Custom|0|#3b82f6"]}};
+const SVC_ORDER = ["fence", "roofing", "pool", "deck", "driveways", "landscaping", "windows", "doors", "floors", "painting", "outdoor", "moving", "plumbing", "hvac", "maintenance"];
+const GKEY = 'AIzaSyDv7qvvjkVxLy9etCXVVWyMm8dkKsXi5uk';
+
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:0}).format(+n||0);
+const r2=n=>Math.round(((+n)||0)*100)/100;
+
+/* ══ STATE ══ */
+const S={
+  step:0,
+  propType:'res',
+  selSvcs:[],     // ordered list of selected svc ids
+  svcIdx:0,       // which service we're currently detailing
+  svcs:{},        // { [id]: { sections:[], photos:[], defects:[], totalFt:0, segments:[], segCnt:0 } }
+  cust:{},
+  drawTool:'circle',drawColor:'#ef4444',
+  activePhotoIdx:-1,  // index into current svc's photos array
+  drawing:false,sx:0,sy:0,pending:null,placing:false,pickerDefect:null,
+  dragIdx:-1,dragOffX:0,dragOffY:0
+};
+let canvas,ctx,pendingAI=null;
+let gmap,drawingMgr,drawnPolylines=[],placesAC=null;
+
+/* ── HELPERS ── */
+function getSvc(){return S.selSvcs[S.svcIdx]||null;}
+function getSvcDef(id){return SVCS_DEF[id]||null;}
+function getSvcState(id){return S.svcs[id]||null;}
+function curSvcState(){const id=getSvc();return id?getSvcState(id):null;}
+function curSvcDef(){const id=getSvc();return id?getSvcDef(id):null;}
+
+/* ══ NAV ══ */
+const NEXT_LBLS=['Next: Services →','Next: Build →','','Send Quote ✓'];
+function gStep(n,markPrev=false){
+  if(markPrev&&S.step!==n)markDone(S.step);
+  S.step=n;
+  for(let i=0;i<4;i++){const p=$('pane'+i);if(p)p.className='pane'+(i===n?' show':i<n?' left':' right');}
+  ['s0','s1','s2','s3'].forEach((id,i)=>{const e=$(id);if(!e)return;if(!e.classList.contains('done')){e.className='step-item'+(i===n?' on':'');}});
+  $('btnBack').style.display=n===0?'none':'block';
+  $('nextLbl').textContent=n===2?getNextSvcBtnLabel():(NEXT_LBLS[n]||'Continue →');
+  $('btnNext').className='btn-next'+(n===3?' finish':'');
+  if(n===1)renderSvcGrid();
+  if(n===2){renderSvcBuild();if(window._gmap)setTimeout(()=>{google.maps.event.trigger(window._gmap,'resize');},300);}
+  if(n===3)buildQuote();
+}
+function markDone(n){const e=$('s'+n);if(e){e.classList.remove('on');e.classList.add('done');}}
+function goNext(){
+  if(S.step===0){
+    if(!$('cName').value.trim()){$('cName').focus();return;}
+    gStep(1,true);return;
+  }
+  if(S.step===1){
+    if(!S.selSvcs.length){alert('Select at least one service to quote.');return;}
+    S.svcIdx=0;initSvcStates();gStep(2,true);return;
+  }
+  if(S.step===2){
+    if(S.svcIdx<S.selSvcs.length-1){S.svcIdx++;renderSvcBuild();}
+    else{gStep(3,true);}
+    return;
+  }
+  if(S.step===3){sendEmailQuote();return;}
+}
+function goBack(){
+  if(S.step===2){
+    if(S.svcIdx>0){S.svcIdx--;renderSvcBuild();}
+    else gStep(1);
+    return;
+  }
+  if(S.step>0)gStep(S.step-1);
+}
+function tryNav(n){if(n<=S.step||n===S.step)gStep(n);}
+function getNextSvcBtnLabel(){
+  if(!S.selSvcs.length)return 'Next →';
+  const id=getSvc();const def=getSvcDef(id);
+  const nm=def?def.n:'Service';
+  if(S.svcIdx<S.selSvcs.length-1){
+    const nextId=S.selSvcs[S.svcIdx+1];const nextDef=getSvcDef(nextId);
+    return `Next: ${nextDef?nextDef.n:'Service'} →`;
+  }
+  return 'Build Quote ✓';
+}
+function nextSvc(){
+  if(S.svcIdx<S.selSvcs.length-1){S.svcIdx++;renderSvcBuild();}
+  else gStep(3,true);
+}
+function prevSvc(){
+  if(S.svcIdx>0){S.svcIdx--;renderSvcBuild();}
+}
+
+/* ══ SERVICE SELECTION ══ */
+function renderSvcGrid(){
+  // Just update selection state on existing DOM
+  SVC_ORDER.forEach(id=>{
+    const card=$('svc-'+id);const chksvg=$('chksvg-'+id);const chk=$('chk-'+id);
+    const sel=S.selSvcs.includes(id);
+    if(card)card.className='svc-card'+(sel?' sel':'');
+    if(chksvg)chksvg.style.display=sel?'block':'none';
+  });
+}
+function toggleSvc(id){
+  if(S.selSvcs.includes(id))S.selSvcs=S.selSvcs.filter(x=>x!==id);
+  else S.selSvcs.push(id);
+  renderSvcGrid();
+}
+function initSvcStates(){
+  S.selSvcs.forEach(id=>{
+    if(!S.svcs[id])S.svcs[id]={sections:[],photos:[],defects:[],totalFt:0,segments:[],segCnt:0,mapFt:0};
+  });
+}
+
+/* ══ SERVICE BUILD VIEW ══ */
+function renderSvcBuild(){
+  const id=getSvc();if(!id)return;
+  const def=getSvcDef(id);const st=getSvcState(id);if(!def||!st)return;
+
+  // Update nav bar
+  $('svcNavTitle').textContent=def.ico+' '+def.n;
+  $('svcNavProg').textContent=`Service ${S.svcIdx+1} of ${S.selSvcs.length}`;
+  $('svcPrevBtn').style.display=S.svcIdx>0?'block':'none';
+  const isLast=S.svcIdx>=S.selSvcs.length-1;
+  const nextBtn=$('svcNextBtn');
+  nextBtn.textContent=isLast?'Build Quote ✓':'Next Svc →';
+  nextBtn.className='svc-nav-btn'+(isLast?' done-btn':'');
+  $('nextLbl').textContent=getNextSvcBtnLabel();
+
+  // Map section
+  const mapSec=$('mapSection');
+  if(def.hasMap){
+    mapSec.style.display='block';
+    $('lfLabel').textContent=def.unitLabel;
+    $('lfUnit').textContent=def.unit;
+    $('manLabel').textContent='Manual ('+def.unit+'):';
+    $('mapHint').innerHTML=def.unit==='lf'?'Tap <strong>Draw</strong> then click along the line to measure.'
+      :'Tap <strong>Draw</strong> then click corners to outline the area.';
+    $('mapDrawBtn').textContent='✏️ Draw '+def.n.split(' ')[0];
+    $('lfNum').textContent=(st.totalFt||0).toLocaleString();
+    $('manualLF').value=st.totalFt>0?st.totalFt:'';
+    $('segList').innerHTML=st.segments.map(seg=>`<div class="seg-item"><div><strong>Seg ${seg.id}</strong> · ${seg.ft.toLocaleString()} ${def.unit}</div><button class="seg-del" onclick="delSeg(${seg.id})">✕</button></div>`).join('');
+    setTimeout(()=>{if(window._gmap)google.maps.event.trigger(window._gmap,'resize');},200);
+  }else{
+    mapSec.style.display='none';
+  }
+
+  // Section title
+  $('secTitle').textContent=def.n+' Sections';
+  $('secSub').textContent='Add each area or line item separately';
+
+  // Defect picker
+  rebuildDefectPicker(id);
+
+  // Render sections
+  renderSections();
+
+  // Render photos
+  renderPhotoGrid();
+
+  // Render defects
+  renderDefects();
+
+  // Reset canvas
+  S.activePhotoIdx=-1;
+  $('canvasWrap').style.display='none';
+  if(canvas){ctx.clearRect(0,0,canvas.width,canvas.height);}
+
+  // Scroll to top
+  const pane=$('pane2');if(pane)pane.scrollTop=0;
+}
+
+function rebuildDefectPicker(id){
+  const def=getSvcDef(id);if(!def)return;
+  const sel=$('defectPicker');if(!sel)return;
+  sel.innerHTML='<option value="">— Select issue to mark —</option>';
+  (def.defects||[]).forEach(d=>{
+    const p=d.split('|');const name=p[0];const cost=p[1];
+    const opt=document.createElement('option');
+    opt.value=d;
+    opt.textContent=name==='Custom'?'✏️ Custom…':`${name}${+cost>0?' — $'+cost:''}`;
+    sel.appendChild(opt);
+  });
+  sel.value='';
+  $('drawBtn').classList.remove('show');
+  $('customDefect').style.display='none';
+  $('pickCost').value='';
+}
+
+/* ══ SECTIONS ══ */
+const WM={'':1,'cedar':1.12,'pine':0.95,'pt_pine':1.0,'redwood':1.28,'cypress':1.10};
+const HM={'4':0.82,'5':0.92,'6':1.0,'8':1.28,'10':1.55};
+
+function addSection(){
+  const id=getSvc();if(!id)return;
+  const def=getSvcDef(id);const st=getSvcState(id);if(!def||!st)return;
+  st.sections=st.sections||[];
+  const cnt=st.sections.length;
+  const names=def.sectionNames||['Section 1','Section 2','Section 3','Section 4','Section 5','Section 6','Custom'];
+  const firstFamKey=Object.keys(def.families)[0];
+  const firstFam=def.families[firstFamKey];
+  const firstType=firstFam&&firstFam.types?firstFam.types[0].id:'';
+  st.sections.push({
+    id:Date.now(),name:names[Math.min(cnt,names.length-1)],
+    family:firstFamKey,ftype:firstType,
+    height:'6',wood:'',
+    qty:st.totalFt>0&&cnt===0?st.totalFt:0,
+    gates:0,tearout:false,slope:false,open:true
+  });
+  renderSections();
+}
+
+function sectionCost(id,sec){
+  const def=getSvcDef(id);if(!def)return 0;
+  const fam=def.families[sec.family]||Object.values(def.families)[0];
+  if(!fam)return 0;
+  const t=fam.types.find(x=>x.id===sec.ftype)||fam.types[0];
+  if(!t)return 0;
+  let rate=t.r;
+  // fence-specific multipliers
+  if(id==='fence'){
+    rate*=(WM[sec.wood]||1);
+    rate*=(HM[sec.height]||1);
+    if(sec.tearout)rate+=3;
+    if(sec.slope)rate+=4;
+    const gateRate=325;
+    return r2(sec.qty*rate)+(sec.gates*gateRate);
+  }
+  // roofing steep/tearout
+  if(id==='roofing'){
+    if(sec.slope)rate*=1.15;
+    if(sec.tearout)rate+=85;
+    return r2(sec.qty*rate);
+  }
+  // generic tearout
+  if(sec.tearout)rate+=2;
+  return r2(sec.qty*rate);
+}
+
+function svcTotal(id){
+  const st=getSvcState(id);if(!st)return 0;
+  const secs=st.sections.reduce((s,sec)=>s+sectionCost(id,sec),0);
+  const defs=(st.defects||[]).reduce((s,d)=>s+(d.repair_cost||0),0);
+  return r2(secs+defs);
+}
+
+function renderSections(){
+  const id=getSvc();if(!id)return;
+  const def=getSvcDef(id);const st=getSvcState(id);if(!def||!st)return;
+  const el=$('sectionsList');
+  if(!st.sections||!st.sections.length){
+    el.innerHTML='<div style="padding:20px;text-align:center;color:var(--m2);font-size:14px">No sections yet — tap Add Section above</div>';
+    updateSectionSummary();return;
+  }
+  const qtyLabel=id==='fence'?'Linear Feet':id==='roofing'?'Squares':id==='moving'?'Hours':'Square Feet';
+  el.innerHTML=st.sections.map((sec)=>{
+    const fam=def.families[sec.family]||Object.values(def.families)[0];
+    const t=fam?fam.types.find(x=>x.id===sec.ftype)||fam.types[0]:null;
+    const cost=sectionCost(id,sec);
+    const famOpts=Object.entries(def.families).map(([k,v])=>`<option value="${k}"${sec.family===k?' selected':''}>${v.l}</option>`).join('');
+    const typeOpts=fam?fam.types.map(tp=>`<option value="${tp.id}"${sec.ftype===tp.id?' selected':''}>${tp.l}${tp.r?' (~$'+tp.r+')':''}</option>`).join(''):'';
+    const metaParts=[`${(sec.qty||0).toLocaleString()} ${def.unit}`,t?t.l:''];
+    if(id==='fence')metaParts.push(sec.height+'ft');
+    if(sec.tearout)metaParts.push('Tear-out');
+    if(sec.slope)metaParts.push(id==='roofing'?'Steep':'Slope');
+    return `<div class="section-card${sec.open?' active':''}" id="seccard-${sec.id}">
+      <div class="sc-head" onclick="toggleSection('${id}',${sec.id})">
+        <div><div class="sc-name">${sec.name}</div><div class="sc-meta">${metaParts.filter(Boolean).join(' · ')}</div></div>
+        <div class="sc-cost">${money(cost)}</div>
+      </div>
+      <div class="sc-body${sec.open?' open':''}">
+        <div class="sc-row">
+          <div class="field"><label>Section Name</label><input value="${sec.name.replace(/"/g,'&quot;')}" oninput="updSec('${id}',${sec.id},'name',this.value)"/></div>
+          <div class="field"><label>${qtyLabel}</label><input type="number" value="${sec.qty||0}" min="0" step="any" oninput="updSec('${id}',${sec.id},'qty',this.value)"/></div>
+        </div>
+        <div class="sc-row${id==='fence'?' r3':''}">
+          <div class="field"><label>Category</label><select onchange="updSec('${id}',${sec.id},'family',this.value)">${famOpts}</select></div>
+          <div class="field"><label>Type</label><select onchange="updSec('${id}',${sec.id},'ftype',this.value)">${typeOpts}</select></div>
+          ${id==='fence'?`<div class="field"><label>Height</label><select onchange="updSec('${id}',${sec.id},'height',this.value)">${['4','5','6','8','10'].map(h=>`<option${sec.height===h?' selected':''}>${h} ft</option>`).join('')}</select></div>`:''}
+        </div>
+        ${id==='fence'?`<div class="sc-row"><div class="field"><label>Wood Species</label><select onchange="updSec('${id}',${sec.id},'wood',this.value)"><option value="">Default</option><option value="cedar"${sec.wood==='cedar'?' selected':''}>Cedar</option><option value="pine"${sec.wood==='pine'?' selected':''}>Pine</option><option value="pt_pine"${sec.wood==='pt_pine'?' selected':''}>PT Pine</option><option value="redwood"${sec.wood==='redwood'?' selected':''}>Redwood</option><option value="cypress"${sec.wood==='cypress'?' selected':''}>Cypress</option></select></div><div class="field"><label>Gates</label><input type="number" value="${sec.gates||0}" min="0" oninput="updSec('${id}',${sec.id},'gates',this.value)"/></div></div>`:''}
+        ${def.hasTearout?`<div class="toggle-row"><div><div class="toggle-lbl">🧱 Tear-out / demolition</div><div class="toggle-sub">${id==='roofing'?'+$85/sq':'+$2-3/unit removal'}</div></div><button class="toggle${sec.tearout?' on':''}" onclick="updSec('${id}',${sec.id},'tearout',${!sec.tearout})"></button></div>`:''}
+        ${def.hasSlope||id==='roofing'?`<div class="toggle-row"><div><div class="toggle-lbl">📐 ${id==='roofing'?'Steep slope (>7:12)':'Slope / uneven terrain'}</div><div class="toggle-sub">${id==='roofing'?'+15% steep premium':'+$4/unit adjustment'}</div></div><button class="toggle${sec.slope?' on':''}" onclick="updSec('${id}',${sec.id},'slope',${!sec.slope})"></button></div>`:''}
+        <button class="sc-del" onclick="delSection('${id}',${sec.id})">🗑 Remove Section</button>
+      </div>
+    </div>`;
+  }).join('');
+  updateSectionSummary();
+  recalc();
+}
+
+function toggleSection(svcId,secId){
+  const st=getSvcState(svcId);if(!st)return;
+  const sec=st.sections.find(s=>s.id===secId);
+  if(sec){sec.open=!sec.open;renderSections();}
+}
+function updSec(svcId,secId,key,val){
+  const st=getSvcState(svcId);if(!st)return;
+  const sec=st.sections.find(s=>s.id===secId);if(!sec)return;
+  if(key==='qty'||key==='gates')sec[key]=parseFloat(val)||0;
+  else if(key==='tearout'||key==='slope')sec[key]=val===true||val==='true';
+  else sec[key]=val;
+  if(key==='family'){
+    const def=getSvcDef(svcId);
+    if(def&&def.families[val])sec.ftype=def.families[val].types[0].id;
+  }
+  renderSections();
+}
+function delSection(svcId,secId){
+  const st=getSvcState(svcId);if(!st)return;
+  st.sections=st.sections.filter(s=>s.id!==secId);
+  renderSections();
+}
+function updateSectionSummary(){
+  const id=getSvc();if(!id)return;
+  const def=getSvcDef(id);const st=getSvcState(id);if(!def||!st)return;
+  const el=$('sectionSummary');
+  if(!st.sections||!st.sections.length){el.innerHTML='<div style="font-size:13px;color:var(--mt)">Add sections above to see totals</div>';return;}
+  const totalQty=st.sections.reduce((s,sec)=>s+( sec.qty||0),0);
+  const totalCost=st.sections.reduce((s,sec)=>s+sectionCost(id,sec),0);
+  const gates=id==='fence'?st.sections.reduce((s,sec)=>s+(sec.gates||0),0):null;
+  const cols=gates!==null?'1fr 1fr 1fr':'1fr 1fr';
+  el.innerHTML=`<div style="display:grid;grid-template-columns:${cols};gap:1px;background:var(--bd);border-radius:10px;overflow:hidden">
+    <div style="padding:12px;text-align:center;background:var(--sf)"><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--a)">${totalQty.toLocaleString()}</div><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--m2)">${def.unit.toUpperCase()}</div></div>
+    ${gates!==null?`<div style="padding:12px;text-align:center;background:var(--sf)"><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--a)">${gates}</div><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--m2)">GATES</div></div>`:''}
+    <div style="padding:12px;text-align:center;background:var(--sf)"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--a)">${money(totalCost)}</div><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--m2)">SUBTOTAL</div></div>
+  </div>`;
+}
+
+/* ══ GOOGLE MAPS ══ */
+function initMap(){
+  gmap=new google.maps.Map($('gmap'),{center:{lat:33.16,lng:-96.89},zoom:18,mapTypeId:'satellite',disableDefaultUI:false,zoomControl:true,mapTypeControl:true,streetViewControl:false,fullscreenControl:false});
+  window._gmap=gmap;
+  drawingMgr=new google.maps.drawing.DrawingManager({drawingMode:null,drawingControl:false,polylineOptions:{strokeColor:'#6d28d9',strokeWeight:4.5,strokeOpacity:.9,clickable:false,editable:false,zIndex:1}});
+  drawingMgr.setMap(gmap);
+  google.maps.event.addListener(drawingMgr,'polylinecomplete',polylineDone);
+  initPlaces();
+}
+function initPlaces(){
+  const input=$('jAddr');
+  if(!input||!window.google||!google.maps.places||placesAC)return;
+  placesAC=new google.maps.places.Autocomplete(input,{componentRestrictions:{country:'us'},fields:['formatted_address','geometry'],types:['address']});
+  placesAC.addListener('place_changed',()=>{
+    const place=placesAC.getPlace();if(!place.geometry)return;
+    const addr=place.formatted_address||input.value;input.value=addr;
+    if($('mapSearch'))$('mapSearch').value=addr;
+    gmap.setCenter(place.geometry.location);gmap.setZoom(19);
+    new google.maps.Marker({position:place.geometry.location,map:gmap,title:addr});
+  });
+}
+function polylineDone(poly){
+  const id=getSvc();if(!id)return;
+  const def=getSvcDef(id);const st=getSvcState(id);if(!def||!st)return;
+  const path=poly.getPath();
+  let dist=0;
+  for(let i=1;i<path.getLength();i++)dist+=google.maps.geometry.spherical.computeDistanceBetween(path.getAt(i-1),path.getAt(i));
+  const ft=Math.round(dist*3.28084);
+  st.segCnt=(st.segCnt||0)+1;
+  st.segments=st.segments||[];
+  st.segments.push({id:st.segCnt,ft,poly});
+  drawnPolylines.push(poly);
+  drawingMgr.setDrawingMode(null);
+  updateMapUIForCurSvc();
+}
+function updateMapUIForCurSvc(){
+  const id=getSvc();const st=getSvcState(id);const def=getSvcDef(id);if(!st||!def)return;
+  const total=(st.segments||[]).reduce((s,seg)=>s+seg.ft,0);
+  st.totalFt=total;
+  $('lfNum').textContent=total.toLocaleString();
+  $('segList').innerHTML=(st.segments||[]).map(seg=>`<div class="seg-item"><div><strong>Seg ${seg.id}</strong> · ${seg.ft.toLocaleString()} ${def.unit}</div><button class="seg-del" onclick="delSeg(${seg.id})">✕</button></div>`).join('');
+  recalc();
+}
+function mapDraw(){drawingMgr.setMap(gmap);drawingMgr.setDrawingMode(google.maps.drawing.OverlayType.POLYLINE);}
+function mapPan(){drawingMgr.setDrawingMode(null);}
+function mapClear(){
+  const id=getSvc();const st=getSvcState(id);if(!st)return;
+  (st.segments||[]).forEach(s=>{if(s.poly)s.poly.setMap(null);});
+  drawnPolylines.forEach(p=>{try{p.setMap(null);}catch(e){}});
+  drawnPolylines=[];st.segments=[];st.segCnt=0;st.totalFt=0;
+  $('lfNum').textContent='0';$('manualLF').value='';$('segList').innerHTML='';
+  recalc();
+}
+function geocodeMap(){
+  const q=($('mapSearch').value||$('jAddr').value||'').trim();
+  if(!q||!window.google)return;
+  new google.maps.Geocoder().geocode({address:q,componentRestrictions:{country:'US'}},(res,st)=>{
+    if(st==='OK'&&res[0]){gmap.setCenter(res[0].geometry.location);gmap.setZoom(19);new google.maps.Marker({position:res[0].geometry.location,map:gmap,title:q});}
+  });
+}
+function onManualLF(val){
+  const id=getSvc();const st=getSvcState(id);if(!st)return;
+  st.totalFt=+val||0;$('lfNum').textContent=st.totalFt.toLocaleString();recalc();
+}
+function applyMeasure(){
+  const id=getSvc();const st=getSvcState(id);if(!st)return;
+  if(st.totalFt>0&&(!st.sections||!st.sections.length))addSection();
+  $('pane2').scrollBy({top:300,behavior:'smooth'});
+}
+function delSeg(segId){
+  const id=getSvc();const st=getSvcState(id);if(!st)return;
+  const seg=(st.segments||[]).find(s=>s.id===segId);
+  if(seg?.poly){try{seg.poly.setMap(null);}catch(e){}}
+  drawnPolylines=drawnPolylines.filter(p=>p!==seg?.poly);
+  st.segments=(st.segments||[]).filter(s=>s.id!==segId);
+  updateMapUIForCurSvc();
+}
+
+/* ══ PHOTOS ══ */
+function addPhotos(e){
+  const id=getSvc();const st=getSvcState(id);if(!st)return;
+  st.photos=st.photos||[];
+  const remaining=20-st.photos.length;
+  if(remaining<=0){alert('Maximum 20 photos per service.');e.target.value='';return;}
+  const files=Array.from(e.target.files).slice(0,remaining);
+  let loaded=0;
+  files.forEach(f=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const img=new Image();
+      img.onload=()=>{
+        const maxW=1200,sc=Math.min(1,maxW/img.naturalWidth);
+        const ac=document.createElement('canvas');
+        ac.width=Math.round(img.naturalWidth*sc);ac.height=Math.round(img.naturalHeight*sc);
+        ac.getContext('2d').drawImage(img,0,0,ac.width,ac.height);
+        const comp=ac.toDataURL('image/jpeg',0.82);
+        st.photos.push({dataUrl:comp,b64:comp.split(',')[1],mime:'image/jpeg',annos:[],defects:[]});
+        loaded++;
+        if(loaded===files.length)renderPhotoGrid();
+      };img.src=ev.target.result;
+    };reader.readAsDataURL(f);
+  });
+  if(files.length<e.target.files.length)alert(`Added ${files.length} photos. Max 20 per service.`);
+  e.target.value='';
+}
+
+function renderPhotoGrid(){
+  const id=getSvc();const st=getSvcState(id);if(!st)return;
+  const photos=st.photos||[];
+  $('photoCountLbl').textContent=`${photos.length} / 20`;
+  const grid=$('photoGrid');
+  if(!photos.length){
+    grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:20px;font-size:13px;color:var(--m2)">No photos yet — add up to 20</div>';
+    return;
+  }
+  grid.innerHTML=photos.map((ph,i)=>`
+    <div class="photo-thumb${i===S.activePhotoIdx?' active':''}" onclick="selectPhoto(${i})">
+      <img src="${ph.dataUrl}" loading="lazy"/>
+      <button class="photo-thumb-del" onclick="event.stopPropagation();removePhoto(${i})">✕</button>
+    </div>`).join('');
+}
+
+function selectPhoto(idx){
+  const id=getSvc();const st=getSvcState(id);if(!st)return;
+  const ph=(st.photos||[])[idx];if(!ph)return;
+  S.activePhotoIdx=idx;
+  renderPhotoGrid();
+  const wrap=$('canvasWrap');wrap.style.display='block';
+  if(!canvas)initCanvas();
+  const img=new Image();
+  img.onload=()=>{
+    const maxW=wrap.clientWidth||380;const sc=Math.min(1,maxW/img.naturalWidth);
+    canvas.width=Math.round(img.naturalWidth*sc);canvas.height=Math.round(img.naturalHeight*sc);
+    canvas.style.width=maxW+'px';canvas.style.height=Math.round(img.naturalHeight*sc)+'px';
+    S._bgImg=img;
+    redraw();
+    wrap.scrollIntoView({behavior:'smooth',block:'nearest'});
+  };img.src=ph.dataUrl;
+}
+
+function deleteActivePhoto(){
+  const id=getSvc();const st=getSvcState(id);if(!st)return;
+  if(S.activePhotoIdx<0)return;
+  if(!confirm('Remove this photo?'))return;
+  st.photos.splice(S.activePhotoIdx,1);
+  S.activePhotoIdx=-1;S._bgImg=null;
+  $('canvasWrap').style.display='none';
+  if(canvas)ctx.clearRect(0,0,canvas.width,canvas.height);
+  renderPhotoGrid();
+}
+function removePhoto(idx){
+  const id=getSvc();const st=getSvcState(id);if(!st)return;
+  if(!confirm('Remove this photo?'))return;
+  st.photos.splice(idx,1);
+  if(S.activePhotoIdx===idx){S.activePhotoIdx=-1;S._bgImg=null;$('canvasWrap').style.display='none';if(canvas)ctx.clearRect(0,0,canvas.width,canvas.height);}
+  else if(S.activePhotoIdx>idx)S.activePhotoIdx--;
+  renderPhotoGrid();
+}
+
+/* ══ CANVAS ANNOTATIONS ══ */
+function initCanvas(){
+  canvas=$('cv');ctx=canvas.getContext('2d');
+  function gp(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
+  canvas.addEventListener('mousedown',e=>{
+    if(S.activePhotoIdx<0)return;const p=gp(e);
+    const hit=hitTest(p);
+    if(hit>=0&&!S.placing){S.dragIdx=hit;const a=getActiveAnnos()[hit];S.dragOffX=p.x-(a.sx+a.ex)/2;S.dragOffY=p.y-(a.sy+a.ey)/2;e.preventDefault();return;}
+    S.drawing=true;S.sx=p.x;S.sy=p.y;
+  });
+  canvas.addEventListener('mousemove',e=>{
+    const p=gp(e);
+    if(S.dragIdx>=0){const a=getActiveAnnos()[S.dragIdx];const w=(a.ex-a.sx)/2,h=(a.ey-a.sy)/2;const nx=p.x-S.dragOffX,ny=p.y-S.dragOffY;a.sx=nx-w;a.sy=ny-h;a.ex=nx+w;a.ey=ny+h;redraw();return;}
+    if(!S.drawing)return;redraw();drawShape({type:S.drawTool,clr:S.drawColor,sx:S.sx,sy:S.sy,ex:p.x,ey:p.y});
+  });
+  canvas.addEventListener('mouseup',e=>{
+    if(S.dragIdx>=0){S.dragIdx=-1;redraw();return;}
+    if(!S.drawing)return;S.drawing=false;
+    const p=gp(e);if(Math.hypot(p.x-S.sx,p.y-S.sy)<8)return;
+    const clr=S.placing&&S.pickerDefect?S.pickerDefect.color:S.drawColor;
+    const anno={type:S.drawTool,clr,sx:S.sx,sy:S.sy,ex:p.x,ey:p.y,lbl:'',cost:0};
+    if(S.placing&&S.pickerDefect){
+      anno.lbl=S.pickerDefect.name;anno.cost=S.pickerDefect.cost;
+      getActiveAnnos().push(anno);redraw();addDefect(anno.lbl,anno.cost,'medium','Manually marked','🔧');stopPlacing();
+    }else{
+      S.pending=anno;$('labelSheet').classList.add('show');
+      $('labelName').value='';$('labelCost').value='';
+      setTimeout(()=>$('labelName').focus(),80);
+    }
+  });
+  canvas.addEventListener('dblclick',e=>{if(S.activePhotoIdx<0)return;const hit=hitTest(gp(e));if(hit>=0)removeAnnoAt(hit);});
+  function mkT(type){return function(e){e.preventDefault();const t=(type==='mouseup'?e.changedTouches:e.touches)[0];canvas.dispatchEvent(new MouseEvent(type,{clientX:t.clientX,clientY:t.clientY,bubbles:true}));};}
+  let lTap=0,lTapA=-1;
+  canvas.addEventListener('touchstart',mkT('mousedown'),{passive:false});
+  canvas.addEventListener('touchmove',mkT('mousemove'),{passive:false});
+  canvas.addEventListener('touchend',e=>{
+    e.preventDefault();const t=e.changedTouches[0];const r=canvas.getBoundingClientRect();
+    const p={x:(t.clientX-r.left)*canvas.width/r.width,y:(t.clientY-r.top)*canvas.height/r.height};
+    const hit=hitTest(p);const now=Date.now();
+    if(hit>=0&&hit===lTapA&&now-lTap<400){removeAnnoAt(hit);lTapA=-1;lTap=0;}
+    else{lTapA=hit;lTap=now;}
+    canvas.dispatchEvent(new MouseEvent('mouseup',{clientX:t.clientX,clientY:t.clientY,bubbles:true}));
+  },{passive:false});
+}
+
+function getActiveAnnos(){
+  const id=getSvc();const st=getSvcState(id);
+  if(!st||S.activePhotoIdx<0||!st.photos[S.activePhotoIdx])return[];
+  st.photos[S.activePhotoIdx].annos=st.photos[S.activePhotoIdx].annos||[];
+  return st.photos[S.activePhotoIdx].annos;
+}
+function hitTest(p){
+  const annos=getActiveAnnos();
+  for(let i=annos.length-1;i>=0;i--){const a=annos[i];const cx=(a.sx+a.ex)/2,cy=(a.sy+a.ey)/2;if(Math.hypot(p.x-cx,p.y-cy)<Math.max(Math.abs(a.ex-a.sx)/2+14,26))return i;}
+  return -1;
+}
+function removeAnnoAt(idx){
+  const annos=getActiveAnnos();const name=annos[idx]?.lbl;annos.splice(idx,1);
+  if(name){const id=getSvc();const st=getSvcState(id);if(st)st.defects=st.defects.filter(d=>d.name!==name);}
+  renderDefects();recalc();redraw();
+}
+function redraw(){
+  if(!canvas)return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(S._bgImg)ctx.drawImage(S._bgImg,0,0,canvas.width,canvas.height);
+  getActiveAnnos().forEach(a=>drawShape(a));
+}
+function drawShape(a){
+  ctx.save();ctx.strokeStyle=a.clr;ctx.lineWidth=3;ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=8;
+  if(a.type==='circle'){const rx=Math.max(Math.abs(a.ex-a.sx)/2,5),ry=Math.max(Math.abs(a.ey-a.sy)/2,5);const cx=(a.sx+a.ex)/2,cy=(a.sy+a.ey)/2;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();if(a.lbl){ctx.shadowBlur=0;paintBadge(cx,cy+ry+5,a.emoji||'',a.lbl,a.clr);}}
+  else if(a.type==='rect'){ctx.strokeRect(a.sx,a.sy,a.ex-a.sx,a.ey-a.sy);if(a.lbl){ctx.shadowBlur=0;paintBadge(a.sx,a.sy-26,a.emoji||'',a.lbl,a.clr,true);}}
+  else if(a.type==='arrow'){const ang=Math.atan2(a.ey-a.sy,a.ex-a.sx);ctx.beginPath();ctx.moveTo(a.sx,a.sy);ctx.lineTo(a.ex,a.ey);ctx.stroke();ctx.shadowBlur=0;const h=15;ctx.beginPath();ctx.moveTo(a.ex,a.ey);ctx.lineTo(a.ex-h*Math.cos(ang-.4),a.ey-h*Math.sin(ang-.4));ctx.moveTo(a.ex,a.ey);ctx.lineTo(a.ex-h*Math.cos(ang+.4),a.ey-h*Math.sin(ang+.4));ctx.stroke();if(a.lbl){ctx.shadowBlur=0;paintBadge(a.ex+10,a.ey-10,a.emoji||'',a.lbl,a.clr,true);}}
+  ctx.restore();
+}
+function paintBadge(x,y,emoji,name,clr,tl=false){
+  const txt=(emoji?emoji+' ':'')+name;
+  ctx.font='bold 11px DM Sans,sans-serif';
+  const bw=ctx.measureText(txt).width+16;
+  if(!tl)x=x-bw/2;
+  ctx.fillStyle=clr;
+  ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,bw,22,6);else ctx.rect(x,y,bw,22);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.92)';ctx.textBaseline='top';ctx.fillText(txt,x+8,y+5);
+}
+function setDrawTool(t){
+  S.drawTool=t;S.drawColor={circle:'#ef4444',arrow:'#3b82f6',rect:'#f59e0b'}[t]||'#ef4444';
+  ['circle','arrow','rect'].forEach(id=>{const e=$('dt-'+id);if(e)e.classList.toggle('on',id===t);});
+}
+function undoAnno(){getActiveAnnos().pop();redraw();}
+function clearAnnos(){
+  const annos=getActiveAnnos();annos.length=0;
+  const id=getSvc();const st=getSvcState(id);if(st){st.defects=[];renderDefects();recalc();}
+  redraw();
+}
+
+/* ── DEFECT PICKER ── */
+function onPickerChange(){
+  const v=$('defectPicker').value;
+  const isCustom=v.startsWith('Custom');
+  $('customDefect').style.display=isCustom?'block':'none';
+  if(!v){$('drawBtn').classList.remove('show');return;}
+  if(!isCustom){const p=v.split('|');$('pickCost').value=p[1]||'';}
+  else $('pickCost').value='';
+  $('drawBtn').classList.add('show');
+}
+function startMarking(){
+  if(S.activePhotoIdx<0){alert('Tap a photo thumbnail first, then mark an issue.');return;}
+  const v=$('defectPicker').value;if(!v){alert('Select an issue type first.');return;}
+  let name,cost,color;
+  if(v.startsWith('Custom')){name=$('customDefect').value.trim()||'Custom Issue';cost=+$('pickCost').value||0;color='#3b82f6';}
+  else{const p=v.split('|');name=p[0];cost=+$('pickCost').value||+p[1]||0;color=p[2]||'#ef4444';}
+  S.pickerDefect={name,cost,color};S.placing=true;
+  $('drawHint').style.display='block';
+}
+function stopPlacing(){S.placing=false;S.pickerDefect=null;$('drawHint').style.display='none';}
+
+/* ── DEFECTS ── */
+function addDefect(name,cost,sev,desc,emoji,x_pct,y_pct){
+  const id=getSvc();const st=getSvcState(id);if(!st)return;
+  st.defects=st.defects||[];
+  if(st.defects.find(d=>d.name===name))return;
+  st.defects.push({name,repair_cost:+cost||0,severity:sev||'medium',description:desc||'',emoji:emoji||'🔧',x_pct:x_pct??null,y_pct:y_pct??null});
+  renderDefects();recalc();
+}
+function deleteDefect(idx){
+  const id=getSvc();const st=getSvcState(id);if(!st)return;
+  const name=(st.defects||[])[idx]?.name;if(!name)return;
+  st.defects.splice(idx,1);
+  const annos=getActiveAnnos();
+  const i=annos.findIndex(a=>a.lbl===name);if(i>=0)annos.splice(i,1);
+  renderDefects();recalc();redraw();
+}
+function updateDefectCost(idx,val){
+  const id=getSvc();const st=getSvcState(id);if(!st)return;
+  if(!st.defects[idx])return;
+  st.defects[idx].repair_cost=+val||0;
+  const a=getActiveAnnos().find(x=>x.lbl===st.defects[idx].name);if(a){a.cost=+val||0;}
+  recalc();
+}
+function renderDefects(){
+  const id=getSvc();const st=getSvcState(id);
+  const defects=(st&&st.defects)||[];
+  const n=defects.length;
+  $('defectCount').textContent=n;
+  if(!n){$('defectEmpty').style.display='flex';$('defectList').innerHTML='';return;}
+  $('defectEmpty').style.display='none';
+  $('defectList').innerHTML=defects.map((d,i)=>`<div class="d-row">
+    <div class="d-emoji">${d.emoji||'🔧'}</div>
+    <div class="d-info"><div class="d-name">${d.name}</div><div class="d-desc">${d.description}</div></div>
+    <div class="d-right">
+      <div class="d-cost-wrap"><span>$</span><input class="d-cost-inp" type="number" value="${d.repair_cost||0}" onchange="updateDefectCost(${i},this.value)" onclick="event.stopPropagation()"/></div>
+      <button class="d-del" onclick="deleteDefect(${i})">✕</button>
+    </div>
+  </div>`).join('');
+}
+
+/* ── LABEL SHEET ── */
+$('labelName').addEventListener('keydown',e=>{if(e.key==='Enter')confirmLabel();if(e.key==='Escape')cancelLabel();});
+function confirmLabel(){
+  if(S.pending){
+    const lbl=$('labelName').value.trim()||'Issue';const cost=+$('labelCost').value||0;
+    const cols=['#ef4444','#f59e0b','#3b82f6','#22c55e','#a855f7'];
+    S.pending.lbl=lbl;S.pending.cost=cost;S.pending.clr=cols[getActiveAnnos().length%cols.length];
+    getActiveAnnos().push(S.pending);S.pending=null;redraw();addDefect(lbl,cost,'medium','Manual annotation','🔧');
+  }
+  $('labelSheet').classList.remove('show');
+}
+function cancelLabel(){S.pending=null;$('labelSheet').classList.remove('show');if(canvas)redraw();}
+
+/* ══ AI ANALYSIS ══ */
+async function runAI(){
+  const key=getKey();
+  if(!key){openSettings();return;}
+  const id=getSvc();const st=getSvcState(id);const def=getSvcDef(id);if(!st||!def)return;
+  const photos=st.photos||[];
+  if(!photos.length){
+    const b=$('aiBar');b.className='ai-bar warn';b.textContent='⚠️ Add at least one photo first, then tap AI Analyze.';return;
+  }
+  const b=$('aiBar');
+  b.className='ai-bar loading';
+  b.innerHTML=`<div style="font-weight:700">🤖 Analyzing ${photos.length} photo${photos.length>1?'s':''}…</div><div class="ai-progress"><div class="ai-progress-bar"></div></div><div style="font-size:11px;margin-top:2px">Identifying ${def.n.toLowerCase()} issues…</div>`;
+  const notes=$('jobNotes').value||'';
+  const photoData=photos[S.activePhotoIdx>=0?S.activePhotoIdx:0];
+  const prompt=`You are an expert ${def.n} inspector analyzing a job site photo.
+
+FIND ALL visible defects, damage, wear, or scope items. Be thorough.
+
+For each defect provide: name, severity (high/medium/low), description, repair_cost, emoji, confidence (0-1), x_pct (0=left,1=right), y_pct (0=top,1=bottom).
+
+RESPOND ONLY WITH RAW JSON — no text before or after.
+
+{"service_type":"${def.n}","condition_score":6.5,"defects":[{"name":"Example Issue","severity":"high","description":"Clear professional description","repair_cost":250,"emoji":"🔧","confidence":0.90,"x_pct":0.45,"y_pct":0.55}],"summary":"Two-sentence professional condition summary."}
+
+Job notes: ${notes||'none'}
+Service: ${def.n}`;
+  try{
+    const msgs=[{role:'user',content:[{type:'image',source:{type:'base64',media_type:photoData.mime,data:photoData.b64}},{type:'text',text:prompt}]}];
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-request-browser':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2000,system:'You are a field inspection API. Output only raw JSON. Never add text outside the JSON object.',messages:msgs})
+    });
+    if(!resp.ok){const e=await resp.json();throw new Error(e.error?.message||`HTTP ${resp.status}`);}
+    const data=await resp.json();
+    let raw=(data.content||[]).map(x=>x.text||'').join('').replace(/```json|```/g,'').trim();
+    const j1=raw.indexOf('{'),j2=raw.lastIndexOf('}');
+    if(j1<0||j2<0)throw new Error('No JSON in response');
+    raw=raw.slice(j1,j2+1).replace(/,\s*}/g,'}').replace(/,\s*]/g,']').replace(/[\x00-\x1F\x7F]/g,' ');
+    const p=JSON.parse(raw);
+    pendingAI=p;
+    b.className='ai-bar done';
+    b.innerHTML=`✅ AI found <strong>${(p.defects||[]).length} potential issues</strong> — review below`;
+    showAIReview(p);
+  }catch(err){
+    b.className='ai-bar err';
+    b.innerHTML=`❌ ${err.message}<br/><small>Check API key in ⚙️ · Make sure key starts with sk-ant-</small>`;
+  }
+}
+
+/* ── AI REVIEW ── */
+function showAIReview(p){
+  $('rvSummary').textContent=p.summary||'';
+  const defects=(p.defects||[]).slice().sort((a,b)=>(b.confidence||0)-(a.confidence||0));
+  const high=defects.filter(d=>(d.confidence||0)>=0.7);
+  const low=defects.filter(d=>(d.confidence||0)<0.7);
+  let html='';
+  if(high.length){html+=`<div class="rv-section-lbl">✅ Very likely — tap ones you see (${high.length})</div>`;html+=high.map((d,i)=>rvItem(d,i)).join('');}
+  if(low.length){html+=`<div class="rv-section-lbl">🔍 Less certain (${low.length})</div>`;html+=low.map((d,i)=>rvItem(d,high.length+i)).join('');}
+  html+='<div class="rv-add-own" onclick="addOwnFromReview()" style="display:flex;align-items:center;gap:8px;padding:11px 12px;border:1.5px dashed var(--b2);border-radius:12px;cursor:pointer;color:var(--mt);font-size:13px;font-weight:600;margin-top:4px">＋ I see something not listed</div>';
+  $('rvBody').innerHTML=html;updateRvCount();
+  $('rvOverlay').classList.add('show');
+}
+function rvItem(d,idx){
+  const c=d.confidence||0,cp=Math.round(c*100);
+  const cc=c>=0.8?'#16a34a':c>=0.6?'#d97706':'#dc2626';
+  const sc=d.severity==='high'?'sv-high':d.severity==='medium'?'sv-med':'sv-low';
+  const sl=d.severity==='high'?'High':d.severity==='medium'?'Medium':'Low';
+  return `<div class="rv-item" id="rvi-${idx}" onclick="toggleRv(${idx})">
+    <div class="rv-chk" id="rvchk-${idx}"></div>
+    <div class="rv-emoji">${d.emoji||'🔧'}</div>
+    <div class="rv-info">
+      <div class="rv-name">${d.name}</div>
+      <div class="rv-desc">${d.description}</div>
+      <div class="rv-conf-bar"><div class="rv-conf-fill" style="width:${cp}%;background:${cc}"></div></div>
+      <div class="rv-conf-lbl"><span class="rv-sev ${sc}">${sl}</span> · AI confidence: ${cp}%</div>
+    </div>
+    <div class="rv-cost-wrap" onclick="event.stopPropagation()">
+      <div style="font-size:9px;color:var(--m2);margin-bottom:3px">Fix cost $</div>
+      <input class="rv-cost-inp" type="number" id="rvcost-${idx}" value="${d.repair_cost||0}" oninput="updateRvCount()"/>
+    </div>
+  </div>`;
+}
+const SVG_CHK='<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function toggleRv(idx){const item=$('rvi-'+idx),chk=$('rvchk-'+idx);const on=item.classList.toggle('checked');chk.innerHTML=on?SVG_CHK:'';updateRvCount();}
+function updateRvCount(){const n=document.querySelectorAll('.rv-item.checked').length;$('rvCount').innerHTML=`<strong>${n}</strong> issue${n!==1?'s':''} selected`;}
+function approveReview(){
+  if(!pendingAI)return;
+  const defects=(pendingAI.defects||[]).slice().sort((a,b)=>(b.confidence||0)-(a.confidence||0));
+  document.querySelectorAll('.rv-item').forEach((item,idx)=>{
+    if(!item.classList.contains('checked'))return;
+    const d=defects[idx];if(!d)return;
+    const cost=+($('rvcost-'+idx)?.value||d.repair_cost||0);
+    addDefect(d.name,cost,d.severity,d.description,d.emoji,d.x_pct,d.y_pct);
+  });
+  cancelReview();placeAIAnnos();
+  const id=getSvc();const st=getSvcState(id);
+  const n=(st&&st.defects||[]).length;
+  const b=$('aiBar');b.className='ai-bar done';
+  b.innerHTML=`✅ ${n} issue${n!==1?'s':''} added · Tap thumbnail to annotate · Drag circles to reposition`;
+}
+function cancelReview(){$('rvOverlay').classList.remove('show');pendingAI=null;}
+function addOwnFromReview(){cancelReview();$('aiBar').className='ai-bar warn';$('aiBar').textContent='📌 Use the defect picker above to mark what you see';}
+function placeAIAnnos(){
+  if(!canvas||S.activePhotoIdx<0)return;
+  const cols=['#ef4444','#f59e0b','#3b82f6','#22c55e','#a855f7'];
+  const cw=canvas.width,ch=canvas.height;
+  const id=getSvc();const st=getSvcState(id);if(!st)return;
+  (st.defects||[]).forEach((d,i)=>{
+    const annos=getActiveAnnos();
+    if(annos.find(a=>a.lbl===d.name))return;
+    const col=cols[i%cols.length];
+    let cx=d.x_pct!=null?cw*d.x_pct:cw*.5;
+    let cy=d.y_pct!=null?ch*d.y_pct:ch*.5;
+    const rx=Math.min(52,cw/9),ry=Math.min(34,ch/8);
+    cx=Math.max(rx,Math.min(cw-rx,cx));cy=Math.max(ry,Math.min(ch-ry,cy));
+    annos.push({type:'circle',clr:col,sx:cx-rx,sy:cy-ry,ex:cx+rx,ey:cy+ry,lbl:d.name,cost:d.repair_cost||0,emoji:d.emoji||''});
+  });
+  redraw();
+}
+
+/* ══ RECALC ══ */
+function recalc(){
+  const sub=r2(S.selSvcs.reduce((s,id)=>s+svcTotal(id),0));
+  const markup=(+$('pMarkup').value||0)/100;
+  const tax=(+$('pTax').value||0)/100;
+  const permit=+$('pPermit').value||0;
+  const disc=+$('pDisc').value||0;
+  const dep=(+$('pDep').value||0)/100;
+  const finRate=(+$('pFinance').value||2.9)/100;
+  const mkAmt=r2(sub*markup);
+  const preTax=r2(Math.max(0,sub+mkAmt+permit-disc));
+  const taxAmt=r2(preTax*tax);
+  const total=r2(preTax+taxAmt);
+  const deposit=r2(total*dep);
+  const balance=r2(total-deposit);
+  const monthly=total>0?r2(total*(finRate/12)/(1-Math.pow(1+finRate/12,-36))):0;
+  // Update quote step UI
+  $('eh-svcs').textContent=S.selSvcs.length;
+  const totalDefs=S.selSvcs.reduce((s,id)=>{const st=getSvcState(id);return s+(st&&st.defects?st.defects.length:0);},0);
+  $('eh-def').textContent=totalDefs;
+  $('eh-tot').textContent=money(total);
+  $('tSub').textContent=money(sub);
+  $('tMkup').textContent=money(mkAmt);
+  $('tTax').textContent=money(taxAmt);
+  $('tDisc').textContent=disc>0?'−'+money(disc):'—';
+  $('tTotal').textContent=money(total);
+  $('grandDep').textContent=`Deposit ${money(deposit)} · Balance ${money(balance)}`;
+  $('tMonthly').textContent=`${money(monthly)}/mo`;
+  $('qTotalVal').textContent=money(total);
+  $('qTotalSub').textContent=`Deposit ${money(deposit)} · Balance ${money(balance)}`;
+  $('qMonthly').textContent=`${money(monthly)}/mo`;
+  // Service totals rows
+  const svr=$('svcTotalRows');
+  if(S.selSvcs.length){
+    svr.innerHTML=S.selSvcs.map(id=>{
+      const def=getSvcDef(id);const tot=svcTotal(id);
+      return `<div class="svc-total-row"><div class="svc-total-nm"><span class="svc-total-ico">${def?def.ico:''}</span>${def?def.n:id}</div><div class="svc-total-amt">${money(tot)}</div></div>`;
+    }).join('');
+  }else{
+    svr.innerHTML='<div style="padding:14px;font-size:13px;color:var(--mt);text-align:center">No services selected</div>';
+  }
+}
+
+/* ══ QUOTE BUILD ══ */
+function buildQuote(){
+  recalc();
+  const cust={name:$('cName').value||'Client',phone:$('cPhone').value||'',email:$('cEmail').value||$('sendEmail').value||'—',addr:$('jAddr').value||'—'};
+  const date=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const coName=localStorage.getItem('ps_co_name')||'Andrew Mays';
+  const coPhone=localStorage.getItem('ps_co_phone')||'';
+  const logo=localStorage.getItem('ps_logo');
+  $('qNum').textContent='PS-'+(Date.now()+'').slice(-4);
+  $('qDate').textContent=date;
+  $('qCustName').textContent=cust.name;$('qCustEmail').textContent=cust.email;$('qCustAddr').textContent=cust.addr;
+  $('qCoName').textContent=coName;$('qFromName').textContent=coName;$('qFromPhone').textContent=coPhone;
+  if(!$('sendEmail').value&&$('cEmail').value)$('sendEmail').value=$('cEmail').value;
+  const qLogo=$('qLogo');
+  if(logo){qLogo.innerHTML=`<img src="${logo}" style="width:100%;height:100%;object-fit:cover"/>`;qLogo.style.padding='0';}
+  else{qLogo.textContent='PS';qLogo.style.padding='';}
+  // Build service blocks
+  let svcBlocks='';
+  S.selSvcs.forEach(id=>{
+    const def=getSvcDef(id);const st=getSvcState(id);if(!def||!st)return;
+    const tot=svcTotal(id);
+    svcBlocks+=`<div class="q-svc-block">`;
+    svcBlocks+=`<div class="q-svc-lbl">${def.ico} ${def.n} — ${money(tot)}</div>`;
+    (st.sections||[]).forEach(sec=>{
+      const fam=def.families[sec.family]||Object.values(def.families)[0];
+      const t=fam?fam.types.find(x=>x.id===sec.ftype)||fam.types[0]:null;
+      const cost=sectionCost(id,sec);
+      if(cost>0||sec.qty>0)svcBlocks+=`<div class="q-line-row"><span style="color:var(--mt)">${sec.name} — ${t?t.l:''} (${(sec.qty||0).toLocaleString()} ${def.unit})</span><span style="font-weight:600">${money(cost)}</span></div>`;
+    });
+    (st.defects||[]).forEach(d=>{
+      if((d.repair_cost||0)>0)svcBlocks+=`<div class="q-line-row"><span style="color:var(--mt)">${d.emoji||''} ${d.name}</span><span style="font-weight:600">${money(d.repair_cost)}</span></div>`;
+    });
+    svcBlocks+=`</div>`;
+  });
+  $('qServiceBlocks').innerHTML=svcBlocks||'<div style="padding:14px;font-size:13px;color:var(--mt);text-align:center">No services quoted</div>';
+}
+
+/* ── SEND ── */
+function sendEmailQuote(){
+  const emailEl=$('sendEmail');
+  if(!emailEl.value&&$('cEmail').value)emailEl.value=$('cEmail').value;
+  const email=emailEl.value.trim();
+  if(!email){emailEl.focus();emailEl.style.borderColor='var(--red)';return;}
+  emailEl.style.borderColor='';
+  const cust=$('cName').value||'there';
+  const total=$('tTotal').textContent;
+  const monthly=$('tMonthly').textContent;
+  const coName=localStorage.getItem('ps_co_name')||'Andrew Mays';
+  const coPhone=localStorage.getItem('ps_co_phone')||'';
+  const svcLines=S.selSvcs.map(id=>{const def=getSvcDef(id);return `${def?def.ico+' '+def.n:id}: ${money(svcTotal(id))}`}).join('\n');
+  const body=`Hi ${cust},\n\nThank you for the opportunity to quote your project.\n\nTotal Estimate: ${total}\nEst. monthly payment: ${monthly}\n\n${svcLines}\n\nDeposit required to start: ${$('grandDep').textContent.split('·')[0].replace('Deposit','').trim()}\n\nValid 30 days. Questions? ${coPhone||'Reply to this email.'}\n\nThank you!\n${coName}`;
+  window.open(`mailto:${email}?subject=${encodeURIComponent('Project Quote from '+coName)}&body=${encodeURIComponent(body)}`,'_blank');
+  $('successBox').classList.add('show');
+  $('successBox').innerHTML=`✅ Quote ready to send to ${email}<br/><span style="font-weight:400;font-size:12px">Your email app should open — tap Send.</span>`;
+}
+function sendTextQuote(){
+  const phone=($('cPhone').value||'').replace(/\D/g,'');
+  const coName=localStorage.getItem('ps_co_name')||'Andrew Mays';
+  const msg=`Hi! Here's your quote from ${coName}.\n\nTotal: ${$('tTotal').textContent}\nEst. monthly: ${$('tMonthly').textContent}\n\nValid 30 days. Reply with questions!`;
+  window.open(`sms:${phone}?body=${encodeURIComponent(msg)}`,'_blank');
+}
+function startNew(){
+  if(!confirm('Start a new job? Current data will be cleared.'))return;
+  S.selSvcs=[];S.svcs={};S.svcIdx=0;S.activePhotoIdx=-1;S._bgImg=null;
+  S.drawing=false;S.pending=null;S.placing=false;S.pickerDefect=null;S.dragIdx=-1;
+  ['cName','cPhone','cEmail','jAddr','jobNotes','mapSearch','sendEmail'].forEach(id=>{const e=$(id);if(e)e.value='';});
+  if(canvas){ctx.clearRect(0,0,canvas.width,canvas.height);}
+  $('canvasWrap').style.display='none';
+  $('aiBar').className='ai-bar';
+  $('successBox').classList.remove('show');
+  ['s0','s1','s2','s3'].forEach((id,i)=>{const e=$(id);if(e)e.className='step-item'+(i===0?' on':'');});
+  renderSvcGrid();
+  recalc();
+  gStep(0);
+}
+
+/* ── MODE/PROPTYPE ── */
+function setPropType(t){
+  S.propType=t;
+  $('btnResType').className='type-btn'+(t==='res'?' on':'');
+  $('btnComType').className='type-btn'+(t==='com'?' on':'');
+}
+
+/* ── API KEY ── */
+function getKey(){return(localStorage.getItem('ps_key')||'').replace(/[^\x20-\x7E]/g,'').trim();}
+function openSettings(){
+  const k=getKey();
+  $('apiKeyInp').value=k?'●'.repeat(18):'';
+  $('apiStatus').className='api-status '+(k?'api-set':'api-unset');
+  $('apiStatus').textContent=k?'✅ Key set — AI enabled':'⚠️ No key — AI disabled';
+  $('settingsSheet').classList.add('show');
+}
+function closeSettings(){$('settingsSheet').classList.remove('show');}
+function saveKey(){
+  const v=$('apiKeyInp').value.replace(/[^\x20-\x7E]/g,'').trim();
+  if(v&&!v.startsWith('●'))localStorage.setItem('ps_key',v);
+  $('apiStatus').className='api-status api-set';$('apiStatus').textContent='✅ Key saved — AI enabled';
+  closeSettings();
+}
+
+/* ── BRANDING ── */
+function openBranding(){
+  $('brandName').value=localStorage.getItem('ps_co_name')||'Andrew Mays';
+  $('brandPhone').value=localStorage.getItem('ps_co_phone')||'';
+  const logo=localStorage.getItem('ps_logo');const lp=$('logoPreview');
+  if(logo){lp.innerHTML=`<img src="${logo}" style="width:100%;height:100%;object-fit:cover"/>`;lp.style.padding='0';}
+  else{lp.textContent='PS';lp.style.padding='';}
+  $('customColorPicker').value=document.documentElement.style.getPropertyValue('--a')||'#6d28d9';
+  $('brandingSheet').classList.add('show');
+}
+function closeBranding(){$('brandingSheet').classList.remove('show');}
+function saveBranding(){
+  localStorage.setItem('ps_co_name',$('brandName').value.trim()||'Andrew Mays');
+  localStorage.setItem('ps_co_phone',$('brandPhone').value.trim());
+  localStorage.setItem('ps_brand_color',document.documentElement.style.getPropertyValue('--a')||'#6d28d9');
+  $('brandSubName').textContent=$('brandName').value.trim()||'Andrew Mays';
+  $('pdName').textContent=$('brandName').value.trim()||'Andrew Mays';
+  closeBranding();
+}
+function setBrandColor(hex){
+  applyAccentColor(hex);$('customColorPicker').value=hex;
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.toggle('active',s.style.background===hex||s.style.background.replace(/\s/g,'')===hex));
+}
+function handleLogoUpload(inp){
+  const f=inp.files?.[0];if(!f)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    localStorage.setItem('ps_logo',ev.target.result);
+    const lp=$('logoPreview');lp.innerHTML=`<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover"/>`;lp.style.padding='0';
+  };reader.readAsDataURL(f);
+}
+function removeLogo(){localStorage.removeItem('ps_logo');$('logoPreview').textContent='PS';$('logoPreview').style.padding='';}
+function loadBranding(){
+  const color=localStorage.getItem('ps_brand_color');if(color)applyAccentColor(color);
+  const name=localStorage.getItem('ps_co_name');
+  if(name){$('brandSubName').textContent=name;$('pdName').textContent=name;}
+}
+function applyAccentColor(hex){
+  document.documentElement.style.setProperty('--a',hex);
+  document.documentElement.style.setProperty('--ah',hex.replace('#','rgba(').replace(/(..)(..)(..)$/,(m,r,g,b)=>`${parseInt(r,16)},${parseInt(g,16)},${parseInt(b,16)},.12)`));
+  const logo=$('brandLogo');if(logo)logo.style.background=hex;
+  const qlogo=$('qLogo');if(qlogo)qlogo.style.background=hex;
+}
+
+/* ── PROFILE DROPDOWN ── */
+function togglePD(){
+  $('pdDD').classList.toggle('open');
+  if($('pdDD').classList.contains('open'))setTimeout(()=>document.addEventListener('click',outsidePD),10);
+}
+function outsidePD(e){if(!$('pdDD').contains(e.target)&&!e.target.classList.contains('avatar-btn')){closePD();}}
+function closePD(){$('pdDD').classList.remove('open');document.removeEventListener('click',outsidePD);}
+
+/* ── INIT ── */
+window.addEventListener('DOMContentLoaded',()=>{
+  loadBranding();
+  recalc();
+  if(!getKey()){
+    const b=$('aiBar');b.className='ai-bar warn';
+    b.innerHTML='⚠️ <strong>Add your Anthropic API key</strong> (⚙️) to enable AI photo analysis';
+  }
+  // Prevent iOS double-tap zoom
+  let lt=0;
+  document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<300)e.preventDefault();lt=n;},{passive:false});
+});
+
+</script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDv7qvvjkVxLy9etCXVVWyMm8dkKsXi5uk&libraries=places,drawing,geometry&callback=initMap" async defer></script>
+</body></html>
