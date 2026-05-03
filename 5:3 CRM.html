@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ProScope CRM — Contractor Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══ RESET & ROOT ═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --sidebar-w: 220px;
+  --topbar-h: 56px;
+  --sidebar-bg: #0C1A2E;
+  --sidebar-border: rgba(255,255,255,.06);
+  --sidebar-hover: rgba(255,255,255,.06);
+  --sidebar-active: rgba(13,148,136,.15);
+  --sidebar-active-border: #0D9488;
+  --bg: #F2F5F9;
+  --surface: #FFFFFF;
+  --surface2: #F8FAFC;
+  --border: #E2E8F0;
+  --border2: #EDF2F7;
+  --text: #0F1C2E;
+  --text2: #475569;
+  --text3: #94A3B8;
+  --teal: #0D9488;
+  --teal2: #0F766E;
+  --teal-bg: #F0FDFA;
+  --navy: #0C1A2E;
+  --navy2: #162640;
+  --blue: #2563EB;
+  --green: #16A34A;
+  --green-bg: #F0FDF4;
+  --red: #DC2626;
+  --red-bg: #FEF2F2;
+  --amber: #D97706;
+  --amber-bg: #FFFBEB;
+  --purple: #7C3AED;
+  --shadow-sm: 0 1px 3px rgba(15,28,46,.08);
+  --shadow: 0 4px 16px rgba(15,28,46,.08);
+  --shadow-lg: 0 12px 40px rgba(15,28,46,.12);
+  --radius: 10px;
+  --radius-lg: 14px;
+  --font-display: 'Outfit', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+html, body { height: 100%; font-family: var(--font-body); color: var(--text); background: var(--bg); overflow: hidden; }
+button, input, select, textarea { font-family: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+
+/* ═══ LAYOUT ═════════════════════════════════════════════════ */
+.app-shell { display: grid; grid-template-columns: var(--sidebar-w) 1fr; grid-template-rows: var(--topbar-h) 1fr; height: 100vh; }
+.topbar { grid-column: 1/-1; grid-row: 1; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 16px; z-index: 100; }
+.sidebar { grid-column: 1; grid-row: 2; background: var(--sidebar-bg); overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; border-right: 1px solid rgba(255,255,255,.04); }
+.main { grid-column: 2; grid-row: 2; overflow-y: auto; overflow-x: hidden; }
+
+/* ═══ TOPBAR ══════════════════════════════════════════════════ */
+.topbar-logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 17px; color: var(--navy); letter-spacing: -.02em; flex-shrink: 0; }
+.topbar-logo-mark { width: 30px; height: 30px; background: linear-gradient(135deg, var(--navy), #1a3a6e); border-radius: 8px; display: grid; place-items: center; font-size: 14px; }
+.topbar-search { flex: 1; max-width: 480px; position: relative; }
+.topbar-search input { width: 100%; padding: 9px 14px 9px 38px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 13px; color: var(--text); transition: .15s; }
+.topbar-search input:focus { outline: none; border-color: var(--teal); background: #fff; box-shadow: 0 0 0 3px rgba(13,148,136,.1); }
+.topbar-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; pointer-events: none; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.tb-btn { width: 36px; height: 36px; border: none; border-radius: 8px; background: var(--bg); color: var(--text2); font-size: 16px; display: grid; place-items: center; transition: .15s; position: relative; }
+.tb-btn:hover { background: var(--border); }
+.tb-badge { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; background: var(--red); border-radius: 50%; border: 2px solid var(--surface); }
+.tb-user { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-radius: 8px; cursor: pointer; transition: .15s; }
+.tb-user:hover { background: var(--bg); }
+.tb-avatar { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--teal), var(--blue)); display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.tb-user-name { font-size: 13px; font-weight: 700; }
+.tb-user-role { font-size: 11px; color: var(--text3); }
+.tb-divider { width: 1px; height: 24px; background: var(--border); }
+
+/* ═══ SIDEBAR ═════════════════════════════════════════════════ */
+.sb-section { padding: 20px 16px 8px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,.25); }
+.sb-item { display: flex; align-items: center; gap: 11px; padding: 9px 14px; margin: 1px 8px; border-radius: 8px; border: none; background: transparent; color: rgba(255,255,255,.55); font-size: 13.5px; font-weight: 600; font-family: var(--font-body); cursor: pointer; transition: .15s; text-align: left; width: calc(100% - 16px); border-left: 2px solid transparent; }
+.sb-item:hover { background: var(--sidebar-hover); color: rgba(255,255,255,.85); }
+.sb-item.active { background: var(--sidebar-active); color: #fff; border-left-color: var(--sidebar-active-border); font-weight: 700; }
+.sb-item .sb-icon { width: 20px; text-align: center; font-size: 16px; flex-shrink: 0; }
+.sb-item .sb-badge { margin-left: auto; background: var(--teal); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+.sb-item .sb-badge.orange { background: var(--amber); }
+.sb-divider { height: 1px; background: var(--sidebar-border); margin: 8px 16px; }
+.sb-bottom { margin-top: auto; padding: 16px 8px; border-top: 1px solid var(--sidebar-border); }
+.sb-company { padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+.sb-co-logo { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, var(--teal), #1a8c82); display: grid; place-items: center; font-size: 16px; flex-shrink: 0; }
+.sb-co-name { font-size: 13px; font-weight: 700; color: rgba(255,255,255,.85); }
+.sb-co-plan { font-size: 11px; color: rgba(255,255,255,.35); margin-top: 1px; }
+
+/* ═══ VIEWS ═══════════════════════════════════════════════════ */
+.view { display: none; padding: 28px 32px; min-height: 100%; animation: fadeIn .18s ease; }
+.view.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+
+/* ═══ PAGE HEADER ═════════════════════════════════════════════ */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+.page-title { font-family: var(--font-display); font-size: 24px; font-weight: 800; letter-spacing: -.03em; color: var(--text); }
+.page-sub { font-size: 13px; color: var(--text3); margin-top: 4px; }
+.page-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+/* ═══ BUTTONS ════════════════════════════════════════════════ */
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 8px; border: none; font-size: 13px; font-weight: 700; font-family: var(--font-body); transition: .15s; white-space: nowrap; }
+.btn-primary { background: var(--teal); color: #fff; }
+.btn-primary:hover { background: var(--teal2); }
+.btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--bg); }
+.btn-navy { background: var(--navy); color: #fff; }
+.btn-navy:hover { background: var(--navy2); }
+.btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+.btn-danger:hover { background: #fee2e2; }
+.btn-ghost { background: transparent; color: var(--text2); }
+.btn-ghost:hover { background: var(--bg); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-lg { padding: 12px 22px; font-size: 14px; }
+.btn-icon { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text2); font-size: 15px; }
+.btn-icon:hover { background: var(--bg); }
+
+/* ═══ KPI CARDS ══════════════════════════════════════════════ */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px 22px; position: relative; overflow: hidden; }
+.kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.kpi-card.teal::before { background: var(--teal); }
+.kpi-card.blue::before { background: var(--blue); }
+.kpi-card.green::before { background: var(--green); }
+.kpi-card.amber::before { background: var(--amber); }
+.kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text3); margin-bottom: 8px; }
+.kpi-value { font-family: var(--font-display); font-size: 32px; font-weight: 800; letter-spacing: -.03em; color: var(--text); line-height: 1; }
+.kpi-sub { font-size: 12px; color: var(--text3); margin-top: 8px; display: flex; align-items: center; gap: 5px; }
+.kpi-delta { font-weight: 700; font-size: 12px; }
+.kpi-delta.up { color: var(--green); }
+.kpi-delta.down { color: var(--red); }
+
+/* ═══ CARDS ══════════════════════════════════════════════════ */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.card-header { padding: 16px 20px; border-bottom: 1px solid var(--border2); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--text); }
+.card-body { padding: 20px; }
+.card-body.p0 { padding: 0; }
+
+/* ═══ TABLES ══════════════════════════════════════════════════ */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); padding: 11px 16px; text-align: left; background: var(--surface2); border-bottom: 1px solid var(--border); white-space: nowrap; }
+th:first-child { border-radius: 0; }
+td { padding: 13px 16px; border-bottom: 1px solid var(--border2); font-size: 13.5px; vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr.row-hover { cursor: pointer; transition: background .1s; }
+tr.row-hover:hover td { background: #F8FAFD; }
+tr.row-hover.selected td { background: var(--teal-bg); }
+.col-name { font-weight: 700; color: var(--text); }
+.col-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.col-meta { font-size: 12px; color: var(--text2); }
+
+/* ═══ BADGES / PILLS ═════════════════════════════════════════ */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.badge-lead { background: #EFF6FF; color: var(--blue); }
+.badge-lead::before { background: var(--blue); }
+.badge-prospect { background: var(--amber-bg); color: var(--amber); }
+.badge-prospect::before { background: var(--amber); }
+.badge-customer { background: var(--green-bg); color: var(--green); }
+.badge-customer::before { background: var(--green); }
+.badge-lost { background: #F8FAFC; color: var(--text3); }
+.badge-lost::before { background: var(--text3); }
+.badge-sent { background: #EFF6FF; color: var(--blue); }
+.badge-sent::before { background: var(--blue); }
+.badge-won { background: var(--green-bg); color: var(--green); }
+.badge-won::before { background: var(--green); }
+.badge-pending { background: var(--amber-bg); color: var(--amber); }
+.badge-pending::before { background: var(--amber); }
+.badge-draft { background: var(--border); color: var(--text3); }
+.badge-draft::before { background: var(--text3); }
+.badge-confirmed { background: var(--green-bg); color: var(--green); }
+.badge-confirmed::before { background: var(--green); }
+.badge-needs_call { background: var(--amber-bg); color: var(--amber); }
+.badge-needs_call::before { background: var(--amber); }
+.badge-plain { background: var(--border); color: var(--text2); }
+.badge-plain::before { display: none; }
+
+/* ═══ FILTER TABS ════════════════════════════════════════════ */
+.filter-tabs { display: flex; gap: 2px; background: var(--bg); padding: 4px; border-radius: 9px; }
+.filter-tab { padding: 6px 14px; border-radius: 7px; border: none; background: transparent; font-size: 12px; font-weight: 700; color: var(--text2); cursor: pointer; transition: .15s; white-space: nowrap; }
+.filter-tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.filter-tab:hover:not(.active) { color: var(--text); }
+
+/* ═══ SEARCH INPUT ═══════════════════════════════════════════ */
+.search-input { position: relative; }
+.search-input input { padding: 8px 12px 8px 34px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 13px; color: var(--text); transition: .15s; width: 220px; }
+.search-input input:focus { outline: none; border-color: var(--teal); background: #fff; width: 280px; }
+.search-input::before { content: '🔍'; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; pointer-events: none; }
+
+/* ═══ PIPELINE KANBAN ════════════════════════════════════════ */
+.pipeline-wrap { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; align-items: start; }
+.pipeline-col { background: var(--bg); border-radius: var(--radius-lg); min-height: 200px; }
+.pipeline-col-header { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid transparent; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.pipeline-col-header.col-new { border-color: var(--blue); background: #EFF6FF; }
+.pipeline-col-header.col-quoted { border-color: var(--purple); background: #F5F3FF; }
+.pipeline-col-header.col-sent { border-color: var(--amber); background: var(--amber-bg); }
+.pipeline-col-header.col-won { border-color: var(--green); background: var(--green-bg); }
+.pipeline-col-header.col-lost { border-color: var(--text3); background: var(--bg); }
+.pipeline-col-name { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; }
+.pipeline-col-count { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.8); }
+.pipeline-body { padding: 10px; display: grid; gap: 8px; min-height: 120px; }
+.pipeline-body.drag-over { background: rgba(13,148,136,.06); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.pipeline-card { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; cursor: pointer; transition: .15s; box-shadow: var(--shadow-sm); }
+.pipeline-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+.pipeline-card.dragging { opacity: .5; }
+.pipeline-card-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.pipeline-card-addr { font-size: 11px; color: var(--text3); margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pipeline-card-footer { display: flex; align-items: center; justify-content: space-between; }
+.pipeline-card-value { font-family: var(--font-display); font-size: 14px; font-weight: 800; color: var(--teal); }
+.pipeline-card-svc { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--bg); color: var(--text2); }
+
+/* ═══ CALENDAR ═══════════════════════════════════════════════ */
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.cal-header-day { background: var(--surface2); padding: 10px; text-align: center; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); }
+.cal-cell { background: var(--surface); min-height: 100px; padding: 8px; position: relative; cursor: pointer; transition: background .1s; }
+.cal-cell:hover { background: #F8FAFD; }
+.cal-cell.today { background: var(--teal-bg); }
+.cal-cell.other-month .cal-day-num { color: var(--text3); }
+.cal-day-num { font-family: var(--font-display); font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.cal-cell.today .cal-day-num { width: 26px; height: 26px; background: var(--teal); color: #fff; border-radius: 50%; display: grid; place-items: center; font-size: 12px; }
+.cal-event { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-event.fence { background: #DBEAFE; color: #1E40AF; }
+.cal-event.roofing { background: #FCE7F3; color: #9D174D; }
+.cal-event.concrete { background: #FEF3C7; color: #92400E; }
+.cal-event.other { background: var(--border); color: var(--text2); }
+
+/* ═══ DETAIL PANEL ═══════════════════════════════════════════ */
+.detail-overlay { position: fixed; inset: 0; background: rgba(15,28,46,.4); z-index: 500; display: none; }
+.detail-overlay.show { display: block; }
+.detail-panel { position: fixed; right: 0; top: 0; bottom: 0; width: 440px; background: var(--surface); box-shadow: var(--shadow-lg); z-index: 501; display: flex; flex-direction: column; transform: translateX(100%); transition: transform .25s cubic-bezier(.16,1,.3,1); }
+.detail-panel.show { transform: translateX(0); }
+.detail-panel-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 14px; flex-shrink: 0; }
+.detail-panel-avatar { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, var(--navy), #1a3a6e); display: grid; place-items: center; font-family: var(--font-display); font-size: 18px; font-weight: 800; color: #fff; flex-shrink: 0; }
+.detail-panel-name { font-family: var(--font-display); font-size: 17px; font-weight: 800; color: var(--text); }
+.detail-panel-sub { font-size: 12px; color: var(--text3); margin-top: 3px; }
+.detail-close { margin-left: auto; width: 32px; height: 32px; border: none; background: var(--bg); border-radius: 8px; font-size: 16px; color: var(--text2); cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+.detail-panel-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
+.detail-section { margin-bottom: 22px; }
+.detail-section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; color: var(--text3); margin-bottom: 10px; }
+.detail-row { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border2); }
+.detail-row:first-child { border-top: none; padding-top: 0; }
+.detail-row-label { font-size: 12px; color: var(--text3); width: 110px; flex-shrink: 0; padding-top: 1px; }
+.detail-row-value { font-size: 13px; font-weight: 600; color: var(--text); flex: 1; }
+.detail-panel-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-shrink: 0; }
+
+/* ═══ MODAL ══════════════════════════════════════════════════ */
+.modal-overlay { position: fixed; inset: 0; background: rgba(15,28,46,.5); z-index: 800; display: none; align-items: center; justify-content: center; padding: 24px; }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow-lg); width: 100%; max-width: 680px; max-height: 90vh; display: flex; flex-direction: column; animation: modalIn .2s cubic-bezier(.16,1,.3,1); }
+.modal.modal-lg { max-width: 900px; }
+@keyframes modalIn { from { opacity:0; transform:scale(.97) translateY(8px); } to { opacity:1; transform:scale(1) translateY(0); } }
+.modal-header { padding: 22px 24px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; flex-shrink: 0; }
+.modal-title { font-family: var(--font-display); font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+.modal-sub { font-size: 12px; color: var(--text3); margin-top: 3px; }
+.modal-close { width: 32px; height: 32px; border: none; background: var(--bg); border-radius: 8px; font-size: 16px; cursor: pointer; display: grid; place-items: center; color: var(--text2); flex-shrink: 0; }
+.modal-body { flex: 1; overflow-y: auto; padding: 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-shrink: 0; }
+
+/* ═══ FORM ELEMENTS ══════════════════════════════════════════ */
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text3); margin-bottom: 6px; }
+.form-control { width: 100%; padding: 10px 13px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 14px; font-family: var(--font-body); transition: .15s; }
+.form-control:focus { outline: none; border-color: var(--teal); background: #fff; box-shadow: 0 0 0 3px rgba(13,148,136,.1); }
+.form-control-sm { padding: 8px 11px; font-size: 13px; }
+textarea.form-control { min-height: 80px; resize: vertical; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+select.form-control { cursor: pointer; }
+
+/* ═══ WIZARD STEPS ═══════════════════════════════════════════ */
+.wiz-steps { display: flex; gap: 0; margin-bottom: 28px; border-bottom: 1px solid var(--border); }
+.wiz-step { padding: 12px 20px; font-size: 12px; font-weight: 700; color: var(--text3); position: relative; cursor: pointer; transition: .15s; }
+.wiz-step::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: transparent; transition: .15s; }
+.wiz-step.active { color: var(--teal); }
+.wiz-step.active::after { background: var(--teal); }
+.wiz-step.done { color: var(--text2); }
+.wiz-step-num { display: inline-flex; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); align-items: center; justify-content: center; font-size: 11px; margin-right: 7px; }
+.wiz-step.active .wiz-step-num { background: var(--teal); color: #fff; }
+.wiz-step.done .wiz-step-num { background: var(--green); color: #fff; }
+.wiz-panel { display: none; }
+.wiz-panel.active { display: block; }
+
+/* ═══ SERVICE CARDS ══════════════════════════════════════════ */
+.svc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.svc-tile { background: linear-gradient(145deg, #0f2244, #162d54); border: 1.5px solid rgba(255,255,255,.08); border-radius: 11px; padding: 14px; cursor: pointer; transition: .15s; position: relative; }
+.svc-tile.on { border-color: var(--teal); background: linear-gradient(145deg, #0f2850, #1a3a6e); }
+.svc-tile:hover { border-color: rgba(255,255,255,.2); }
+.svc-tile-icon { font-size: 22px; margin-bottom: 8px; }
+.svc-tile-name { font-size: 12px; font-weight: 700; color: #fff; line-height: 1.3; }
+.svc-tile-rate { font-size: 11px; color: rgba(255,255,255,.4); margin-top: 3px; }
+.svc-tile-check { position: absolute; top: 9px; right: 9px; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid rgba(255,255,255,.2); display: grid; place-items: center; font-size: 10px; color: transparent; }
+.svc-tile.on .svc-tile-check { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+/* ═══ SCOPE / AI PANELS ══════════════════════════════════════ */
+.scope-sticky { background: linear-gradient(135deg, var(--navy), var(--navy2)); color: #fff; border-radius: var(--radius-lg); padding: 16px 20px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; }
+.scope-sticky-k { font-size: 10px; text-transform: uppercase; letter-spacing: .09em; color: rgba(255,255,255,.55); font-weight: 700; }
+.scope-sticky-v { font-family: var(--font-display); font-size: 32px; font-weight: 800; line-height: 1; margin-top: 6px; }
+.scope-sticky-sub { font-size: 12px; color: rgba(255,255,255,.6); margin-top: 5px; }
+.scope-chip { padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,.1); font-size: 11px; font-weight: 700; }
+
+.defect-row { display: grid; grid-template-columns: 1fr 100px 28px; gap: 8px; align-items: center; padding: 11px 0; border-top: 1px solid var(--border2); }
+.defect-row:first-child { border-top: none; }
+.defect-name { font-size: 13px; font-weight: 700; }
+.defect-meta { font-size: 11px; color: var(--text3); margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap; }
+.def-pill { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--bg); color: var(--text2); }
+
+.ai-sugg-row { border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; display: grid; grid-template-columns: 1fr auto; gap: 12px; }
+.ai-sugg-name { font-size: 13px; font-weight: 700; }
+.ai-sugg-desc { font-size: 12px; color: var(--text3); margin-top: 3px; line-height: 1.5; }
+.ai-sugg-meta { display: flex; gap: 8px; align-items: center; margin-top: 7px; flex-wrap: wrap; }
+.ai-conf-bar { height: 4px; border-radius: 999px; background: var(--bg); overflow: hidden; flex: 1; max-width: 80px; }
+.ai-conf-fill { height: 100%; border-radius: 999px; }
+.ai-conf-pct { font-size: 11px; font-weight: 700; color: var(--text3); }
+
+.photo-shell { background: #0F172A; border-radius: var(--radius-lg); padding: 14px; }
+.photo-stage { position: relative; background: #020617; border-radius: 10px; overflow: hidden; min-height: 200px; display: grid; place-items: center; }
+.photo-stage img { display: block; width: 100%; max-height: 400px; object-fit: contain; }
+.photo-stage-empty { color: rgba(255,255,255,.4); font-size: 13px; text-align: center; padding: 40px 20px; line-height: 1.6; }
+.photo-thumbs { display: flex; gap: 8px; overflow-x: auto; padding-top: 10px; }
+.photo-thumbs::-webkit-scrollbar { display: none; }
+.photo-thumb { width: 58px; height: 58px; border-radius: 9px; overflow: hidden; flex-shrink: 0; cursor: pointer; border: 2px solid transparent; position: relative; background: #1E293B; }
+.photo-thumb.on { border-color: var(--teal); }
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-thumb-del { position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border: none; border-radius: 50%; background: rgba(220,38,38,.9); color: #fff; font-size: 8px; font-weight: 800; display: grid; place-items: center; cursor: pointer; }
+.photo-add { width: 56px; height: 58px; border-radius: 9px; border: 1.5px dashed rgba(255,255,255,.2); background: rgba(255,255,255,.04); color: rgba(255,255,255,.3); display: grid; place-items: center; font-size: 20px; cursor: pointer; flex-shrink: 0; }
+.ai-analyzed-badge { position: absolute; left: 8px; bottom: 8px; background: rgba(13,148,136,.9); color: #fff; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+.ai3-dot { position: absolute; transform: translate(-50%,-50%); pointer-events: none; }
+.ai3-pin { width: 18px; height: 18px; border-radius: 50%; background: #ef4444; color: #fff; font-size: 9px; font-weight: 800; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.3); display: grid; place-items: center; }
+.ai3-pin-label { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,.92); color: #fff; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px; white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+
+/* ═══ MAP OVERLAY ════════════════════════════════════════════ */
+.map-modal { max-width: 780px; }
+#mapElDesktop { height: 340px; background: #c8d9c0; }
+.map-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.map-stat-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 12px; }
+.map-stat-k { font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); font-weight: 700; }
+.map-stat-v { font-family: var(--font-display); font-size: 26px; font-weight: 800; color: var(--text); margin-top: 4px; }
+
+/* ═══ SUMMARY PANEL ══════════════════════════════════════════ */
+.summary-line { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--border2); font-size: 14px; }
+.summary-line:first-child { border-top: none; padding-top: 0; }
+.summary-total { display: flex; justify-content: space-between; align-items: flex-end; padding: 16px 20px; background: linear-gradient(135deg, var(--navy), var(--navy2)); border-radius: var(--radius-lg); margin-top: 12px; }
+.summary-total-k { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.5); font-weight: 700; }
+.summary-total-v { font-family: var(--font-display); font-size: 36px; font-weight: 900; color: #fff; line-height: 1; }
+.summary-total-sub { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 5px; }
+
+/* ═══ CANVAS MODE ════════════════════════════════════════════ */
+.canvas-hero { background: linear-gradient(135deg, var(--navy), var(--navy2)); border-radius: var(--radius-lg); padding: 28px 32px; display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-bottom: 24px; }
+.canvas-hero-title { font-family: var(--font-display); font-size: 26px; font-weight: 900; color: #fff; letter-spacing: -.03em; margin-bottom: 6px; }
+.canvas-hero-sub { font-size: 13px; color: rgba(255,255,255,.6); line-height: 1.6; }
+.canvas-hero-stats { display: flex; gap: 32px; flex-shrink: 0; }
+.canvas-stat { text-align: center; }
+.canvas-stat-v { font-family: var(--font-display); font-size: 32px; font-weight: 900; color: #fff; line-height: 1; }
+.canvas-stat-k { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.4); margin-top: 5px; font-weight: 700; }
+.canvas-main { display: grid; grid-template-columns: 400px 1fr; gap: 20px; align-items: start; }
+.street-board-row { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start; padding: 14px 0; border-top: 1px solid var(--border2); }
+.street-board-row:first-child { border-top: none; padding-top: 0; }
+.street-addr { font-size: 13px; font-weight: 800; color: var(--text); }
+.street-meta { font-size: 11px; color: var(--text3); margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap; }
+.street-pill { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--bg); color: var(--text2); }
+.street-amount { font-family: var(--font-display); font-size: 16px; font-weight: 800; color: var(--teal); text-align: right; }
+
+/* ═══ SETTINGS ═══════════════════════════════════════════════ */
+.settings-grid { display: grid; grid-template-columns: 200px 1fr; gap: 28px; align-items: start; }
+.settings-nav { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.settings-nav-item { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: none; background: transparent; font-size: 13px; font-weight: 600; color: var(--text2); cursor: pointer; width: 100%; text-align: left; border-left: 2px solid transparent; transition: .12s; }
+.settings-nav-item:hover { background: var(--bg); color: var(--text); }
+.settings-nav-item.active { background: var(--teal-bg); color: var(--teal); border-left-color: var(--teal); font-weight: 700; }
+.settings-panel { display: none; }
+.settings-panel.active { display: block; }
+.settings-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 16px; }
+.settings-section-header { padding: 16px 20px; border-bottom: 1px solid var(--border2); }
+.settings-section-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; }
+.settings-section-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.settings-section-body { padding: 20px; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border2); }
+.settings-row:first-child { border-top: none; padding-top: 0; }
+.settings-row-label { font-size: 13px; font-weight: 600; }
+.settings-row-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.toggle { width: 42px; height: 24px; border-radius: 999px; background: var(--border); border: none; cursor: pointer; position: relative; transition: .2s; flex-shrink: 0; }
+.toggle.on { background: var(--teal); }
+.toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2); transition: .2s; }
+.toggle.on::after { left: 21px; }
+
+/* ═══ ACTIVITY FEED ══════════════════════════════════════════ */
+.activity-item { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border2); align-items: flex-start; }
+.activity-item:first-child { border-top: none; padding-top: 0; }
+.activity-icon { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-size: 14px; flex-shrink: 0; }
+.activity-text { font-size: 13px; color: var(--text2); line-height: 1.5; }
+.activity-text strong { color: var(--text); font-weight: 700; }
+.activity-time { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+/* ═══ RESPONSIVE NOTES ═══════════════════════════════════════ */
+/* Minimum: 1100px. Below that, sidebar collapses to icons only. */
+@media (max-width: 1200px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .svc-grid { grid-template-columns: repeat(3, 1fr); } .pipeline-wrap { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1100px) { :root { --sidebar-w: 56px; } .sb-item span.sb-label, .sb-section, .sb-co-name, .sb-co-plan { display: none; } .sb-item { justify-content: center; padding: 10px; } .sb-item .sb-icon { width: auto; } .sb-item .sb-badge { position: absolute; top: 6px; right: 6px; font-size: 8px; padding: 1px 4px; } .sb-company { justify-content: center; padding: 10px; } }
+
+/* ═══ SCROLLBAR ══════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* ═══ MISC ═══════════════════════════════════════════════════ */
+.stack { display: grid; gap: 14px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.flex-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.text-muted { color: var(--text3); font-size: 13px; }
+.text-mono { font-family: var(--font-mono); }
+.money { font-family: var(--font-display); font-weight: 700; }
+.divider { height: 1px; background: var(--border2); margin: 16px 0; }
+.empty-state { text-align: center; padding: 48px 24px; color: var(--text3); }
+.empty-state-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-state-title { font-size: 15px; font-weight: 700; color: var(--text2); margin-bottom: 6px; }
+.empty-state-sub { font-size: 13px; line-height: 1.6; }
+.progress-bar-wrap { height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+.progress-bar-fill { height: 100%; border-radius: 999px; transition: width .3s; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--bg); color: var(--text2); border: 1px solid var(--border); }
+.hidden { display: none !important; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 11px 20px; border-radius: 10px; font-size: 13px; font-weight: 700; z-index: 9999; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- DETAIL PANEL OVERLAY -->
+<div class="detail-overlay" id="detailOverlay" onclick="closeDetail()"></div>
+<div class="detail-panel" id="detailPanel">
+  <div class="detail-panel-header" id="detailHeader"></div>
+  <div class="detail-panel-body" id="detailBody"></div>
+  <div class="detail-panel-footer" id="detailFooter"></div>
+</div>
+
+<!-- MAP MODAL -->
+<div class="modal-overlay" id="mapModalOv">
+  <div class="modal map-modal">
+    <div class="modal-header">
+      <div><div class="modal-title">🗺 Map Measure Pro</div><div class="modal-sub" id="mapModalSub">Draw along property to measure</div></div>
+      <button class="modal-close" onclick="closeMapModal()">✕</button>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <div style="display:flex;gap:8px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--border)">
+        <input class="form-control form-control-sm" style="flex:1" id="mapModalAddr" placeholder="Property address" onkeydown="if(event.key==='Enter')geocodeDesktop()">
+        <button class="btn btn-primary btn-sm" onclick="geocodeDesktop()">Go</button>
+        <button class="btn btn-navy btn-sm" id="mapDrawBtnD" onclick="setMapModeD('draw')">✏ Draw</button>
+        <button class="btn btn-secondary btn-sm" id="mapPanBtnD" onclick="setMapModeD('pan')">✋ Pan</button>
+        <button class="btn btn-danger btn-sm" onclick="clearMapD()">🗑 Clear</button>
+      </div>
+      <div id="mapElDesktop" style="height:320px;background:#c8d9c0;display:flex;align-items:center;justify-content:center"><div id="mapLoadingD" style="color:#64748b;font-size:14px;font-weight:700">Loading satellite map…</div></div>
+      <div style="padding:14px 16px;display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;border-top:1px solid var(--border)">
+        <div class="map-stat-card"><div class="map-stat-k" id="mapStatLblD">Linear Feet</div><div class="map-stat-v" id="measuredFeetD">0</div></div>
+        <div class="map-stat-card"><div class="map-stat-k">Est. Cost</div><div class="map-stat-v" id="mapDollarsD">$0</div></div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:11px;font-weight:700;color:var(--text3)">Rate / <span id="mapRateUnitD">LF</span> ($)</div>
+          <input type="number" class="form-control form-control-sm" id="mapRateInputD" value="45" style="width:100px" oninput="refreshMapCalcD()">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeMapModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="applyMapMeasure()">✓ Apply Measurement</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT MODAL (Add/Edit) -->
+<div class="modal-overlay" id="contactModalOv">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title" id="contactModalTitle">Add Contact</div><div class="modal-sub">Create a new lead or customer record</div></div>
+      <button class="modal-close" onclick="closeContactModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">First Name</label><input class="form-control" id="cf_first" placeholder="Jane"></div><div class="form-group"><label class="form-label">Last Name</label><input class="form-control" id="cf_last" placeholder="Smith"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="cf_phone" type="tel" placeholder="(555) 555-5555"></div><div class="form-group"><label class="form-label">Email</label><input class="form-control" id="cf_email" type="email" placeholder="jane@email.com"></div></div>
+      <div class="form-group"><label class="form-label">Property Address</label><input class="form-control" id="cf_addr" placeholder="123 Main St, City TX"></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Status</label><select class="form-control" id="cf_status"><option value="lead">Lead</option><option value="prospect">Prospect</option><option value="customer">Customer</option></select></div><div class="form-group"><label class="form-label">Lead Source</label><select class="form-control" id="cf_source"><option>Google Search</option><option>Referral</option><option>Canvassing</option><option>Facebook Ads</option><option>Nextdoor</option><option>Direct Mail</option><option>Walk-in</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Property Type</label><select class="form-control" id="cf_proptype"><option value="Residential">Residential</option><option value="Commercial">Commercial</option></select></div><div class="form-group"><label class="form-label">Assigned To</label><select class="form-control" id="cf_owner"><option>Yourself</option><option>Sales Rep 1</option><option>Sales Rep 2</option></select></div></div>
+      <div class="form-group"><label class="form-label">Notes</label><textarea class="form-control" id="cf_notes" placeholder="What did they need? Any urgency?"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeContactModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveContact()">Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUOTE WIZARD MODAL -->
+<div class="modal-overlay" id="quoteModalOv">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div><div class="modal-title">New Estimate</div><div class="modal-sub" id="quoteWizSub">Step 1 of 4 — Customer & Services</div></div>
+      <button class="modal-close" onclick="closeQuoteModal()">✕</button>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <div class="wiz-steps" style="padding:0 24px;margin-bottom:0" id="quoteWizSteps">
+        <div class="wiz-step active" onclick="gotoQuoteStep(0)"><span class="wiz-step-num">1</span><span>Customer</span></div>
+        <div class="wiz-step" onclick="gotoQuoteStep(1)"><span class="wiz-step-num">2</span><span>Services</span></div>
+        <div class="wiz-step" onclick="gotoQuoteStep(2)"><span class="wiz-step-num">3</span><span>Scope & Photos</span></div>
+        <div class="wiz-step" onclick="gotoQuoteStep(3)"><span class="wiz-step-num">4</span><span>Review & Send</span></div>
+      </div>
+      <div style="padding:24px" id="quoteWizBody"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="quoteBackBtn" onclick="quoteWizPrev()" style="display:none">← Back</button>
+      <button class="btn btn-secondary" onclick="closeQuoteModal()">Cancel</button>
+      <button class="btn btn-primary" id="quoteNextBtn" onclick="quoteWizNext()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- APPOINTMENT MODAL -->
+<div class="modal-overlay" id="apptModalOv">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title" id="apptModalTitle">Add Appointment</div></div>
+      <button class="modal-close" onclick="closeApptModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">Customer Name</label><input class="form-control" id="af_name" placeholder="Jane Smith"></div><div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="af_phone" type="tel"></div></div>
+      <div class="form-group"><label class="form-label">Address</label><input class="form-control" id="af_addr" placeholder="123 Main St"></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Date</label><input class="form-control" id="af_date" type="date"></div><div class="form-group"><label class="form-label">Time</label><input class="form-control" id="af_time" type="time" value="09:00"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Service</label><select class="form-control" id="af_svc"><option value="fence">Fence</option><option value="roofing">Roofing</option><option value="concrete">Concrete</option><option value="deck">Deck</option><option value="pool">Pool</option><option value="other">Other</option></select></div><div class="form-group"><label class="form-label">Status</label><select class="form-control" id="af_status"><option value="confirmed">Confirmed</option><option value="pending">Pending</option><option value="needs_call">Needs Call</option></select></div></div>
+      <div class="form-group"><label class="form-label">Notes</label><textarea class="form-control" id="af_notes" placeholder="Scope, access notes, customer comments…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeApptModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAppt()">Save Appointment</button>
+    </div>
+  </div>
+</div>
+
+<!-- FILE INPUTS -->
+<input type="file" id="photoInputDesk" accept="image/*" multiple style="display:none" onchange="handleDeskPhotos(event)">
+
+<!-- APP SHELL -->
+<div class="app-shell">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-logo-mark">🔭</div>
+      ProScope
+    </div>
+    <div class="tb-divider"></div>
+    <div class="topbar-search">
+      <span class="topbar-search-icon">🔍</span>
+      <input type="text" placeholder="Search contacts, quotes, addresses…" oninput="globalSearch(this.value)" id="globalSearchInput">
+    </div>
+    <div class="topbar-right">
+      <button class="tb-btn" onclick="showView('schedule')" title="Schedule">📅</button>
+      <button class="tb-btn" onclick="openQuoteModal()" title="New Quote">➕</button>
+      <button class="tb-btn" title="Notifications">🔔<span class="tb-badge"></span></button>
+      <div class="tb-divider"></div>
+      <div class="tb-user" onclick="showView('settings')">
+        <div class="tb-avatar" id="tbAvatarInitials">PS</div>
+        <div>
+          <div class="tb-user-name" id="tbUserName">ProScope User</div>
+          <div class="tb-user-role" id="tbUserRole">Pro Plan</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sb-section">Main</div>
+    <button class="sb-item active" data-view="dashboard" onclick="showView('dashboard')">
+      <span class="sb-icon">📊</span><span class="sb-label">Dashboard</span>
+    </button>
+    <button class="sb-item" data-view="leads" onclick="showView('leads')">
+      <span class="sb-icon">👥</span><span class="sb-label">Leads & CRM</span>
+      <span class="sb-badge" id="sbLeadCount">0</span>
+    </button>
+    <button class="sb-item" data-view="pipeline" onclick="showView('pipeline')">
+      <span class="sb-icon">⚡</span><span class="sb-label">Pipeline</span>
+    </button>
+    <button class="sb-item" data-view="estimates" onclick="showView('estimates')">
+      <span class="sb-icon">📋</span><span class="sb-label">Estimates</span>
+      <span class="sb-badge orange" id="sbQuoteCount">0</span>
+    </button>
+    <div class="sb-divider"></div>
+    <div class="sb-section">Field Tools</div>
+    <button class="sb-item" data-view="schedule" onclick="showView('schedule')">
+      <span class="sb-icon">📅</span><span class="sb-label">Schedule</span>
+    </button>
+    <button class="sb-item" data-view="canvas" onclick="showView('canvas')">
+      <span class="sb-icon">🏘</span><span class="sb-label">Canvas Mode</span>
+    </button>
+    <div class="sb-divider"></div>
+    <div class="sb-section">Account</div>
+    <button class="sb-item" data-view="settings" onclick="showView('settings')">
+      <span class="sb-icon">⚙️</span><span class="sb-label">Settings</span>
+    </button>
+    <div class="sb-bottom">
+      <div class="sb-company">
+        <div class="sb-co-logo">🏗</div>
+        <div><div class="sb-co-name" id="sbCoName">My Company</div><div class="sb-co-plan">Pro · Active</div></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ══ DASHBOARD ════════════════════════════════════════ -->
+    <div class="view active" id="view-dashboard">
+      <div class="page-header">
+        <div><div class="page-title">Dashboard</div><div class="page-sub" id="dashGreeting">Good morning — here's your business at a glance.</div></div>
+        <div class="page-actions">
+          <button class="btn btn-secondary" onclick="showView('leads')">View All Leads</button>
+          <button class="btn btn-primary" onclick="openQuoteModal()">➕ New Estimate</button>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card teal"><div class="kpi-label">YTD Revenue</div><div class="kpi-value" id="kpiRevenue">$0</div><div class="kpi-sub"><span class="kpi-delta up" id="kpiRevDelta">↑ 0%</span> vs last month</div></div>
+        <div class="kpi-card blue"><div class="kpi-label">Open Pipeline</div><div class="kpi-value" id="kpiPipeline">$0</div><div class="kpi-sub"><span id="kpiPipelineCount">0</span> active quotes</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Close Ratio</div><div class="kpi-value" id="kpiClose">0%</div><div class="kpi-sub">Won vs sent</div></div>
+        <div class="kpi-card amber"><div class="kpi-label">Avg Ticket</div><div class="kpi-value" id="kpiAvg">$0</div><div class="kpi-sub">Per estimate</div></div>
+      </div>
+      <div class="row2" style="margin-bottom:16px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Pipeline by Stage</span><button class="btn btn-ghost btn-sm" onclick="showView('pipeline')">View board →</button></div>
+          <div class="card-body"><div id="dashPipelineChart"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Activity</span><button class="btn btn-ghost btn-sm" onclick="showView('leads')">All activity →</button></div>
+          <div class="card-body p0"><div id="activityFeed" style="padding:16px 20px;max-height:280px;overflow-y:auto"></div></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Latest Estimates</span><button class="btn btn-ghost btn-sm" onclick="showView('estimates')">All estimates →</button></div>
+          <div class="card-body p0"><div id="dashQuoteList"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Today's Schedule</span><button class="btn btn-ghost btn-sm" onclick="showView('schedule')">Full calendar →</button></div>
+          <div class="card-body p0"><div id="dashScheduleList"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ LEADS / CRM ══════════════════════════════════════ -->
+    <div class="view" id="view-leads">
+      <div class="page-header">
+        <div><div class="page-title">Leads & CRM</div><div class="page-sub">All contacts, leads, and customers in one place.</div></div>
+        <div class="page-actions">
+          <div class="search-input"><input type="text" placeholder="Search contacts…" id="leadSearchInput" oninput="renderLeadsTable()"></div>
+          <button class="btn btn-secondary" onclick="exportContacts()">↓ Export CSV</button>
+          <button class="btn btn-primary" onclick="openContactModal()">➕ Add Contact</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="filter-tabs" id="leadFilterTabs">
+            <button class="filter-tab active" onclick="setLeadFilter('all',this)">All</button>
+            <button class="filter-tab" onclick="setLeadFilter('lead',this)">Leads</button>
+            <button class="filter-tab" onclick="setLeadFilter('prospect',this)">Prospects</button>
+            <button class="filter-tab" onclick="setLeadFilter('customer',this)">Customers</button>
+          </div>
+          <div style="display:flex;gap:8px">
+            <select class="form-control form-control-sm" style="width:160px" onchange="setLeadSource(this.value)">
+              <option value="">All Sources</option>
+              <option>Google Search</option><option>Referral</option><option>Canvassing</option><option>Facebook Ads</option><option>Nextdoor</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-body p0">
+          <div class="table-wrap">
+            <table id="leadsTable">
+              <thead><tr>
+                <th style="width:40px"><input type="checkbox" id="selectAllLeads" onclick="toggleSelectAll(this)"></th>
+                <th>Contact</th><th>Status</th><th>Source</th><th>Services</th><th>Last Quote</th><th>Added</th><th style="width:120px">Actions</th>
+              </tr></thead>
+              <tbody id="leadsTableBody"></tbody>
+            </table>
+          </div>
+          <div id="leadsEmpty" class="empty-state hidden"><div class="empty-state-icon">👥</div><div class="empty-state-title">No contacts yet</div><div class="empty-state-sub">Add your first lead to get started.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PIPELINE ══════════════════════════════════════════ -->
+    <div class="view" id="view-pipeline">
+      <div class="page-header">
+        <div><div class="page-title">Pipeline</div><div class="page-sub">Drag cards to update quote status.</div></div>
+        <div class="page-actions">
+          <div id="pipelineTotal" style="font-family:var(--font-display);font-size:18px;font-weight:800;color:var(--teal)">$0 pipeline</div>
+          <button class="btn btn-primary" onclick="openQuoteModal()">➕ New Quote</button>
+        </div>
+      </div>
+      <div class="pipeline-wrap" id="pipelineBoard"></div>
+    </div>
+
+    <!-- ══ ESTIMATES ════════════════════════════════════════ -->
+    <div class="view" id="view-estimates">
+      <div class="page-header">
+        <div><div class="page-title">Estimates</div><div class="page-sub">All quotes, their status, and totals.</div></div>
+        <div class="page-actions">
+          <div class="search-input"><input type="text" placeholder="Search estimates…" id="quoteSearchInput" oninput="renderEstimatesTable()"></div>
+          <button class="btn btn-primary" onclick="openQuoteModal()">➕ New Estimate</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="filter-tabs">
+            <button class="filter-tab active" onclick="setQuoteFilter('all',this)">All</button>
+            <button class="filter-tab" onclick="setQuoteFilter('sent',this)">Sent</button>
+            <button class="filter-tab" onclick="setQuoteFilter('won',this)">Won</button>
+            <button class="filter-tab" onclick="setQuoteFilter('pending',this)">Pending</button>
+            <button class="filter-tab" onclick="setQuoteFilter('lost',this)">Lost</button>
+          </div>
+          <div id="estimatesTotalLabel" style="font-family:var(--font-display);font-weight:800;font-size:15px;color:var(--teal)"></div>
+        </div>
+        <div class="card-body p0">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Customer</th><th>Services</th><th>Status</th><th>Total</th><th>Deposit</th><th>Date</th><th style="width:140px">Actions</th></tr></thead>
+              <tbody id="estimatesTableBody"></tbody>
+            </table>
+          </div>
+          <div id="estimatesEmpty" class="empty-state hidden"><div class="empty-state-icon">📋</div><div class="empty-state-title">No estimates yet</div><div class="empty-state-sub">Create your first estimate to start tracking revenue.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SCHEDULE ══════════════════════════════════════════ -->
+    <div class="view" id="view-schedule">
+      <div class="page-header">
+        <div><div class="page-title">Schedule</div><div class="page-sub" id="calMonthLabel">May 2026</div></div>
+        <div class="page-actions">
+          <button class="btn-icon" onclick="calNav(-1)">←</button>
+          <button class="btn btn-secondary btn-sm" onclick="calToday()">Today</button>
+          <button class="btn-icon" onclick="calNav(1)">→</button>
+          <button class="btn btn-primary" onclick="openApptModal()">➕ Add Appointment</button>
+        </div>
+      </div>
+      <div class="row2" style="align-items:start">
+        <div class="card" style="grid-column:1/-1">
+          <div class="card-body p0">
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title" id="todayApptLabel">Today's Appointments</span><button class="btn btn-primary btn-sm" onclick="openApptModal()">+ Add</button></div>
+          <div class="card-body p0"><div id="todayApptList" style="padding:16px 20px"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Upcoming (Next 7 Days)</span></div>
+          <div class="card-body p0"><div id="upcomingApptList" style="padding:16px 20px"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CANVAS MODE ═══════════════════════════════════════ -->
+    <div class="view" id="view-canvas">
+      <div class="canvas-hero">
+        <div>
+          <div class="canvas-hero-title">Canvas Mode</div>
+          <div class="canvas-hero-sub">Walk neighborhoods, price visible work fast,<br>build a street board and convert leads to full quotes.</div>
+          <div style="display:flex;gap:10px;margin-top:16px">
+            <button class="btn btn-primary" onclick="saveCanvasQuote(false)">💾 Save Quote</button>
+            <button class="btn btn-secondary" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)" onclick="saveCanvasQuote(true)">Save & Next House →</button>
+          </div>
+        </div>
+        <div class="canvas-hero-stats">
+          <div class="canvas-stat"><div class="canvas-stat-v" id="canvasQuoteCount">0</div><div class="canvas-stat-k">Quotes</div></div>
+          <div class="canvas-stat"><div class="canvas-stat-v" id="canvasPipeline">$0</div><div class="canvas-stat-k">Pipeline</div></div>
+          <div class="canvas-stat"><div class="canvas-stat-v" id="canvasHot">0</div><div class="canvas-stat-k">Hot Leads</div></div>
+        </div>
+      </div>
+      <div class="canvas-main">
+        <div class="stack">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Street Session</span></div>
+            <div class="card-body">
+              <div class="form-group"><label class="form-label">Session Name</label><input class="form-control" id="canvas_session" value="Neighborhood Run"></div>
+              <div class="form-group"><label class="form-label">Property Address</label><input class="form-control" id="canvas_addr" placeholder="123 Oak St, City TX"></div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Service</label><select class="form-control" id="canvas_svc" onchange="updateCanvasPresets()"></select></div>
+                <div class="form-group"><label class="form-label">Quote Type</label><select class="form-control" id="canvas_type" onchange="updateCanvasPresets()"><option value="quick_fix">Quick Fix / Repair</option><option value="new">New Install</option></select></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Pricing Preset</label><select class="form-control" id="canvas_preset" onchange="updateCanvasAmount()"></select></div>
+                <div class="form-group"><label class="form-label">Rough Estimate</label><input class="form-control" id="canvas_amount" value="$0" style="font-weight:800;color:var(--teal)" readonly></div>
+              </div>
+              <div class="form-group"><label class="form-label">Notes</label><textarea class="form-control" id="canvas_notes" placeholder="Visible damage, customer reaction, storm notes…"></textarea></div>
+              <div style="display:flex;gap:8px;margin-top:4px">
+                <button class="btn btn-secondary" style="flex:1" onclick="document.getElementById('photoInputDesk').click()">📷 Add Photos</button>
+                <button class="btn btn-primary" style="flex:1" onclick="saveCanvasQuote(false)">Save Quote</button>
+              </div>
+              <div id="canvasPhotoRow" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Street Board</span><span class="badge badge-plain" id="canvasBoardCount">0 quotes</span></div>
+          <div class="card-body p0">
+            <div style="padding:16px 20px" id="canvasBoardList"><div class="empty-state"><div class="empty-state-icon">🏘</div><div class="empty-state-title">No street quotes yet</div><div class="empty-state-sub">Save a quote above and keep moving.</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SETTINGS ══════════════════════════════════════════ -->
+    <div class="view" id="view-settings">
+      <div class="page-header">
+        <div><div class="page-title">Settings</div><div class="page-sub">Configure your workspace and integrations.</div></div>
+      </div>
+      <div class="settings-grid">
+        <div class="settings-nav">
+          <button class="settings-nav-item active" onclick="showSettingsPanel('company',this)">🏢 Company</button>
+          <button class="settings-nav-item" onclick="showSettingsPanel('ai',this)">🤖 AI & API</button>
+          <button class="settings-nav-item" onclick="showSettingsPanel('services',this)">🔧 Services</button>
+          <button class="settings-nav-item" onclick="showSettingsPanel('pricing',this)">💰 Pricing</button>
+          <button class="settings-nav-item" onclick="showSettingsPanel('templates',this)">📄 Templates</button>
+          <button class="settings-nav-item" onclick="showSettingsPanel('integrations',this)">🔗 Integrations</button>
+          <button class="settings-nav-item" onclick="showSettingsPanel('data',this)">🗄 Data</button>
+        </div>
+        <div>
+          <!-- Company -->
+          <div class="settings-panel active" id="sp-company">
+            <div class="settings-section">
+              <div class="settings-section-header"><div class="settings-section-title">Company Profile</div><div class="settings-section-sub">This info appears on estimates and leave-behinds.</div></div>
+              <div class="settings-section-body">
+                <div class="form-row"><div class="form-group"><label class="form-label">Company Name</label><input class="form-control" id="s_companyName" placeholder="ABC Contracting LLC" oninput="saveSetting('companyName',this.value)"></div><div class="form-group"><label class="form-label">License Number</label><input class="form-control" id="s_licenseNum" placeholder="TX-123456" oninput="saveSetting('licenseNum',this.value)"></div></div>
+                <div class="form-row"><div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="s_phone" type="tel" placeholder="(555) 555-5555" oninput="saveSetting('phone',this.value)"></div><div class="form-group"><label class="form-label">Email</label><input class="form-control" id="s_email" type="email" placeholder="office@company.com" oninput="saveSetting('email',this.value)"></div></div>
+                <div class="form-row"><div class="form-group"><label class="form-label">Website</label><input class="form-control" id="s_website" placeholder="www.company.com" oninput="saveSetting('website',this.value)"></div><div class="form-group"><label class="form-label">Business Address</label><input class="form-control" id="s_bizAddr" placeholder="456 Business Dr, City TX" oninput="saveSetting('bizAddr',this.value)"></div></div>
+                <button class="btn btn-primary" onclick="saveCompanySettings()">Save Company Info</button>
+              </div>
+            </div>
+            <div class="settings-section">
+              <div class="settings-section-header"><div class="settings-section-title">Appearance</div></div>
+              <div class="settings-section-body">
+                <div class="settings-row"><div><div class="settings-row-label">Theme</div><div class="settings-row-sub">Choose your workspace color scheme</div></div><select class="form-control" style="width:200px" onchange="setTheme(this.value)" id="themeSelectD"><option value="default">Default (Navy + Teal)</option><option value="slate">Slate Professional</option><option value="midnight">Midnight Dark</option><option value="forest">Forest Green</option></select></div>
+              </div>
+            </div>
+          </div>
+          <!-- AI & API -->
+          <div class="settings-panel" id="sp-ai">
+            <div class="settings-section">
+              <div class="settings-section-header"><div class="settings-section-title">Anthropic API Key</div><div class="settings-section-sub">Required for AI photo analysis and defect detection.</div></div>
+              <div class="settings-section-body">
+                <div id="apiKeyBanner" style="padding:11px 14px;border-radius:9px;font-size:13px;font-weight:700;margin-bottom:14px;background:var(--red-bg);color:var(--red);border:1px solid #fecaca">⚠ No API key — AI features disabled</div>
+                <div class="form-group"><label class="form-label">API Key</label><input type="password" class="form-control text-mono" id="apiKeyInput" placeholder="sk-ant-api03-…" autocomplete="off"></div>
+                <div style="display:flex;gap:8px">
+                  <button class="btn btn-primary" onclick="saveApiKey()">Save Key</button>
+                  <button class="btn btn-secondary" onclick="testApiKey()">Test Connection</button>
+                  <button class="btn btn-danger" onclick="clearApiKey()">Clear</button>
+                </div>
+              </div>
+            </div>
+            <div class="settings-section">
+              <div class="settings-section-header"><div class="settings-section-title">AI Settings</div></div>
+              <div class="settings-section-body">
+                <div class="settings-row"><div><div class="settings-row-label">Auto-analyze photos</div><div class="settings-row-sub">Run AI analysis when photos are uploaded</div></div><button class="toggle" id="toggleAutoAI" onclick="this.classList.toggle('on');saveSetting('autoAI',this.classList.contains('on'))"></button></div>
+                <div class="settings-row"><div><div class="settings-row-label">Confidence threshold</div><div class="settings-row-sub">Only show defects above this confidence (85% default)</div></div><select class="form-control" style="width:120px" onchange="saveSetting('aiThresh',this.value)"><option value="0.80">80%</option><option value="0.85" selected>85%</option><option value="0.90">90%</option><option value="0.95">95%</option></select></div>
+              </div>
+            </div>
+          </div>
+          <!-- Services -->
+          <div class="settings-panel" id="sp-services">
+            <div class="settings-section">
+              <div class="settings-section-header"><div class="settings-section-title">Services Offered</div><div class="settings-section-sub">Only enabled services appear in the quote wizard.</div></div>
+              <div class="settings-section-body">
+                <div style="display:flex;gap:8px;margin-bottom:14px"><button class="btn btn-secondary btn-sm" onclick="selectAllServices(true)">Select All</button><button class="btn btn-secondary btn-sm" onclick="selectAllServices(false)">Fence Only</button></div>
+                <div id="servicesOfferedGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+              </div>
+            </div>
+          </div>
+          <!-- Pricing -->
+          <div class="settings-panel" id="sp-pricing">
+            <div class="settings-section">
+              <div class="settings-section-header"><div class="settings-section-title">Default Pricing</div><div class="settings-section-sub">Applied to all new estimates.</div></div>
+              <div class="settings-section-body">
+                <div class="form-row-3">
+                  <div class="form-group"><label class="form-label">Tax Rate (%)</label><input class="form-control" id="s_taxRate" type="number" value="8.25" step="0.01" oninput="saveSetting('taxRate',parseFloat(this.value)||8.25)"></div>
+                  <div class="form-group"><label class="form-label">Default Markup (%)</label><input class="form-control" id="s_markup" type="number" value="15" step="1" oninput="saveSetting('defaultMarkup',parseInt(this.value)||15)"></div>
+                  <div class="form-group"><label class="form-label">Deposit (%)</label><input class="form-control" id="s_deposit" type="number" value="30" step="1" oninput="saveSetting('deposit',parseInt(this.value)||30)"></div>
+                </div>
+                <div class="settings-row"><div><div class="settings-row-label">Commercial markup</div><div class="settings-row-sub">Apply 1.3× multiplier to commercial jobs</div></div><button class="toggle on" id="toggleCommMultiplier" onclick="this.classList.toggle('on')"></button></div>
+              </div>
+            </div>
+          </div>
+          <!-- Templates -->
+          <div class="settings-panel" id="sp-templates">
+            <div class="settings-section">
+              <div class="settings-section-header"><div class="settings-section-title">Email Templates</div></div>
+              <div class="settings-section-body">
+                <div class="form-group"><label class="form-label">Estimate Email Subject</label><input class="form-control" id="s_emailSubject" value="Your Estimate from {company}" oninput="saveSetting('emailSubject',this.value)"></div>
+                <div class="form-group"><label class="form-label">Estimate Email Body</label><textarea class="form-control" id="s_emailBody" style="min-height:140px" oninput="saveSetting('emailBody',this.value)">Hi {name},
+
+Thank you for the opportunity to bid your project.
+
+Estimate Total: {total}
+Deposit ({deposit}%): {depositAmount}
+
+Please reply to confirm or ask any questions.
+
+Best regards,
+{company}
+{phone}</textarea></div>
+                <button class="btn btn-primary" onclick="toast('Email template saved ✓')">Save Template</button>
+              </div>
+            </div>
+          </div>
+          <!-- Integrations -->
+          <div class="settings-panel" id="sp-integrations">
+            <div class="settings-section">
+              <div class="settings-section-header"><div class="settings-section-title">Integrations</div><div class="settings-section-sub">Connect external tools to your workspace.</div></div>
+              <div class="settings-section-body">
+                <div class="settings-row"><div><div class="settings-row-label">Google Maps</div><div class="settings-row-sub">Satellite measurement for fence, roof, and pool</div></div><span class="badge badge-customer">Connected</span></div>
+                <div class="settings-row"><div><div class="settings-row-label">Stripe Payments</div><div class="settings-row-sub">Accept deposits and collect balances online</div></div><button class="btn btn-secondary btn-sm">Connect →</button></div>
+                <div class="settings-row"><div><div class="settings-row-label">Twilio SMS</div><div class="settings-row-sub">Automated follow-up and appointment texts</div></div><button class="btn btn-secondary btn-sm">Connect →</button></div>
+                <div class="settings-row"><div><div class="settings-row-label">QuickBooks</div><div class="settings-row-sub">Sync invoices and payments automatically</div></div><button class="btn btn-secondary btn-sm">Connect →</button></div>
+              </div>
+            </div>
+          </div>
+          <!-- Data -->
+          <div class="settings-panel" id="sp-data">
+            <div class="settings-section">
+              <div class="settings-section-header"><div class="settings-section-title">Data Management</div></div>
+              <div class="settings-section-body">
+                <div class="settings-row"><div><div class="settings-row-label">Export All Quotes</div><div class="settings-row-sub">Download complete estimate history as JSON</div></div><button class="btn btn-secondary btn-sm" onclick="exportAllQuotes()">↓ Export JSON</button></div>
+                <div class="settings-row"><div><div class="settings-row-label">Export Contacts</div><div class="settings-row-sub">Download all contacts as CSV</div></div><button class="btn btn-secondary btn-sm" onclick="exportContacts()">↓ Export CSV</button></div>
+                <div class="settings-row"><div><div class="settings-row-label">Clear All Data</div><div class="settings-row-sub" style="color:var(--red)">Permanently delete all quotes, contacts, and settings</div></div><button class="btn btn-danger btn-sm" onclick="clearAllData()">⚠ Clear Data</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- end settings -->
+
+  </main><!-- end main -->
+</div><!-- end app-shell -->
+<script>
+'use strict';
+/* ═══════════════════════════════════════════════════════════
+   PROSCOPE CRM — Desktop v1.0
+   Engineer notes:
+   1. Replace saveToLS/loadFromLS with real API calls for multi-user.
+   2. GMAP_KEY: restrict to your domain in Google Cloud Console.
+   3. Anthropic key: users enter in Settings → AI & API.
+      Proxy through backend for multi-tenant production.
+   4. All state is in-memory + localStorage; wire to a DB for prod.
+   ═══════════════════════════════════════════════════════════ */
+
+const GMAP_KEY = 'AIzaSyDv7qvvjkVxLy9etCXVVWyMm8dkKsXi5uk';
+const AI_MODEL = 'claude-opus-4-20250514';
+const AI_THRESH = 0.85;
+const MAX_PHOTOS = 8;
+const LS = { QUOTES:'ps_crm_quotes_v1', CONTACTS:'ps_crm_contacts_v1', APPTS:'ps_crm_appts_v1', SETTINGS:'ps_crm_settings_v1', KEY:'ps_api_key', SERVICES:'ps_enabled_services', CANVAS:'ps_crm_canvas_v1' };
+
+// ─── UTILS ────────────────────────────────────────────────────
+const $=id=>document.getElementById(id);
+function uid(){return Math.random().toString(36).slice(2,9);}
+function money(n){return '$'+(+(+n).toFixed(0)).toLocaleString();}
+function moneyFmt(n){return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});}
+function getKey(){return(localStorage.getItem(LS.KEY)||'').trim();}
+function loadLS(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}}
+function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){console.warn(e);}}
+let _toastT=null;
+function toast(msg,dur=2800){const e=$('toast');if(!e)return;e.textContent=msg;e.classList.add('show');clearTimeout(_toastT);_toastT=setTimeout(()=>e.classList.remove('show'),dur);}
+
+// ─── SERVICE CATALOG ──────────────────────────────────────────
+const SVC_CATALOG=[
+  {id:'fence',name:'Fence, Gates & Walls',icon:'🪵',unit:'LF',rate:45,hasMap:true,materials:['Wood Privacy','Wood Picket','Horizontal Wood','Board on Board','Cedar','Pressure Treated','Chain Link','Vinyl Privacy','Wrought Iron','Ornamental Iron','Aluminum','Composite','Split Rail','Farm & Ranch'],defects:[{name:'Broken/Rotted Board',cost:280},{name:'Leaning Post',cost:320},{name:'Gate Misalignment',cost:195},{name:'Rust/Corrosion',cost:180},{name:'Missing Boards',cost:150},{name:'Post/Footing Failure',cost:420},{name:'Loose Hardware',cost:80},{name:'Storm Damage',cost:380},{name:'Rot/Decay',cost:220},{name:'Sagging Gate',cost:185}]},
+  {id:'roofing',name:'Roofing',icon:'🏠',unit:'SQ',rate:180,hasMap:true,materials:['Asphalt 3-Tab','Architectural Shingles','Metal Standing Seam','Metal R-Panel','TPO/Flat','EPDM','Cedar Shake','Slate'],defects:[{name:'Missing Shingles',cost:350},{name:'Hail Damage',cost:680},{name:'Active Leak',cost:450},{name:'Flashing Failure',cost:280},{name:'Granule Loss',cost:220},{name:'Sagging/Structural',cost:850},{name:'Ridge Cap Damage',cost:195},{name:'Fascia/Soffit Damage',cost:240}]},
+  {id:'pool',name:'Pool',icon:'🏊',unit:'SF',rate:85,hasMap:true,materials:['Plaster','Pebble Tec','Tile','Gunite','Fiberglass','Vinyl Liner'],defects:[{name:'Crack in Shell',cost:650},{name:'Plaster Delamination',cost:420},{name:'Tile Damage',cost:280},{name:'Equipment Failure',cost:850},{name:'Coping Damage',cost:220},{name:'Staining',cost:180}]},
+  {id:'deck',name:'Deck',icon:'🏗️',unit:'SF',rate:22,hasMap:true,materials:['Pressure Treated','Cedar','Composite/Trex','Ipe/Hardwood','Vinyl/PVC'],defects:[{name:'Rot/Decay',cost:220},{name:'Storm Damage',cost:380},{name:'Leaning/Bowed',cost:320},{name:'Missing Boards',cost:150},{name:'Post/Footing Failure',cost:420},{name:'Railing Failure',cost:260}]},
+  {id:'concrete',name:'Driveways & Concrete',icon:'🧱',unit:'SF',rate:8,hasMap:false,materials:['Broom Finish','Stamped Concrete','Exposed Aggregate','Asphalt','Pavers','Gravel'],defects:[{name:'Crack Repair',cost:180},{name:'Heaving/Settlement',cost:420},{name:'Spalling Surface',cost:280},{name:'Drainage Issue',cost:380},{name:'Pothole',cost:250}]},
+  {id:'landscape',name:'Landscaping',icon:'🌿',unit:'SF',rate:3.5,hasMap:false,materials:['Sod','Seeding','Mulch Beds','Rock/Gravel','Irrigation','Retaining Wall'],defects:[{name:'Irrigation Failure',cost:280},{name:'Erosion Damage',cost:420},{name:'Overgrowth',cost:150},{name:'Drainage Problem',cost:320}]},
+  {id:'windows',name:'Windows',icon:'🪟',unit:'EA',rate:450,hasMap:false,materials:['Vinyl Double Pane','Aluminum','Wood','Fiberglass','Impact Resistant'],defects:[{name:'Broken Glass',cost:320},{name:'Failed Seal/Fogging',cost:280},{name:'Frame Damage',cost:220},{name:'Water Infiltration',cost:380}]},
+  {id:'doors',name:'Doors & Garage',icon:'🚪',unit:'EA',rate:850,hasMap:false,materials:['Steel Entry','Fiberglass Entry','Wood Entry','Steel Garage Door','Wood Garage Door'],defects:[{name:'Damaged Door Panel',cost:380},{name:'Spring Failure',cost:320},{name:'Opener Malfunction',cost:280},{name:'Track Damage',cost:220}]},
+  {id:'floors',name:'Floors & Stairs',icon:'🪵',unit:'SF',rate:7,hasMap:false,materials:['Hardwood','LVP/Laminate','Ceramic/Porcelain Tile','Carpet','Epoxy Coating'],defects:[{name:'Water Damage',cost:380},{name:'Warping/Buckling',cost:280},{name:'Cracked Tile',cost:180},{name:'Subfloor Damage',cost:420}]},
+  {id:'painting',name:'Painting',icon:'🎨',unit:'SF',rate:4,hasMap:false,materials:['Interior Flat','Interior Eggshell','Interior Satin','Exterior Flat','Exterior Satin'],defects:[{name:'Peeling/Flaking',cost:180},{name:'Mold/Mildew',cost:280},{name:'Water Staining',cost:220},{name:'Cracks/Holes',cost:150}]},
+  {id:'hvac',name:'HVAC',icon:'❄️',unit:'EA',rate:2800,hasMap:false,materials:['Split System A/C','Package Unit','Mini-Split','Heat Pump','Ductwork'],defects:[{name:'Not Cooling/Heating',cost:480},{name:'Refrigerant Leak',cost:380},{name:'Compressor Failure',cost:1200},{name:'Capacitor Failure',cost:220}]},
+  {id:'plumbing',name:'Plumbing',icon:'🔧',unit:'EA',rate:350,hasMap:false,materials:['PVC/CPVC','Copper','PEX','Cast Iron','Water Heater'],defects:[{name:'Active Leak',cost:380},{name:'Pipe Corrosion',cost:520},{name:'Drain Blockage',cost:220},{name:'Water Heater Failure',cost:850}]},
+  {id:'maint',name:'Maintenance',icon:'🧹',unit:'HR',rate:95,hasMap:false,materials:['Pressure Washing','Gutter Cleaning','Window Cleaning','General Repairs'],defects:[{name:'Deferred Maintenance',cost:180},{name:'Clogged Gutters',cost:220},{name:'Surface Staining',cost:120}]},
+  {id:'moving',name:'Moving Services',icon:'📦',unit:'HR',rate:150,hasMap:false,materials:['Local Move','Long Distance','Packing Service'],defects:[{name:'Furniture Damage',cost:280},{name:'Floor/Wall Scuffs',cost:180}]}
+];
+
+// ─── STATE ────────────────────────────────────────────────────
+const S = {
+  contacts: loadLS(LS.CONTACTS, [
+    {id:'c1',first:'Sarah',last:'Townsend',phone:'(214) 555-1212',email:'sarah@townsend.com',addr:'1257 Willow Bend Dr, Plano, TX',status:'prospect',source:'Referral',propType:'Residential',notes:'Backyard fence repair needed urgently.',added:Date.now()-8640000*3},
+    {id:'c2',first:'Marcus',last:'Johnson',phone:'(972) 555-8800',email:'marcus.j@gmail.com',addr:'4812 Legacy Dr, Frisco, TX',status:'customer',source:'Google Search',propType:'Residential',notes:'Won fence job. May want concrete patio next.',added:Date.now()-8640000*15},
+    {id:'c3',first:'Legacy',last:'Retail Corp',phone:'(972) 555-3488',email:'facilities@legacyretail.com',addr:'4821 Legacy Dr, Plano, TX',status:'lead',source:'Canvassing',propType:'Commercial',notes:'Roof walkthrough scheduled.',added:Date.now()-8640000*1},
+    {id:'c4',first:'Emily',last:'Rodriguez',phone:'(469) 555-9922',email:'emily.r@gmail.com',addr:'8032 Preston Rd, Frisco, TX',status:'lead',source:'Facebook Ads',propType:'Residential',notes:'Interested in deck replacement.',added:Date.now()-8640000*7},
+    {id:'c5',first:'Tom',last:'Miller',phone:'(214) 555-7700',email:'tmiller@icloud.com',addr:'321 Oak Creek Ln, Allen, TX',status:'customer',source:'Referral',propType:'Residential',notes:'Completed roof job. Very happy.',added:Date.now()-8640000*30},
+  ]),
+  quotes: loadLS(LS.QUOTES, [
+    {id:'q1',contactId:'c2',name:'Marcus Johnson',services:'Fence',total:6800,status:'won',date:Date.now()-8640000*12,propType:'Residential',breakdown:{base:5800,issues:600,markup:870,tax:569}},
+    {id:'q2',contactId:'c1',name:'Sarah Townsend',services:'Fence',total:3200,status:'sent',date:Date.now()-8640000*2,propType:'Residential',breakdown:{base:2600,issues:320,markup:435,tax:268}},
+    {id:'q3',contactId:'c3',name:'Legacy Retail Corp',services:'Roofing',total:18500,status:'pending',date:Date.now()-8640000*1,propType:'Commercial',breakdown:{base:14200,issues:1800,markup:2400,tax:1482}},
+    {id:'q4',contactId:'c4',name:'Emily Rodriguez',services:'Deck',total:9400,status:'sent',date:Date.now()-8640000*5,propType:'Residential',breakdown:{base:7800,issues:500,markup:1239,tax:765}},
+    {id:'q5',contactId:'c5',name:'Tom Miller',services:'Roofing',total:14200,status:'won',date:Date.now()-8640000*28,propType:'Residential',breakdown:{base:11000,issues:1400,markup:1860,tax:1148}},
+    {id:'q6',contactId:null,name:'David Chen',services:'Concrete',total:5400,status:'lost',date:Date.now()-8640000*20,propType:'Residential',breakdown:{base:4500,issues:300,markup:720,tax:445}},
+  ]),
+  appointments: loadLS(LS.APPTS, [
+    {id:'a1',name:'Townsend Fence Repair',customerName:'Sarah Townsend',phone:'(214) 555-1212',addr:'1257 Willow Bend Dr, Plano, TX',date:new Date().toISOString().slice(0,10),time:'09:00',svc:'fence',status:'confirmed',notes:'Backyard gate leaning.'},
+    {id:'a2',name:'Legacy Retail Roof Walkthrough',customerName:'Legacy Retail Corp',phone:'(972) 555-3488',addr:'4821 Legacy Dr, Plano, TX',date:new Date().toISOString().slice(0,10),time:'13:30',svc:'roofing',status:'pending',notes:'Commercial walkthrough — bring drone if available.'},
+    {id:'a3',name:'Miller Deck Estimate',customerName:'Emily Rodriguez',phone:'(469) 555-9922',addr:'8032 Preston Rd, Frisco, TX',date:new Date(Date.now()+86400000).toISOString().slice(0,10),time:'10:00',svc:'deck',status:'confirmed',notes:'Full deck replacement quote.'},
+  ]),
+  settings: loadLS(LS.SETTINGS, {companyName:'',licenseNum:'',phone:'',email:'',website:'',bizAddr:'',taxRate:8.25,deposit:30,defaultMarkup:15}),
+  canvas: loadLS(LS.CANVAS, {sessionName:'Neighborhood Run',quotes:[]}),
+  canvasCurrentPhotos:[],
+  // Quote wizard state
+  qwiz: { step:0, contactId:null, selSvcIds:[], svcData:{}, propType:'Residential', markupPct:15, customLabor:[] },
+  // Filters
+  leadFilter:'all', leadSource:'', quoteFilter:'all',
+  // Calendar
+  calYear: new Date().getFullYear(), calMonth: new Date().getMonth(),
+  // Map
+  mapGoogle:null, mapDrawMgr:null, mapPolylines:[], mapTotalFt:0, mapActiveSvcId:null,
+  // Detail panel
+  detailType:null, detailId:null,
+};
+
+function getEnabledSvcIds(){const s=localStorage.getItem(LS.SERVICES);if(!s)return SVC_CATALOG.map(x=>x.id);const ids=s.split(',').map(x=>x.trim()).filter(Boolean);return ids.length?ids:SVC_CATALOG.map(x=>x.id);}
+function saveEnabledSvcIds(ids){localStorage.setItem(LS.SERVICES,ids.join(','));}
+
+// ─── NAVIGATION ───────────────────────────────────────────────
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const el=$(`view-${id}`);if(el)el.classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+  if(id==='dashboard')renderDashboard();
+  if(id==='leads')renderLeadsTable();
+  if(id==='pipeline')renderPipeline();
+  if(id==='estimates')renderEstimatesTable();
+  if(id==='schedule')renderCalendar();
+  if(id==='canvas')renderCanvasView();
+  if(id==='settings')loadSettingsUI();
+}
+function showSettingsPanel(id,el){
+  document.querySelectorAll('.settings-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.settings-nav-item').forEach(b=>b.classList.remove('active'));
+  $(`sp-${id}`)?.classList.add('active'); el?.classList.add('active');
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────
+function renderDashboard(){
+  const now=new Date();
+  const hour=now.getHours();
+  const greet=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+  const el=$('dashGreeting');if(el)el.textContent=`${greet} — here's your business at a glance.`;
+  const rev=S.quotes.filter(q=>q.status==='won').reduce((a,b)=>a+b.total,0);
+  const pipeline=S.quotes.filter(q=>['sent','pending'].includes(q.status)).reduce((a,b)=>a+b.total,0);
+  const pipeCount=S.quotes.filter(q=>['sent','pending'].includes(q.status)).length;
+  const sent=S.quotes.filter(q=>['sent','won'].includes(q.status)).length;
+  const won=S.quotes.filter(q=>q.status==='won').length;
+  const closeRatio=sent?Math.round(won/sent*100):0;
+  const avg=S.quotes.length?Math.round(rev/Math.max(won,1)):0;
+  const set=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
+  set('kpiRevenue',moneyFmt(rev)); set('kpiPipeline',moneyFmt(pipeline));
+  set('kpiPipelineCount',pipeCount); set('kpiClose',closeRatio+'%');
+  set('kpiAvg',moneyFmt(avg));
+  renderPipelineChart();
+  renderActivityFeed();
+  renderDashQuotes();
+  renderDashSchedule();
+  updateSidebarCounts();
+}
+function renderPipelineChart(){
+  const el=$('dashPipelineChart');if(!el)return;
+  const stages=[
+    {label:'New Lead',status:'lead',color:'#2563EB'},
+    {label:'Quoted',status:'sent',color:'#7C3AED'},
+    {label:'Proposal',status:'pending',color:'#D97706'},
+    {label:'Won',status:'won',color:'#16A34A'},
+    {label:'Lost',status:'lost',color:'#94A3B8'},
+  ];
+  const counts=stages.map(st=>S.quotes.filter(q=>q.status===st.status||q.status==='sent'&&st.status==='sent').length);
+  const maxC=Math.max(...counts,1);
+  el.innerHTML=stages.map((st,i)=>{
+    const cnt=S.quotes.filter(q=>q.status===st.status).length;
+    const val=S.quotes.filter(q=>q.status===st.status).reduce((a,b)=>a+b.total,0);
+    const pct=Math.round(cnt/maxC*100)||2;
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:12px;font-weight:700;color:var(--text2)">${st.label}</span>
+        <span style="font-size:12px;font-weight:700;color:var(--text3)">${cnt} · ${moneyFmt(val)}</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%;background:${st.color}"></div></div>
+    </div>`;
+  }).join('');
+}
+function renderActivityFeed(){
+  const feed=$('activityFeed');if(!feed)return;
+  const activities=[
+    ...S.quotes.map(q=>({type:'quote',icon:'📋',iconBg:'#EFF6FF',text:`<strong>${q.name}</strong> — estimate created`,sub:money(q.total),time:q.date})),
+    ...S.contacts.map(c=>({type:'contact',icon:'👤',iconBg:'#F0FDF4',text:`<strong>${c.first} ${c.last}</strong> added as ${c.status}`,sub:c.source,time:c.added})),
+    ...S.appointments.map(a=>({type:'appt',icon:'📅',iconBg:'#FFFBEB',text:`<strong>${a.customerName}</strong> — appointment scheduled`,sub:`${a.date} at ${a.time}`,time:new Date(`${a.date}T${a.time}`).getTime()}))
+  ].sort((a,b)=>b.time-a.time).slice(0,8);
+  if(!activities.length){feed.innerHTML='<div class="text-muted">No activity yet.</div>';return;}
+  feed.innerHTML=activities.map(a=>`<div class="activity-item">
+    <div class="activity-icon" style="background:${a.iconBg}">${a.icon}</div>
+    <div><div class="activity-text">${a.text} <span style="color:var(--teal);font-weight:700">${a.sub||''}</span></div>
+    <div class="activity-time">${formatRelTime(a.time)}</div></div>
+  </div>`).join('');
+}
+function renderDashQuotes(){
+  const el=$('dashQuoteList');if(!el)return;
+  const recent=S.quotes.slice(0,5);
+  if(!recent.length){el.innerHTML='<div style="padding:16px 20px" class="text-muted">No estimates yet.</div>';return;}
+  el.innerHTML=recent.map(q=>`<div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--border2);cursor:pointer" onclick="openQuoteDetail('${q.id}')" class="row-hover">
+    <div style="flex:1;min-width:0"><div class="col-name">${q.name}</div><div class="col-sub">${q.services}</div></div>
+    <div style="text-align:right"><div class="money" style="font-size:14px">${moneyFmt(q.total)}</div><div style="margin-top:4px"><span class="badge badge-${q.status}">${q.status}</span></div></div>
+  </div>`).join('');
+}
+function renderDashSchedule(){
+  const el=$('dashScheduleList');if(!el)return;
+  const today=new Date().toISOString().slice(0,10);
+  const todayAppts=S.appointments.filter(a=>a.date===today);
+  if(!todayAppts.length){el.innerHTML='<div style="padding:16px 20px" class="text-muted">No appointments today.</div>';return;}
+  el.innerHTML=todayAppts.map(a=>`<div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--border2)">
+    <div style="flex-shrink:0;text-align:center;width:46px"><div style="font-family:var(--font-display);font-size:15px;font-weight:800;color:var(--teal)">${fmtTime(a.time)}</div></div>
+    <div style="flex:1;min-width:0"><div class="col-name">${a.customerName}</div><div class="col-sub">${a.addr}</div></div>
+    <span class="badge badge-${a.status}">${a.status.replace('_',' ')}</span>
+  </div>`).join('');
+}
+function updateSidebarCounts(){
+  const lc=$('sbLeadCount');if(lc)lc.textContent=S.contacts.filter(c=>c.status==='lead').length;
+  const qc=$('sbQuoteCount');if(qc)qc.textContent=S.quotes.filter(q=>['sent','pending'].includes(q.status)).length;
+}
+function formatRelTime(ts){
+  const diff=(Date.now()-ts)/1000;
+  if(diff<60)return 'just now';
+  if(diff<3600)return Math.round(diff/60)+'m ago';
+  if(diff<86400)return Math.round(diff/3600)+'h ago';
+  return Math.round(diff/86400)+'d ago';
+}
+function fmtTime(t){if(!t)return '';const[h,m]=t.split(':');const H=+h;return `${H%12||12}:${m} ${H<12?'AM':'PM'}`;}
+
+// ─── LEADS / CRM ──────────────────────────────────────────────
+let _leadFilter='all', _leadSource='';
+function setLeadFilter(f,el){
+  _leadFilter=f;
+  document.querySelectorAll('#leadFilterTabs .filter-tab').forEach(b=>b.classList.remove('active'));
+  el?.classList.add('active');
+  renderLeadsTable();
+}
+function setLeadSource(v){_leadSource=v;renderLeadsTable();}
+function renderLeadsTable(){
+  const tbody=$('leadsTableBody'); const empty=$('leadsEmpty'); if(!tbody)return;
+  const q=($('leadSearchInput')?.value||'').toLowerCase();
+  let contacts=S.contacts.filter(c=>{
+    if(_leadFilter!=='all'&&c.status!==_leadFilter)return false;
+    if(_leadSource&&c.source!==_leadSource)return false;
+    if(q&&!`${c.first} ${c.last} ${c.addr} ${c.phone} ${c.email}`.toLowerCase().includes(q))return false;
+    return true;
+  });
+  if(empty)empty.classList.toggle('hidden',contacts.length>0);
+  if(!contacts.length){tbody.innerHTML='';return;}
+  const relQuote=(cid)=>S.quotes.filter(q=>q.contactId===cid).sort((a,b)=>b.date-a.date)[0]||null;
+  tbody.innerHTML=contacts.map(c=>{
+    const lq=relQuote(c.id);
+    const svcs=[...new Set(S.quotes.filter(q=>q.contactId===c.id).map(q=>q.services))].join(', ')||'—';
+    return `<tr class="row-hover" onclick="openContactDetail('${c.id}')">
+      <td onclick="event.stopPropagation()"><input type="checkbox" class="lead-check" value="${c.id}"></td>
+      <td><div class="col-name">${c.first} ${c.last}</div><div class="col-sub">${c.phone||''} · ${c.addr||''}</div></td>
+      <td><span class="badge badge-${c.status}">${c.status}</span></td>
+      <td class="col-meta">${c.source||'—'}</td>
+      <td class="col-meta">${svcs}</td>
+      <td class="col-meta">${lq?money(lq.total)+' · '+lq.status:'—'}</td>
+      <td class="col-meta">${new Date(c.added).toLocaleDateString()}</td>
+      <td onclick="event.stopPropagation()" style="display:flex;gap:6px;padding:13px 16px">
+        <button class="btn btn-secondary btn-sm" onclick="openQuoteModal('${c.id}')">Quote</button>
+        <button class="btn btn-icon" onclick="openContactModal('${c.id}')" title="Edit">✏</button>
+        <button class="btn btn-icon" style="color:var(--red);border-color:#fecaca" onclick="deleteContact('${c.id}')" title="Delete">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function toggleSelectAll(cb){document.querySelectorAll('.lead-check').forEach(c=>c.checked=cb.checked);}
+
+// Contact Detail Panel
+function openContactDetail(id){
+  const c=S.contacts.find(x=>x.id===id);if(!c)return;
+  S.detailType='contact';S.detailId=id;
+  const quotes=S.quotes.filter(q=>q.contactId===id);
+  const totalSpend=quotes.filter(q=>q.status==='won').reduce((a,b)=>a+b.total,0);
+  $('detailHeader').innerHTML=`
+    <div class="detail-panel-avatar">${c.first[0]}${c.last[0]}</div>
+    <div style="flex:1"><div class="detail-panel-name">${c.first} ${c.last}</div><div class="detail-panel-sub">${c.addr||'No address'}</div><div style="margin-top:6px"><span class="badge badge-${c.status}">${c.status}</span></div></div>
+    <button class="detail-close" onclick="closeDetail()">✕</button>`;
+  $('detailBody').innerHTML=`
+    <div class="detail-section">
+      <div class="detail-section-title">Contact Info</div>
+      <div class="detail-row"><div class="detail-row-label">Phone</div><div class="detail-row-value"><a href="tel:${c.phone}" style="color:var(--teal)">${c.phone||'—'}</a></div></div>
+      <div class="detail-row"><div class="detail-row-label">Email</div><div class="detail-row-value"><a href="mailto:${c.email}" style="color:var(--teal)">${c.email||'—'}</a></div></div>
+      <div class="detail-row"><div class="detail-row-label">Source</div><div class="detail-row-value">${c.source||'—'}</div></div>
+      <div class="detail-row"><div class="detail-row-label">Property Type</div><div class="detail-row-value">${c.propType||'Residential'}</div></div>
+      <div class="detail-row"><div class="detail-row-label">Total Spend</div><div class="detail-row-value money" style="color:var(--green)">${moneyFmt(totalSpend)}</div></div>
+    </div>
+    ${c.notes?`<div class="detail-section"><div class="detail-section-title">Notes</div><div style="font-size:13px;color:var(--text2);line-height:1.6">${c.notes}</div></div>`:''}
+    <div class="detail-section">
+      <div class="detail-section-title">Estimates (${quotes.length})</div>
+      ${quotes.length?quotes.map(q=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--border2)"><div><div style="font-size:13px;font-weight:700">${q.services}</div><div style="font-size:11px;color:var(--text3)">${new Date(q.date).toLocaleDateString()}</div></div><div style="text-align:right"><div class="money" style="font-size:13px">${moneyFmt(q.total)}</div><span class="badge badge-${q.status}" style="margin-top:4px">${q.status}</span></div></div>`).join(''):'<div class="text-muted">No estimates yet.</div>'}
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Appointments</div>
+      ${S.appointments.filter(a=>a.customerName===`${c.first} ${c.last}`).map(a=>`<div style="font-size:13px;padding:7px 0;border-top:1px solid var(--border2)"><strong>${a.date}</strong> at ${fmtTime(a.time)} — ${a.svc} <span class="badge badge-${a.status}" style="font-size:10px">${a.status}</span></div>`).join('')||'<div class="text-muted">No appointments.</div>'}
+    </div>`;
+  $('detailFooter').innerHTML=`
+    <button class="btn btn-secondary" onclick="openContactModal('${id}')">✏ Edit</button>
+    <button class="btn btn-primary" style="flex:1" onclick="openQuoteModal('${id}');closeDetail()">📋 New Estimate</button>
+    <button class="btn btn-ghost" onclick="window.location.href='tel:${c.phone}'">📞 Call</button>`;
+  $('detailOverlay').classList.add('show');
+  $('detailPanel').classList.add('show');
+}
+function closeDetail(){$('detailOverlay').classList.remove('show');$('detailPanel').classList.remove('show');}
+function openQuoteDetail(id){
+  const q=S.quotes.find(x=>x.id===id);if(!q)return;
+  const dep=(S.settings.deposit||30)/100;
+  $('detailHeader').innerHTML=`
+    <div class="detail-panel-avatar" style="background:linear-gradient(135deg,var(--teal),var(--blue))">📋</div>
+    <div style="flex:1"><div class="detail-panel-name">${q.name}</div><div class="detail-panel-sub">${q.services} · ${new Date(q.date).toLocaleDateString()}</div><div style="margin-top:6px"><span class="badge badge-${q.status}">${q.status}</span></div></div>
+    <button class="detail-close" onclick="closeDetail()">✕</button>`;
+  $('detailBody').innerHTML=`
+    <div class="detail-section">
+      <div class="detail-section-title">Quote Breakdown</div>
+      <div class="detail-row"><div class="detail-row-label">Base Scope</div><div class="detail-row-value money">${moneyFmt(q.breakdown?.base||0)}</div></div>
+      <div class="detail-row"><div class="detail-row-label">Repairs</div><div class="detail-row-value money">${moneyFmt(q.breakdown?.issues||0)}</div></div>
+      <div class="detail-row"><div class="detail-row-label">Markup</div><div class="detail-row-value money">${moneyFmt(q.breakdown?.markup||0)}</div></div>
+      <div class="detail-row"><div class="detail-row-label">Tax</div><div class="detail-row-value money">${moneyFmt(q.breakdown?.tax||0)}</div></div>
+      <div style="background:var(--navy);border-radius:10px;padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span style="color:rgba(255,255,255,.6);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em">Grand Total</span><span class="money" style="font-family:var(--font-display);font-size:26px;font-weight:900;color:#fff">${moneyFmt(q.total)}</span></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Change Status</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        ${['sent','won','pending','lost'].map(s=>`<button class="btn ${q.status===s?'btn-primary':'btn-secondary'} btn-sm" onclick="updateQuoteStatus('${q.id}','${s}');closeDetail();renderEstimatesTable();renderDashboard()">${s.charAt(0).toUpperCase()+s.slice(1)}</button>`).join('')}
+      </div>
+    </div>`;
+  $('detailFooter').innerHTML=`
+    <button class="btn btn-secondary" onclick="exportSingleQuote('${id}')">📄 Export PDF</button>
+    <button class="btn btn-primary btn-sm" onclick="sendQuoteEmail('${id}');closeDetail()">📧 Email Quote</button>
+    <button class="btn btn-danger" onclick="if(confirm('Delete this quote?')){deleteQuote('${id}');closeDetail();}">🗑</button>`;
+  $('detailOverlay').classList.add('show');
+  $('detailPanel').classList.add('show');
+}
+
+// ─── CONTACT MODAL ────────────────────────────────────────────
+let _editContactId=null;
+function openContactModal(id=null){
+  _editContactId=id;
+  const c=id?S.contacts.find(x=>x.id===id):null;
+  $('contactModalTitle').textContent=id?'Edit Contact':'Add Contact';
+  ['cf_first','cf_last','cf_phone','cf_email','cf_addr','cf_notes'].forEach(fid=>{const key=fid.replace('cf_','');const el=$(fid);if(el)el.value=c?c[key]||'':''});
+  if($('cf_status'))$('cf_status').value=c?.status||'lead';
+  if($('cf_source'))$('cf_source').value=c?.source||'Google Search';
+  if($('cf_proptype'))$('cf_proptype').value=c?.propType||'Residential';
+  $('contactModalOv').classList.add('show');
+}
+function closeContactModal(){$('contactModalOv').classList.remove('show');_editContactId=null;}
+function saveContact(){
+  const first=$('cf_first').value.trim(), last=$('cf_last').value.trim();
+  if(!first&&!last){toast('Enter at least a name');return;}
+  const contact={
+    id:_editContactId||uid(),first,last,
+    phone:$('cf_phone').value.trim(),email:$('cf_email').value.trim(),
+    addr:$('cf_addr').value.trim(),status:$('cf_status').value,
+    source:$('cf_source').value,propType:$('cf_proptype').value,
+    notes:$('cf_notes').value.trim(),added:Date.now()
+  };
+  if(_editContactId){const i=S.contacts.findIndex(x=>x.id===_editContactId);if(i>=0){S.contacts[i]={...S.contacts[i],...contact,added:S.contacts[i].added};}}
+  else S.contacts.unshift(contact);
+  saveLS(LS.CONTACTS,S.contacts);
+  closeContactModal();renderLeadsTable();renderDashboard();
+  toast((_editContactId?'Contact updated':'Contact added')+' ✓');
+}
+function deleteContact(id){
+  if(!confirm('Delete this contact?'))return;
+  S.contacts=S.contacts.filter(x=>x.id!==id);
+  saveLS(LS.CONTACTS,S.contacts);renderLeadsTable();renderDashboard();toast('Contact deleted');
+}
+function exportContacts(){
+  const rows=[['Name','Phone','Email','Address','Status','Source','Added'],...S.contacts.map(c=>[`${c.first} ${c.last}`,c.phone,c.email,c.addr,c.status,c.source,new Date(c.added).toLocaleDateString()])];
+  const csv=rows.map(r=>r.map(v=>`"${(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='ProScope-Contacts.csv';a.click();URL.revokeObjectURL(url);
+  toast('Contacts exported ✓');
+}
+
+// ─── PIPELINE KANBAN ──────────────────────────────────────────
+function renderPipeline(){
+  const board=$('pipelineBoard');if(!board)return;
+  const stages=[
+    {id:'lead',label:'New Lead',cls:'col-new',color:'#2563EB'},
+    {id:'sent',label:'Quoted',cls:'col-quoted',color:'#7C3AED'},
+    {id:'pending',label:'Proposal Sent',cls:'col-sent',color:'#D97706'},
+    {id:'won',label:'Won',cls:'col-won',color:'#16A34A'},
+    {id:'lost',label:'Lost',cls:'col-lost',color:'#94A3B8'},
+  ];
+  const total=S.quotes.filter(q=>['sent','pending'].includes(q.status)).reduce((a,b)=>a+b.total,0);
+  const pt=$('pipelineTotal');if(pt)pt.textContent=moneyFmt(total)+' pipeline';
+  board.innerHTML=stages.map(st=>{
+    const cards=S.quotes.filter(q=>q.status===st.id);
+    const stageTotal=cards.reduce((a,b)=>a+b.total,0);
+    return `<div class="pipeline-col">
+      <div class="pipeline-col-header ${st.cls}">
+        <span class="pipeline-col-name" style="color:${st.color}">${st.label}</span>
+        <div style="text-align:right">
+          <span class="pipeline-col-count">${cards.length}</span>
+          ${cards.length?`<div style="font-size:10px;font-weight:700;margin-top:2px;color:${st.color}">${moneyFmt(stageTotal)}</div>`:''}
+        </div>
+      </div>
+      <div class="pipeline-body" id="pcol-${st.id}" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="dropCard(event,'${st.id}')">
+        ${cards.length?cards.map(q=>`<div class="pipeline-card" draggable="true" ondragstart="dragStart(event,'${q.id}')" onclick="openQuoteDetail('${q.id}')">
+          <div class="pipeline-card-name">${q.name}</div>
+          <div class="pipeline-card-footer">
+            <span class="pipeline-card-value">${moneyFmt(q.total)}</span>
+            <span class="pipeline-card-svc">${q.services}</span>
+          </div>
+        </div>`).join(''):`<div style="padding:14px;font-size:12px;color:var(--text3);text-align:center">No quotes</div>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+let _dragId=null;
+function dragStart(e,id){_dragId=id;e.currentTarget.classList.add('dragging');}
+function dropCard(e,newStatus){
+  e.preventDefault();
+  document.querySelectorAll('.pipeline-body').forEach(b=>b.classList.remove('drag-over'));
+  document.querySelectorAll('.pipeline-card').forEach(c=>c.classList.remove('dragging'));
+  if(!_dragId)return;
+  updateQuoteStatus(_dragId,newStatus);
+  renderPipeline();renderDashboard();_dragId=null;
+}
+
+// ─── ESTIMATES TABLE ──────────────────────────────────────────
+let _quoteFilter='all';
+function setQuoteFilter(f,el){
+  _quoteFilter=f;
+  document.querySelectorAll('#view-estimates .filter-tab').forEach(b=>b.classList.remove('active'));
+  el?.classList.add('active');
+  renderEstimatesTable();
+}
+function renderEstimatesTable(){
+  const tbody=$('estimatesTableBody');const empty=$('estimatesEmpty');if(!tbody)return;
+  const q=($('quoteSearchInput')?.value||'').toLowerCase();
+  let quotes=S.quotes.filter(x=>{
+    if(_quoteFilter!=='all'&&x.status!==_quoteFilter)return false;
+    if(q&&!`${x.name} ${x.services}`.toLowerCase().includes(q))return false;
+    return true;
+  });
+  if(empty)empty.classList.toggle('hidden',quotes.length>0);
+  const total=quotes.reduce((a,b)=>a+b.total,0);
+  const tl=$('estimatesTotalLabel');if(tl)tl.textContent=quotes.length?`${quotes.length} quotes · ${moneyFmt(total)}`:'';
+  if(!quotes.length){tbody.innerHTML='';return;}
+  const dep=(S.settings.deposit||30)/100;
+  tbody.innerHTML=quotes.map(q=>`<tr class="row-hover" onclick="openQuoteDetail('${q.id}')">
+    <td><div class="col-name">${q.name}</div><div class="col-sub">${q.propType||'Residential'}</div></td>
+    <td class="col-meta">${q.services}</td>
+    <td><span class="badge badge-${q.status}">${q.status}</span></td>
+    <td><span class="money">${moneyFmt(q.total)}</span></td>
+    <td class="col-meta">${moneyFmt(q.total*dep)}</td>
+    <td class="col-meta">${new Date(q.date).toLocaleDateString()}</td>
+    <td onclick="event.stopPropagation()" style="display:flex;gap:6px;padding:13px 16px">
+      <button class="btn btn-secondary btn-sm" onclick="sendQuoteEmail('${q.id}')">📧 Email</button>
+      <button class="btn btn-secondary btn-sm" onclick="exportSingleQuote('${q.id}')">📄 PDF</button>
+      <button class="btn btn-icon" style="color:var(--red);border-color:#fecaca" onclick="if(confirm('Delete?')){deleteQuote('${q.id}')}">🗑</button>
+    </td>
+  </tr>`).join('');
+}
+function updateQuoteStatus(id,status){
+  const q=S.quotes.find(x=>x.id===id);if(!q)return;
+  q.status=status;saveLS(LS.QUOTES,S.quotes);renderEstimatesTable();renderDashboard();updateSidebarCounts();
+}
+function deleteQuote(id){
+  S.quotes=S.quotes.filter(x=>x.id!==id);saveLS(LS.QUOTES,S.quotes);
+  renderEstimatesTable();renderDashboard();updateSidebarCounts();toast('Quote deleted');
+}
+function sendQuoteEmail(id){
+  const q=S.quotes.find(x=>x.id===id);if(!q)return;
+  const c=S.contacts.find(x=>x.id===q.contactId);
+  const email=c?.email||'';const name=c?`${c.first} ${c.last}`:q.name;
+  const co=S.settings.companyName||'Your Company';
+  const dep=(S.settings.deposit||30);
+  const subj=encodeURIComponent(`Your Estimate from ${co}`);
+  const body=encodeURIComponent(`Hi ${name},\n\nThank you for the opportunity to bid your project.\n\nEstimate Total: ${moneyFmt(q.total)}\nDeposit (${dep}%): ${moneyFmt(q.total*dep/100)}\n\nPlease reply to confirm.\n\nBest,\n${co}\n${S.settings.phone||''}`);
+  window.location.href=`mailto:${email}?subject=${subj}&body=${body}`;
+}
+function exportSingleQuote(id){
+  const q=S.quotes.find(x=>x.id===id);if(!q)return;
+  const co=S.settings.companyName||'Your Company';
+  const dep=(S.settings.deposit||30)/100;
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Estimate — ${q.name}</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Georgia,serif;max-width:800px;margin:40px auto;padding:0 32px;color:#1e293b}.hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0C1A2E;padding-bottom:20px;margin-bottom:28px}.co{font-family:sans-serif;font-size:28px;font-weight:800;color:#0C1A2E}.meta{font-size:13px;color:#64748b;margin-top:4px}table{width:100%;border-collapse:collapse;margin:16px 0}th{background:#0C1A2E;color:#fff;padding:10px 14px;text-align:left;font-size:12px;font-family:sans-serif}td{padding:10px 14px;border-bottom:1px solid #e2e8f0;font-size:14px}.total-row{font-weight:700;background:#f8fafc}.grand-row{background:#0C1A2E;color:#fff}.grand-row td{font-size:18px;font-weight:800}.section{margin-top:24px}.section h3{font-size:13px;color:#0C1A2E;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:10px;font-family:sans-serif}ul{font-size:13px;color:#475569;line-height:1.8}.foot{margin-top:28px;font-size:11px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:12px}@media print{body{margin:20px}}</style></head><body>
+<div class="hdr"><div><div class="co">${co}</div><div class="meta">${S.settings.licenseNum?'Lic: '+S.settings.licenseNum+' · ':''} ${S.settings.phone||''}</div><div class="meta">${S.settings.email||''}</div></div><div style="text-align:right"><div style="font-size:20px;font-weight:700;font-family:sans-serif">${q.name}</div><div class="meta">Estimate Date: ${new Date(q.date).toLocaleDateString()}</div><div style="margin-top:8px"><span style="display:inline-block;padding:5px 12px;background:#f1f5f9;border-radius:999px;font-size:12px;font-family:sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.07em">${q.propType||'Residential'}</span></div></div></div>
+<table><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>
+<tr><td>Base Scope — ${q.services}</td><td>${moneyFmt(q.breakdown?.base||0)}</td></tr>
+${q.breakdown?.issues?`<tr><td>Repairs & Defects</td><td>${moneyFmt(q.breakdown.issues)}</td></tr>`:''}
+<tr class="total-row"><td>Markup</td><td>${moneyFmt(q.breakdown?.markup||0)}</td></tr>
+<tr class="total-row"><td>Tax (${S.settings.taxRate||8.25}%)</td><td>${moneyFmt(q.breakdown?.tax||0)}</td></tr>
+<tr class="grand-row"><td>GRAND TOTAL</td><td>${moneyFmt(q.total)}</td></tr>
+</tbody></table>
+<table><thead><tr><th>Payment Schedule</th><th>Amount</th></tr></thead><tbody>
+<tr><td>Deposit (${S.settings.deposit||30}%) — Due at signing</td><td>${moneyFmt(q.total*dep)}</td></tr>
+<tr><td>Balance — Due on completion</td><td>${moneyFmt(q.total*(1-dep))}</td></tr>
+</tbody></table>
+<div class="foot">This estimate is valid for 30 days. All work performed per local code and manufacturer specifications. Prices subject to change after expiration date. ${co} is licensed and insured.</div>
+<script>window.print();<\/script></body></html>`;
+  const blob=new Blob([html],{type:'text/html'});const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`Estimate-${q.name.replace(/\s+/g,'-')}.html`;a.click();URL.revokeObjectURL(url);
+  toast('Estimate exported — open file to print as PDF');
+}
+
+// ─── QUOTE WIZARD ─────────────────────────────────────────────
+let _quoteWizStep=0;
+const QW={step:0,contactId:null,selSvcIds:[],svcData:{},propType:'Residential',markupPct:15,photos:[],defects:[],aiPending:[]};
+function openQuoteModal(contactId=null){
+  QW.step=0;QW.contactId=contactId;QW.selSvcIds=[];QW.svcData={};QW.propType='Residential';QW.markupPct=15;QW.photos=[];QW.defects=[];QW.aiPending=[];
+  $('quoteModalOv').classList.add('show');
+  renderQuoteWizStep(0);
+}
+function closeQuoteModal(){$('quoteModalOv').classList.remove('show');}
+function gotoQuoteStep(n){if(n>QW.step)return;renderQuoteWizStep(n);}
+function quoteWizNext(){
+  if(QW.step===0){if(!QW.selSvcIds.length){toast('Select at least one service');return;}QW.step=1;}
+  else if(QW.step===1)QW.step=2;
+  else if(QW.step===2)QW.step=3;
+  else if(QW.step===3){saveQuoteFromWiz();return;}
+  renderQuoteWizStep(QW.step);
+}
+function quoteWizPrev(){if(QW.step>0)QW.step--;renderQuoteWizStep(QW.step);}
+function renderQuoteWizStep(n){
+  QW.step=n;
+  document.querySelectorAll('.wiz-step').forEach((el,i)=>{el.classList.toggle('active',i===n);el.classList.toggle('done',i<n);});
+  const sub=$('quoteWizSub');if(sub)sub.textContent=`Step ${n+1} of 4 — ${['Customer & Services','Scope Setup','Photos & AI','Review & Send'][n]}`;
+  const backBtn=$('quoteBackBtn');const nextBtn=$('quoteNextBtn');
+  if(backBtn)backBtn.style.display=n>0?'':'none';
+  if(nextBtn)nextBtn.textContent=n===3?'💾 Save & Create →':'Next →';
+  const body=$('quoteWizBody');if(!body)return;
+  if(n===0)body.innerHTML=renderWizStep0();
+  else if(n===1)body.innerHTML=renderWizStep1();
+  else if(n===2)body.innerHTML=renderWizStep2();
+  else if(n===3)body.innerHTML=renderWizStep3();
+  if(n===0){
+    const c=QW.contactId?S.contacts.find(x=>x.id===QW.contactId):null;
+    if(c){const fn=$('wf_name');if(fn)fn.value=`${c.first} ${c.last}`;const fp=$('wf_phone');if(fp)fp.value=c.phone||'';const fe=$('wf_email');if(fe)fe.value=c.email||'';const fa=$('wf_addr');if(fa)fa.value=c.addr||'';}
+    renderWizSvcGrid();
+  }
+}
+function renderWizStep0(){
+  const enabled=new Set(getEnabledSvcIds());
+  const svcs=SVC_CATALOG.filter(s=>enabled.has(s.id));
+  return `<div class="form-row"><div class="form-group"><label class="form-label">Customer Name</label><input class="form-control" id="wf_name" placeholder="Jane Smith"></div><div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="wf_phone" type="tel"></div></div>
+  <div class="form-row"><div class="form-group"><label class="form-label">Email</label><input class="form-control" id="wf_email" type="email"></div><div class="form-group"><label class="form-label">Property Address</label><input class="form-control" id="wf_addr" placeholder="123 Main St, City TX"></div></div>
+  <div class="form-row"><div class="form-group"><label class="form-label">Property Type</label><div style="display:flex;gap:8px">
+    <button class="btn ${QW.propType==='Residential'?'btn-navy':'btn-secondary'}" onclick="QW.propType='Residential';renderQuoteWizStep(0)">Residential</button>
+    <button class="btn ${QW.propType==='Commercial'?'btn-navy':'btn-secondary'}" onclick="QW.propType='Commercial';renderQuoteWizStep(0)">Commercial</button>
+  </div></div><div class="form-group"><label class="form-label">Job Notes</label><input class="form-control" id="wf_notes" placeholder="Urgency, scope, access notes…"></div></div>
+  <div class="divider"></div>
+  <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:12px">Select Services</div>
+  <div class="svc-grid" id="wizSvcGrid">${svcs.map(s=>`<div class="svc-tile${QW.selSvcIds.includes(s.id)?' on':''}" onclick="toggleWizSvc('${s.id}')"><div class="svc-tile-icon">${s.icon}</div><div class="svc-tile-name">${s.name.split(',')[0]}</div><div class="svc-tile-rate">${money(s.rate)} / ${s.unit}</div><div class="svc-tile-check">✓</div></div>`).join('')}</div>`;
+}
+function renderWizSvcGrid(){
+  const g=$('wizSvcGrid');if(!g)return;
+  const enabled=new Set(getEnabledSvcIds());
+  const svcs=SVC_CATALOG.filter(s=>enabled.has(s.id));
+  g.innerHTML=svcs.map(s=>`<div class="svc-tile${QW.selSvcIds.includes(s.id)?' on':''}" onclick="toggleWizSvc('${s.id}')"><div class="svc-tile-icon">${s.icon}</div><div class="svc-tile-name">${s.name.split(',')[0]}</div><div class="svc-tile-rate">${money(s.rate)} / ${s.unit}</div><div class="svc-tile-check">✓</div></div>`).join('');
+}
+function toggleWizSvc(id){const i=QW.selSvcIds.indexOf(id);if(i>=0)QW.selSvcIds.splice(i,1);else QW.selSvcIds.push(id);renderWizSvcGrid();}
+function renderWizStep1(){
+  if(!QW.selSvcIds.length)return '<div class="text-muted">Go back and select at least one service.</div>';
+  const svc=SVC_CATALOG.find(s=>s.id===QW.selSvcIds[0]);
+  if(!QW.svcData[svc.id])QW.svcData[svc.id]={qty:0,rate:svc.rate,jobType:'New',material:svc.materials[0]||'',location:'',notes:'',measFt:0};
+  const d=QW.svcData[svc.id];
+  const total=(d.qty||0)*(d.rate||0);
+  const locs=['Front Yard','Back Yard','Left Side','Right Side','Driveway','Garage','Entry','Patio','Roof Front','Roof Rear','Interior','Exterior','Perimeter','Other'];
+  return `<div class="scope-sticky">
+    <div><div class="scope-sticky-k">${svc.name.split(',')[0]} Scope</div><div class="scope-sticky-v">${moneyFmt(total)}</div><div class="scope-sticky-sub">${d.qty||0} ${svc.unit} × ${moneyFmt(d.rate||0)}</div></div>
+    <div class="scope-chip">${QW.selSvcIds.length} service${QW.selSvcIds.length!==1?'s':''}</div>
+  </div>
+  <div class="form-row-3" style="margin-bottom:12px">
+    ${['New','Repair','Replace'].map(t=>`<button class="btn ${d.jobType===t?'btn-navy':'btn-secondary'}" onclick="QW.svcData['${svc.id}'].jobType='${t}';QW.svcData['${svc.id}'].rate=${t==='Repair'?Math.round(svc.rate*.55):svc.rate};renderQuoteWizStep(1)">${t}</button>`).join('')}
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Material / Type</label><select class="form-control" onchange="QW.svcData['${svc.id}'].material=this.value">${svc.materials.map(m=>`<option ${m===d.material?'selected':''}>${m}</option>`).join('')}</select></div>
+    <div class="form-group"><label class="form-label">Location</label><select class="form-control" onchange="QW.svcData['${svc.id}'].location=this.value"><option value="">Select…</option>${locs.map(l=>`<option ${l===d.location?'selected':''}>${l}</option>`).join('')}</select></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">${svc.unit}</label><input type="number" class="form-control" value="${d.qty||''}" placeholder="0" oninput="QW.svcData['${svc.id}'].qty=+this.value;QW.svcData['${svc.id}'].measFt=+this.value;renderQuoteWizStep(1)"></div>
+    <div class="form-group"><label class="form-label">$ / ${svc.unit}</label><input type="number" class="form-control" value="${d.rate}" oninput="QW.svcData['${svc.id}'].rate=+this.value;renderQuoteWizStep(1)"></div>
+    <div class="form-group"><label class="form-label">Base Total</label><input type="number" class="form-control" value="${total}" oninput="const v=+this.value;const q=QW.svcData['${svc.id}'].qty||0;if(q>0)QW.svcData['${svc.id}'].rate=v/q;renderQuoteWizStep(1)" style="font-weight:800;color:var(--teal)"></div>
+  </div>
+  ${svc.hasMap?`<button class="btn btn-secondary" onclick="openMapModalFor('${svc.id}')">🗺 Open Map Measure Pro</button>`:''}
+  ${QW.selSvcIds.length>1?`<div class="divider"></div><div style="font-size:12px;font-weight:700;color:var(--text3)">Additional services will carry default rates. Edit them in Step 3.</div>`:''}`;
+}
+function renderWizStep2(){
+  const svc=SVC_CATALOG.find(s=>s.id===QW.selSvcIds[0]);
+  return `<div class="row2">
+    <div>
+      <div class="photo-shell">
+        <div class="photo-stage" id="wizPhotoStage">
+          ${QW.photos.length?`<img src="${QW.photos[0].dataUrl}" style="max-height:280px;width:100%;object-fit:contain">${QW.photos[0].analyzed?'<div class="ai-analyzed-badge">✓ AI Analyzed</div>':''}`:`<div class="photo-stage-empty">📷 Upload photos for AI defect analysis<br><small>Or add defects manually on the right</small></div>`}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+          <button class="btn btn-secondary" onclick="document.getElementById('photoInputDesk').click()">📷 Upload Photos</button>
+          <button class="btn btn-primary" onclick="analyzeWizPhoto()" ${!QW.photos.length||QW._aibusy?'disabled':''}>${QW._aibusy?'Analyzing…':'🤖 Analyze with AI'}</button>
+        </div>
+        <div class="photo-thumbs" style="margin-top:10px">
+          ${QW.photos.map((p,i)=>`<div class="photo-thumb ${i===0?'on':''}" onclick="selectWizPhoto(${i})"><img src="${p.dataUrl}"><button class="photo-thumb-del" onclick="event.stopPropagation();removeWizPhoto(${i})">✕</button></div>`).join('')}
+          ${QW.photos.length<MAX_PHOTOS?`<div class="photo-add" onclick="document.getElementById('photoInputDesk').click()">+</div>`:''}
+        </div>
+      </div>
+      <div id="wizAiReview" style="margin-top:12px">
+        ${QW.aiPending.length?`<div class="card"><div class="card-header"><span class="card-title">AI Suggestions (${QW.aiPending.length})</span><div style="display:flex;gap:6px"><button class="btn btn-primary btn-sm" onclick="acceptAllWizAI()">✓ Accept All</button><button class="btn btn-danger btn-sm" onclick="QW.aiPending=[];renderQuoteWizStep(2)">✕ Reject All</button></div></div><div class="card-body">
+          ${QW.aiPending.map(d=>`<div class="ai-sugg-row"><div class="ai-sugg-main"><div class="ai-sugg-name">${d.name}</div><div class="ai-sugg-desc">${d.aiDescription||''}</div><div class="ai-sugg-meta"><div class="ai-conf-bar"><div class="ai-conf-fill" style="width:${Math.round(d.aiConfidence*100)}%;background:${d.aiConfidence>=.9?'var(--green)':d.aiConfidence>=.85?'var(--amber)':'var(--red)'}"></div></div><span class="ai-conf-pct">${Math.round(d.aiConfidence*100)}%</span></div></div><div style="display:flex;gap:6px;align-items:center"><input type="number" value="${d.cost}" style="width:80px;padding:8px;border:1px solid var(--border);border-radius:8px;text-align:right;font-weight:700" oninput="const x=QW.aiPending.find(v=>v.id==='${d.id}');if(x)x.cost=+this.value"><button class="btn btn-primary btn-sm" onclick="acceptWizAI('${d.id}')">✓</button><button class="btn btn-danger btn-sm" onclick="rejectWizAI('${d.id}')">✕</button></div></div>`).join('')}
+        </div></div>`:''}
+      </div>
+    </div>
+    <div>
+      <div style="margin-bottom:12px">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:10px">Add Defect</div>
+        <select class="form-control form-control-sm" id="wizDefSel" style="margin-bottom:8px" onchange="prefillWizDefCost()">
+          <option value="">Select defect…</option>
+          ${(svc?.defects||[]).map(d=>`<option value="${d.name}" data-cost="${d.cost}">${d.name}</option>`).join('')}
+          <option value="__custom__">Custom…</option>
+        </select>
+        <div id="wizCustomDefWrap" style="display:none;margin-bottom:8px"><input class="form-control form-control-sm" id="wizCustomDefName" placeholder="Custom defect name"></div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <input type="number" class="form-control form-control-sm" id="wizDefCost" placeholder="Cost $" style="flex:1">
+          <button class="btn btn-primary btn-sm" onclick="addWizDefect()">+ Add</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:10px">Defects (${QW.defects.length})</div>
+      <div id="wizDefectList">
+        ${QW.defects.length?QW.defects.map(d=>`<div class="defect-row"><div><div class="defect-name">${d.name}</div><div class="defect-meta"><span class="def-pill">${d.source==='ai'?'AI':'Manual'}</span></div></div><input type="number" value="${d.cost}" style="width:90px;padding:8px;border:1px solid var(--border);border-radius:8px;text-align:right;font-weight:700" oninput="const x=QW.defects.find(v=>v.id==='${d.id}');if(x)x.cost=+this.value"><button class="btn btn-icon" style="color:var(--red);border-color:#fecaca;width:26px;height:26px" onclick="QW.defects=QW.defects.filter(v=>v.id!=='${d.id}');renderQuoteWizStep(2)">✕</button></div>`).join(''):'<div class="text-muted">No defects yet.</div>'}
+      </div>
+    </div>
+  </div>`;
+}
+function renderWizStep3(){
+  const base=QW.selSvcIds.reduce((t,id)=>{const d=QW.svcData[id]||{qty:0,rate:SVC_CATALOG.find(s=>s.id===id)?.rate||0};return t+(d.qty||0)*(d.rate||0);},0)*(QW.propType==='Commercial'?1.3:1);
+  const issues=QW.defects.reduce((t,d)=>t+Number(d.cost||0),0);
+  const mPct=(QW.markupPct||15)/100;
+  const taxR=(S.settings.taxRate||8.25)/100;
+  const markup=(base+issues)*mPct;
+  const tax=(base+issues+markup)*taxR;
+  const grand=base+issues+markup+tax;
+  const dep=(S.settings.deposit||30)/100;
+  const services=QW.selSvcIds.map(id=>SVC_CATALOG.find(s=>s.id===id)?.name.split(',')[0]).join(', ');
+  return `<div class="row2">
+    <div>
+      ${QW.selSvcIds.map(id=>{const svc=SVC_CATALOG.find(s=>s.id===id);const d=QW.svcData[id]||{qty:0,rate:svc?.rate||0};const t=(d.qty||0)*(d.rate||0);return `<div class="card" style="margin-bottom:12px"><div class="card-header"><span class="card-title">${svc?.icon} ${svc?.name.split(',')[0]}</span><span class="money" style="color:var(--teal)">${moneyFmt(t)}</span></div><div class="card-body"><div class="summary-line"><span>${d.qty||0} ${svc?.unit} × ${moneyFmt(d.rate||0)}</span><strong>${moneyFmt(t)}</strong></div></div></div>`;}).join('')}
+      <div class="card">
+        <div class="card-header"><span class="card-title">Pricing</span></div>
+        <div class="card-body">
+          <div class="summary-line"><span>Base scope</span><strong>${moneyFmt(base)}</strong></div>
+          <div class="summary-line"><span>Repairs & defects (${QW.defects.length})</span><strong>${moneyFmt(issues)}</strong></div>
+          <div class="summary-line" style="align-items:flex-start;flex-direction:column;gap:6px">
+            <div style="display:flex;justify-content:space-between;width:100%"><span>Markup</span><strong>${moneyFmt(markup)}</strong></div>
+            <div style="display:flex;align-items:center;gap:10px;width:100%">
+              <input type="range" min="0" max="50" value="${QW.markupPct||15}" style="flex:1;accent-color:var(--teal)" oninput="QW.markupPct=+this.value;renderQuoteWizStep(3)">
+              <span style="font-size:12px;font-weight:800;color:var(--navy);width:32px">${QW.markupPct||15}%</span>
+            </div>
+          </div>
+          <div class="summary-line"><span>Tax (${S.settings.taxRate||8.25}%)</span><strong>${moneyFmt(tax)}</strong></div>
+          <div class="summary-total">
+            <div><div class="summary-total-k">${QW.propType==='Commercial'?'Bid Total':'Grand Total'}</div><div class="summary-total-sub">${QW.propType==='Commercial'?'Net 30 invoice':`Deposit ${moneyFmt(grand*dep)} · Balance ${moneyFmt(grand*(1-dep))}`}</div></div>
+            <div class="summary-total-v">${moneyFmt(grand)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Customer Preview</span></div>
+        <div class="card-body">
+          <div style="font-size:16px;font-weight:800">${$('wf_name')?.value||'Customer'}</div>
+          <div style="font-size:13px;color:var(--text3);margin-top:4px">${$('wf_addr')?.value||'No address'}</div>
+          <div style="font-size:13px;color:var(--text3);margin-top:2px">${$('wf_phone')?.value||''}</div>
+          <div style="margin-top:10px"><span class="badge badge-${QW.propType.toLowerCase()}" style="background:var(--bg);color:var(--text2)">${QW.propType}</span></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="card-header"><span class="card-title">Send Options</span></div>
+        <div class="card-body">
+          <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="saveQuoteFromWiz();closeQuoteModal();renderEstimatesTable();renderDashboard()">💾 Save Estimate</button>
+          <button class="btn btn-secondary" style="width:100%;margin-bottom:8px" onclick="sendWizEmail()">📧 Save & Email Customer</button>
+          <button class="btn btn-secondary" style="width:100%" onclick="exportWizPDF()">📄 Export as PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function prefillWizDefCost(){
+  const sel=$('wizDefSel');if(!sel)return;
+  const opt=sel.options[sel.selectedIndex];
+  const cost=$('wizDefCost');if(cost&&opt.dataset.cost)cost.value=opt.dataset.cost;
+  const cw=$('wizCustomDefWrap');if(cw)cw.style.display=sel.value==='__custom__'?'block':'none';
+}
+function addWizDefect(){
+  const sel=$('wizDefSel');const costEl=$('wizDefCost');if(!sel||!costEl)return;
+  const name=sel.value==='__custom__'?($('wizCustomDefName')?.value.trim()||'Custom'):sel.value;
+  if(!name){toast('Select or enter a defect name');return;}
+  QW.defects.push({id:uid(),name,cost:+costEl.value||0,source:'manual'});
+  sel.value='';costEl.value='';renderQuoteWizStep(2);
+}
+function removeWizPhoto(i){QW.photos.splice(i,1);renderQuoteWizStep(2);}
+function selectWizPhoto(i){const s=$('wizPhotoStage');if(s&&QW.photos[i])s.innerHTML=`<img src="${QW.photos[i].dataUrl}" style="max-height:280px;width:100%;object-fit:contain">`;}
+function acceptAllWizAI(){QW.defects.push(...QW.aiPending.map(d=>({...d,source:'ai'})));QW.aiPending=[];renderQuoteWizStep(2);}
+function acceptWizAI(id){const d=QW.aiPending.find(x=>x.id===id);if(!d)return;QW.defects.push({...d,source:'ai'});QW.aiPending=QW.aiPending.filter(x=>x.id!==id);renderQuoteWizStep(2);}
+function rejectWizAI(id){QW.aiPending=QW.aiPending.filter(x=>x.id!==id);renderQuoteWizStep(2);}
+function getWizTotals(){
+  const base=QW.selSvcIds.reduce((t,id)=>{const d=QW.svcData[id]||{qty:0,rate:SVC_CATALOG.find(s=>s.id===id)?.rate||0};return t+(d.qty||0)*(d.rate||0);},0)*(QW.propType==='Commercial'?1.3:1);
+  const issues=QW.defects.reduce((t,d)=>t+Number(d.cost||0),0);
+  const mPct=(QW.markupPct||15)/100;
+  const taxR=(S.settings.taxRate||8.25)/100;
+  const markup=(base+issues)*mPct;const tax=(base+issues+markup)*taxR;
+  return{base,issues,markup,tax,grand:base+issues+markup+tax};
+}
+function saveQuoteFromWiz(){
+  const tots=getWizTotals();
+  const name=$('wf_name')?.value||'Unknown';
+  const services=QW.selSvcIds.map(id=>SVC_CATALOG.find(s=>s.id===id)?.name.split(',')[0]).filter(Boolean).join(', ');
+  const q={id:uid(),contactId:QW.contactId||null,name,services,total:tots.grand,status:'sent',date:Date.now(),propType:QW.propType,addr:$('wf_addr')?.value||'',phone:$('wf_phone')?.value||'',email:$('wf_email')?.value||'',breakdown:{base:tots.base,issues:tots.issues,markup:tots.markup,tax:tots.tax}};
+  S.quotes.unshift(q);saveLS(LS.QUOTES,S.quotes);
+  if(QW.contactId){const c=S.contacts.find(x=>x.id===QW.contactId);if(c&&c.status==='lead')c.status='prospect';saveLS(LS.CONTACTS,S.contacts);}
+  renderDashboard();updateSidebarCounts();
+  toast('Estimate saved ✓');
+}
+function sendWizEmail(){
+  saveQuoteFromWiz();
+  const tots=getWizTotals();const email=$('wf_email')?.value||'';const name=$('wf_name')?.value||'Customer';
+  const co=S.settings.companyName||'Your Company';const dep=(S.settings.deposit||30);
+  if(!email){toast('No email address entered');return;}
+  const subj=encodeURIComponent(`Your Estimate from ${co}`);
+  const body=encodeURIComponent(`Hi ${name},\n\nEstimate Total: ${moneyFmt(tots.grand)}\nDeposit (${dep}%): ${moneyFmt(tots.grand*dep/100)}\n\nPlease reply to confirm.\n\nBest,\n${co}\n${S.settings.phone||''}`);
+  window.location.href=`mailto:${email}?subject=${subj}&body=${body}`;
+}
+function exportWizPDF(){saveQuoteFromWiz();const q=S.quotes[0];exportSingleQuote(q.id);}
+
+// AI Analysis for wizard
+async function analyzeWizPhoto(){
+  const key=getKey();if(!key){toast('Add API key in Settings → AI & API');showView('settings');showSettingsPanel('ai',document.querySelector('[onclick*="ai"]'));return;}
+  const photo=QW.photos[0];if(!photo){toast('Add a photo first');return;}
+  const svc=SVC_CATALOG.find(s=>s.id===QW.selSvcIds[0]);if(!svc)return;
+  QW._aibusy=true;renderQuoteWizStep(2);
+  try{
+    const b64=photo.dataUrl.split(',')[1];const mime=photo.dataUrl.startsWith('data:image/png')?'image/png':'image/jpeg';
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI_MODEL,max_tokens:800,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:mime,data:b64}},{type:'text',text:`Analyze this ${svc.name} photo for repair defects. Return ONLY valid JSON:\n{"defects":[{"name":"Issue","description":"One sentence.","confidence":0.92,"cost":250}]}\nOnly include clearly visible defects with confidence >= 0.85. Cost in USD.`}]}]})});
+    if(!resp.ok){const e=await resp.json().catch(()=>({}));throw new Error(e.error?.message||`API ${resp.status}`);}
+    const result=await resp.json();
+    let txt=(result.content?.[0]?.text||'').replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
+    const j1=txt.indexOf('{'),j2=txt.lastIndexOf('}');if(j1<0)throw new Error('No JSON');
+    const parsed=JSON.parse(txt.slice(j1,j2+1));
+    const existing=new Set([...QW.defects.map(d=>d.name),...QW.aiPending.map(d=>d.name)]);
+    (Array.isArray(parsed.defects)?parsed.defects:[]).filter(d=>Number(d.confidence||0)>=AI_THRESH).forEach(d=>{if(existing.has(d.name))return;QW.aiPending.push({id:uid(),name:d.name,cost:Number(d.cost||0),aiConfidence:Number(d.confidence||0),aiDescription:d.description||'',source:'ai'});});
+    photo.analyzed=true;toast(`✓ Found ${QW.aiPending.length} AI suggestions`);
+  }catch(e){toast(e.message||'AI analysis failed');}
+  finally{QW._aibusy=false;renderQuoteWizStep(2);}
+}
+
+// ─── PHOTO HANDLER (wizard & canvas) ──────────────────────────
+function handleDeskPhotos(e){
+  const files=Array.from(e.target.files||[]);if(!files.length)return;
+  // Check if canvas view is active
+  const canvasActive=$('view-canvas')?.classList.contains('active');
+  files.forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      if(canvasActive){S.canvasCurrentPhotos.push({id:uid(),dataUrl:ev.target.result});renderCanvasView();}
+      else{QW.photos.push({id:uid(),dataUrl:ev.target.result,analyzed:false});renderQuoteWizStep(2);}
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value='';
+}
+
+// ─── MAP MODAL ────────────────────────────────────────────────
+function openMapModalFor(svcId){
+  S.mapActiveSvcId=svcId;
+  const svc=SVC_CATALOG.find(s=>s.id===svcId);
+  $('mapModalSub').textContent=`Measure for ${svc?.name.split(',')[0]||'service'}`;
+  $('mapRateUnitD').textContent=svc?.unit||'LF';
+  $('mapRateInputD').value=svc?.rate||45;
+  $('mapStatLblD').textContent=svc?.unit==='LF'?'Linear Feet':svc?.unit==='SF'?'Sq Ft':'Squares';
+  const addr=$('wf_addr')?.value||'';
+  if($('mapModalAddr'))$('mapModalAddr').value=addr;
+  $('mapModalOv').classList.add('show');
+  if(!S.mapGoogle)loadGoogleMaps();
+  else{setTimeout(()=>{google.maps.event.trigger(S.mapGoogle,'resize');if(addr)geocodeDesktop();},200);}
+}
+function closeMapModal(){$('mapModalOv').classList.remove('show');}
+function loadGoogleMaps(){
+  if(document.getElementById('gmapsScript'))return;
+  const s=document.createElement('script');s.id='gmapsScript';
+  s.src=`https://maps.googleapis.com/maps/api/js?key=${GMAP_KEY}&libraries=drawing,geometry&callback=initGMapDesktop`;
+  s.async=true;s.defer=true;document.head.appendChild(s);
+}
+window.initGMapDesktop=function(){
+  const el=$('mapElDesktop');el.innerHTML='';
+  const center={lat:33.1694,lng:-97.0923};
+  const map=new google.maps.Map(el,{center,zoom:19,mapTypeId:'satellite',disableDefaultUI:false,zoomControl:true,mapTypeControl:false,streetViewControl:false,fullscreenControl:false});
+  S.mapGoogle=map;
+  const dm=new google.maps.drawing.DrawingManager({drawingMode:'polyline',drawingControl:false,polylineOptions:{strokeColor:'#00e5ff',strokeWeight:3,clickable:false}});
+  dm.setMap(map);S.mapDrawMgr=dm;
+  google.maps.event.addListener(dm,'polylinecomplete',poly=>{S.mapPolylines.push(poly);recalcMapD();dm.setDrawingMode(null);});
+  const addr=$('mapModalAddr')?.value;
+  if(addr)new google.maps.Geocoder().geocode({address:addr},(res,st)=>{if(st==='OK'){map.setCenter(res[0].geometry.location);map.setZoom(19);}});
+};
+function setMapModeD(mode){const dm=S.mapDrawMgr;if(!dm)return;dm.setDrawingMode(mode==='draw'?'polyline':null);}
+function clearMapD(){S.mapPolylines.forEach(p=>p.setMap(null));S.mapPolylines=[];S.mapTotalFt=0;if($('measuredFeetD'))$('measuredFeetD').textContent='0';if($('mapDollarsD'))$('mapDollarsD').textContent='$0';}
+function geocodeDesktop(){
+  const addr=($('mapModalAddr')?.value||'').trim();if(!addr||!S.mapGoogle||!window.google)return;
+  new google.maps.Geocoder().geocode({address:addr},(res,st)=>{if(st==='OK'){S.mapGoogle.setCenter(res[0].geometry.location);S.mapGoogle.setZoom(19);}else toast('Address not found');});
+}
+function recalcMapD(){
+  if(!window.google)return;
+  let totalM=0;
+  S.mapPolylines.forEach(p=>{const path=p.getPath();for(let i=0;i<path.getLength()-1;i++)totalM+=google.maps.geometry.spherical.computeDistanceBetween(path.getAt(i),path.getAt(i+1));});
+  const svc=SVC_CATALOG.find(s=>s.id===S.mapActiveSvcId);
+  let val=0;
+  if(svc){if(svc.unit==='LF')val=Math.round(totalM*3.28084);else if(svc.unit==='SF')val=Math.round(totalM*totalM/10);else if(svc.unit==='SQ')val=Math.round(totalM*totalM/929);else val=Math.round(totalM*3.28084);}
+  S.mapTotalFt=val;
+  if($('measuredFeetD'))$('measuredFeetD').textContent=val.toLocaleString();
+  refreshMapCalcD();
+}
+function refreshMapCalcD(){const rate=Number($('mapRateInputD')?.value)||45;if($('mapDollarsD'))$('mapDollarsD').textContent=moneyFmt(S.mapTotalFt*rate);}
+function applyMapMeasure(){
+  if(!S.mapTotalFt){toast('Draw a measurement first');return;}
+  if(S.mapActiveSvcId){if(!QW.svcData[S.mapActiveSvcId])QW.svcData[S.mapActiveSvcId]={qty:0,rate:SVC_CATALOG.find(s=>s.id===S.mapActiveSvcId)?.rate||0};QW.svcData[S.mapActiveSvcId].qty=S.mapTotalFt;QW.svcData[S.mapActiveSvcId].measFt=S.mapTotalFt;}
+  closeMapModal();toast('Measurement applied ✓');renderQuoteWizStep(1);
+}
+
+// ─── SCHEDULE / CALENDAR ──────────────────────────────────────
+function renderCalendar(){
+  const yr=S.calYear,mo=S.calMonth;
+  const label=$('calMonthLabel');if(label)label.textContent=new Date(yr,mo,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const todayLabel=$('todayApptLabel');if(todayLabel)todayLabel.textContent=`Today — ${new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}`;
+  const grid=$('calGrid');if(!grid)return;
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const first=new Date(yr,mo,1).getDay();
+  const daysInMo=new Date(yr,mo+1,0).getDate();
+  const daysInPrev=new Date(yr,mo,0).getDate();
+  const today=new Date().toISOString().slice(0,10);
+  let html=days.map(d=>`<div class="cal-header-day">${d}</div>`).join('');
+  let day=1,nextDay=1;
+  for(let i=0;i<42;i++){
+    let date,otherMonth=false;
+    if(i<first){date=new Date(yr,mo-1,daysInPrev-first+i+1);otherMonth=true;}
+    else if(day>daysInMo){date=new Date(yr,mo+1,nextDay++);otherMonth=true;}
+    else{date=new Date(yr,mo,day++);}
+    const dateStr=date.toISOString().slice(0,10);
+    const appts=S.appointments.filter(a=>a.date===dateStr);
+    const isToday=dateStr===today;
+    html+=`<div class="cal-cell${otherMonth?' other-month':''}${isToday?' today':''}" onclick="selectCalDay('${dateStr}')">
+      <div class="cal-day-num">${date.getDate()}</div>
+      ${appts.map(a=>`<div class="cal-event ${a.svc}" title="${a.customerName}">${fmtTime(a.time)} ${a.customerName.split(' ')[0]}</div>`).join('')}
+    </div>`;
+  }
+  grid.innerHTML=html;
+  renderTodayAppts();renderUpcomingAppts();
+}
+function calNav(dir){S.calMonth+=dir;if(S.calMonth>11){S.calMonth=0;S.calYear++;}else if(S.calMonth<0){S.calMonth=11;S.calYear--;}renderCalendar();}
+function calToday(){S.calYear=new Date().getFullYear();S.calMonth=new Date().getMonth();renderCalendar();}
+function selectCalDay(d){openApptModal(d);}
+function renderTodayAppts(){
+  const el=$('todayApptList');if(!el)return;
+  const today=new Date().toISOString().slice(0,10);
+  const appts=S.appointments.filter(a=>a.date===today).sort((a,b)=>a.time.localeCompare(b.time));
+  if(!appts.length){el.innerHTML='<div class="text-muted">No appointments today.</div>';return;}
+  el.innerHTML=appts.map(a=>apptRow(a)).join('');
+}
+function renderUpcomingAppts(){
+  const el=$('upcomingApptList');if(!el)return;
+  const today=new Date().toISOString().slice(0,10);
+  const future=new Date(Date.now()+7*86400000).toISOString().slice(0,10);
+  const appts=S.appointments.filter(a=>a.date>today&&a.date<=future).sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
+  if(!appts.length){el.innerHTML='<div class="text-muted">Nothing in the next 7 days.</div>';return;}
+  el.innerHTML=appts.map(a=>apptRow(a)).join('');
+}
+function apptRow(a){
+  return `<div style="padding:11px 0;border-top:1px solid var(--border2);display:flex;align-items:flex-start;gap:12px">
+    <div style="flex-shrink:0;width:50px;text-align:center"><div style="font-weight:800;font-size:13px;color:var(--teal)">${fmtTime(a.time)}</div><div style="font-size:10px;color:var(--text3)">${a.date.slice(5)}</div></div>
+    <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">${a.customerName}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${a.addr||''}</div><div style="margin-top:5px;display:flex;gap:6px"><span class="badge badge-${a.status}">${a.status.replace('_',' ')}</span><span class="badge badge-plain">${a.svc}</span></div></div>
+    <div style="display:flex;gap:4px;flex-shrink:0">
+      ${a.phone?`<button class="btn btn-icon" onclick="window.location.href='tel:${a.phone}'" title="Call">📞</button>`:''}
+      <button class="btn btn-icon btn-sm" onclick="openQuoteModal();closeDetail()" title="Quote">📋</button>
+      <button class="btn btn-icon" style="color:var(--red);border-color:#fecaca" onclick="deleteAppt('${a.id}')" title="Delete">🗑</button>
+    </div>
+  </div>`;
+}
+let _editApptId=null,_apptPrefillDate=null;
+function openApptModal(date=null,id=null){
+  _editApptId=id;_apptPrefillDate=date;
+  const a=id?S.appointments.find(x=>x.id===id):null;
+  $('apptModalTitle').textContent=id?'Edit Appointment':'Add Appointment';
+  if($('af_name'))$('af_name').value=a?.customerName||'';
+  if($('af_phone'))$('af_phone').value=a?.phone||'';
+  if($('af_addr'))$('af_addr').value=a?.addr||'';
+  if($('af_date'))$('af_date').value=a?.date||date||new Date().toISOString().slice(0,10);
+  if($('af_time'))$('af_time').value=a?.time||'09:00';
+  if($('af_svc'))$('af_svc').value=a?.svc||'fence';
+  if($('af_status'))$('af_status').value=a?.status||'confirmed';
+  if($('af_notes'))$('af_notes').value=a?.notes||'';
+  $('apptModalOv').classList.add('show');
+}
+function closeApptModal(){$('apptModalOv').classList.remove('show');_editApptId=null;}
+function saveAppt(){
+  const name=$('af_name').value.trim();if(!name){toast('Enter customer name');return;}
+  const appt={id:_editApptId||uid(),customerName:name,name:name+' appointment',phone:$('af_phone').value.trim(),addr:$('af_addr').value.trim(),date:$('af_date').value,time:$('af_time').value,svc:$('af_svc').value,status:$('af_status').value,notes:$('af_notes').value.trim()};
+  if(_editApptId){const i=S.appointments.findIndex(x=>x.id===_editApptId);if(i>=0)S.appointments[i]=appt;}
+  else S.appointments.push(appt);
+  saveLS(LS.APPTS,S.appointments);closeApptModal();renderCalendar();renderDashboard();toast('Appointment saved ✓');
+}
+function deleteAppt(id){if(!confirm('Delete this appointment?'))return;S.appointments=S.appointments.filter(x=>x.id!==id);saveLS(LS.APPTS,S.appointments);renderCalendar();renderDashboard();toast('Appointment deleted');}
+
+// ─── CANVAS MODE ──────────────────────────────────────────────
+const CANVAS_PRESETS={fence:{quick_fix:[{id:'f1',label:'Quick Fix · Minor',amount:350},{id:'f2',label:'Quick Fix · Medium',amount:850},{id:'f3',label:'Quick Fix · Heavy',amount:1450}],new:[{id:'f4',label:'New · Small',amount:2800},{id:'f5',label:'New · Medium',amount:5200},{id:'f6',label:'New · Full Yard',amount:8400}]},roofing:{quick_fix:[{id:'r1',label:'Repair · Minor',amount:650},{id:'r2',label:'Repair · Medium',amount:1800},{id:'r3',label:'Repair · Major',amount:4200}],new:[{id:'r4',label:'Replace · Small',amount:7800},{id:'r5',label:'Replace · Mid',amount:12500},{id:'r6',label:'Replace · Large',amount:18600}]},concrete:{quick_fix:[{id:'c1',label:'Patch · Minor',amount:450},{id:'c2',label:'Section Repair',amount:1200},{id:'c3',label:'Major Section',amount:2600}],new:[{id:'c4',label:'New · Small',amount:2200},{id:'c5',label:'New · Medium',amount:4800},{id:'c6',label:'New · Large',amount:8500}]}};
+function getCanvasPresets(svcId,type){const g=CANVAS_PRESETS[svcId];if(g&&g[type])return g[type];const base=SVC_CATALOG.find(s=>s.id===svcId)?.rate||95;return type==='new'?[{id:`${svcId}-n1`,label:'New · Small',amount:base*20},{id:`${svcId}-n2`,label:'New · Medium',amount:base*36},{id:`${svcId}-n3`,label:'New · Large',amount:base*55}]:[{id:`${svcId}-f1`,label:'Fix · Minor',amount:base*4},{id:`${svcId}-f2`,label:'Fix · Medium',amount:base*8},{id:`${svcId}-f3`,label:'Fix · Heavy',amount:base*14}];}
+function renderCanvasView(){
+  const enabled=new Set(getEnabledSvcIds());const svcs=SVC_CATALOG.filter(s=>enabled.has(s.id));
+  const svcSel=$('canvas_svc');
+  if(svcSel&&!svcSel.options.length){svcs.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name.split(',')[0];svcSel.appendChild(o);});}
+  updateCanvasPresets();
+  const qs=S.canvas.quotes;
+  const total=qs.reduce((a,b)=>a+Number(b.amount||0),0);
+  const hot=qs.filter(q=>['Interested','Booked'].includes(q.status)).length;
+  if($('canvasQuoteCount'))$('canvasQuoteCount').textContent=qs.length;
+  if($('canvasPipeline'))$('canvasPipeline').textContent=moneyFmt(total);
+  if($('canvasHot'))$('canvasHot').textContent=hot;
+  if($('canvasBoardCount'))$('canvasBoardCount').textContent=qs.length+' quotes';
+  const photoRow=$('canvasPhotoRow');
+  if(photoRow)photoRow.innerHTML=S.canvasCurrentPhotos.map((p,i)=>`<div style="position:relative"><img src="${p.dataUrl}" style="width:64px;height:64px;border-radius:9px;object-fit:cover"><button class="photo-thumb-del" onclick="S.canvasCurrentPhotos.splice(${i},1);renderCanvasView()">✕</button></div>`).join('');
+  const board=$('canvasBoardList');
+  if(board){board.innerHTML=qs.length?qs.map((q,idx)=>`<div class="street-board-row">
+    <div><div class="street-addr">${q.address}</div><div class="street-meta"><span class="street-pill">${q.serviceName}</span><span class="street-pill">${q.quoteTypeLabel||'Fix'}</span>${q.photoCount?`<span class="street-pill">📷 ${q.photoCount}</span>`:''}<span class="street-pill">${q.createdAt}</span></div></div>
+    <div><div class="street-amount">${moneyFmt(q.amount)}</div><select onchange="S.canvas.quotes[${idx}].status=this.value;saveLS('${LS.CANVAS}',S.canvas);renderCanvasView()" style="margin-top:6px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:11px;font-weight:700;width:130px"><option ${q.status==='Not Knocked'?'selected':''}>Not Knocked</option><option ${q.status==='Knocked'?'selected':''}>Knocked</option><option ${q.status==='Interested'?'selected':''}>Interested</option><option ${q.status==='Follow Up'?'selected':''}>Follow Up</option><option ${q.status==='Booked'?'selected':''}>Booked</option></select>
+    <div style="display:flex;gap:6px;margin-top:6px">
+      <button class="btn btn-secondary btn-sm" onclick="canvasToQuote(${idx})">Open Quote →</button>
+      <button class="btn btn-secondary btn-sm" onclick="genLeaveBehind(${idx})">📄 Leave-Behind</button>
+    </div></div>
+  </div>`).join(''):`<div class="empty-state"><div class="empty-state-icon">🏘</div><div class="empty-state-title">No street quotes yet</div><div class="empty-state-sub">Save a quote above and keep moving.</div></div>`;}
+}
+function updateCanvasPresets(){
+  const svcId=$('canvas_svc')?.value||'fence';const type=$('canvas_type')?.value||'quick_fix';
+  const presets=getCanvasPresets(svcId,type);const sel=$('canvas_preset');
+  if(!sel)return;sel.innerHTML=presets.map(p=>`<option value="${p.id}" data-amount="${p.amount}">${p.label}</option>`).join('');
+  updateCanvasAmount();
+}
+function updateCanvasAmount(){
+  const sel=$('canvas_preset');const el=$('canvas_amount');if(!sel||!el)return;
+  const opt=sel.options[sel.selectedIndex];const base=+(opt?.dataset.amount||0);
+  el.value=moneyFmt(base+(S.canvasCurrentPhotos.length*85));
+}
+function saveCanvasQuote(nextHouse=false){
+  const addr=($('canvas_addr')?.value||'').trim();if(!addr){toast('Enter a property address');return;}
+  const svcId=$('canvas_svc')?.value||'fence';const svc=SVC_CATALOG.find(s=>s.id===svcId)||SVC_CATALOG[0];
+  const sel=$('canvas_preset');const opt=sel?.options[sel.selectedIndex];
+  const base=+(opt?.dataset.amount||500);const amount=base+(S.canvasCurrentPhotos.length*85);
+  S.canvas.quotes.unshift({id:uid(),address:addr,serviceId:svcId,serviceName:svc.name.split(',')[0],quoteTypeLabel:opt?.textContent||'Fix',amount,photoCount:S.canvasCurrentPhotos.length,photos:[...S.canvasCurrentPhotos],notes:$('canvas_notes')?.value.trim()||'',status:'Not Knocked',createdAt:new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})});
+  saveLS(LS.CANVAS,S.canvas);toast('Street quote saved ✓');
+  if(nextHouse){if($('canvas_addr'))$('canvas_addr').value='';if($('canvas_notes'))$('canvas_notes').value='';S.canvasCurrentPhotos=[];}
+  renderCanvasView();
+}
+function canvasToQuote(idx){const q=S.canvas.quotes[idx];if(!q)return;openQuoteModal();if($('wf_addr'))$('wf_addr').value=q.address;if($('wf_notes'))$('wf_notes').value=q.notes||('Canvas Mode street quote — '+q.createdAt);QW.selSvcIds=[q.serviceId];renderQuoteWizStep(0);}
+function genLeaveBehind(idx){
+  const q=S.canvas.quotes[idx];if(!q)return;
+  const co=S.settings.companyName||'Your Company';const phone=S.settings.phone||'';
+  const photos=q.photos?.slice(0,3)||[];
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Leave-Behind — ${q.address}</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Georgia,serif;max-width:600px;margin:32px auto;padding:0 24px;color:#1e293b}.hdr{background:#0C1A2E;color:#fff;border-radius:14px;padding:24px;margin-bottom:20px;text-align:center}.hdr h1{font-size:22px;font-weight:800;margin-bottom:4px}.est{border:2px solid #0C1A2E;border-radius:14px;padding:18px;margin-bottom:14px;text-align:center}.amount{font-size:38px;font-weight:800;color:#0C1A2E;margin:8px 0}.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#64748b}.photos{display:grid;grid-template-columns:repeat(${Math.min(photos.length,3)},1fr);gap:8px;margin-bottom:14px}.photo img{width:100%;height:90px;object-fit:cover;border-radius:8px}.cta{background:#0D9488;color:#fff;border-radius:12px;padding:16px;text-align:center;font-size:16px;font-weight:700}.foot{margin-top:16px;font-size:11px;color:#94a3b8;text-align:center}@media print{body{margin:10px}}</style></head>
+<body><div class="hdr"><h1>${co}</h1><p style="opacity:.7;font-size:14px">${phone}</p></div>
+<div class="est"><div class="lbl">Free Estimate for</div><div style="font-size:17px;font-weight:700;margin:6px 0">${q.address}</div><div class="lbl">Your Estimate</div><div class="amount">${moneyFmt(q.amount)}</div><div class="lbl">${q.serviceName} · ${q.quoteTypeLabel}</div></div>
+${photos.length?`<div class="photos">${photos.map(p=>`<div class="photo"><img src="${p.dataUrl}"></div>`).join('')}</div>`:''}
+<p style="background:#f8fafc;border-radius:10px;padding:14px;font-size:14px;line-height:1.8;margin-bottom:14px">${q.notes||'We noticed your property could benefit from professional '+q.serviceName+' work. We are in the neighborhood and can start quickly.'}<br><br>✓ Licensed &amp; Insured &nbsp; ✓ Local crew &nbsp; ✓ Satisfaction guaranteed</p>
+<div class="cta">Call ${phone||'us'} to move forward today!<br><small style="opacity:.85">Valid for 14 days · ${new Date().toLocaleDateString()}</small></div>
+<div class="foot">${co} · ${phone}</div>
+<script>window.print();<\/script></body></html>`;
+  const blob=new Blob([html],{type:'text/html'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`Leave-Behind-${q.address.replace(/[^a-z0-9]/gi,'-')}.html`;a.click();URL.revokeObjectURL(url);
+  toast('Leave-behind ready — open file to print');
+}
+
+// ─── SETTINGS ─────────────────────────────────────────────────
+function loadSettingsUI(){
+  const s=S.settings;
+  const set=(id,v)=>{const el=$(id);if(el&&v!=null)el.value=v;};
+  set('s_companyName',s.companyName);set('s_licenseNum',s.licenseNum);set('s_phone',s.phone);set('s_email',s.email);set('s_website',s.website||'');set('s_bizAddr',s.bizAddr||'');
+  set('s_taxRate',s.taxRate);set('s_markup',s.defaultMarkup||15);set('s_deposit',s.deposit);
+  const key=localStorage.getItem(LS.KEY);
+  const kb=$('apiKeyBanner');
+  if(kb){if(key){kb.style.background='var(--green-bg)';kb.style.color='var(--green)';kb.style.borderColor='#86efac';kb.textContent='✓ API key set — AI enabled';}else{kb.style.background='var(--red-bg)';kb.style.color='var(--red)';kb.style.borderColor='#fecaca';kb.textContent='⚠ No API key — AI features disabled';}}
+  renderServicesOfferedGrid();
+}
+function saveSetting(k,v){S.settings[k]=v;saveLS(LS.SETTINGS,S.settings);}
+function saveCompanySettings(){
+  S.settings.companyName=$('s_companyName')?.value||'';S.settings.licenseNum=$('s_licenseNum')?.value||'';S.settings.phone=$('s_phone')?.value||'';S.settings.email=$('s_email')?.value||'';S.settings.website=$('s_website')?.value||'';S.settings.bizAddr=$('s_bizAddr')?.value||'';
+  saveLS(LS.SETTINGS,S.settings);
+  if(S.settings.companyName){const sb=$('sbCoName');if(sb)sb.textContent=S.settings.companyName;}
+  if(S.settings.email){const tb=$('tbUserName');if(tb)tb.textContent=S.settings.email.split('@')[0];}
+  toast('Company info saved ✓');
+}
+function saveApiKey(){const raw=($('apiKeyInput')?.value||'').replace(/\s/g,'');if(!raw){toast('Paste your API key first');return;}localStorage.setItem(LS.KEY,raw);if($('apiKeyInput'))$('apiKeyInput').value='';loadSettingsUI();toast('API key saved ✓');}
+function clearApiKey(){localStorage.removeItem(LS.KEY);loadSettingsUI();toast('API key removed');}
+async function testApiKey(){
+  const key=getKey();if(!key){toast('No API key set');return;}
+  toast('Testing…');
+  try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI_MODEL,max_tokens:10,messages:[{role:'user',content:'Say OK'}]})});if(r.ok)toast('✓ API key is valid!',3500);else{const e=await r.json().catch(()=>({}));toast('Key error: '+(e.error?.message||r.status));}}catch{toast('Network error');}
+}
+function setTheme(t){}// Desktop uses single theme; extend here for multi-theme
+function renderServicesOfferedGrid(){
+  const host=$('servicesOfferedGrid');if(!host)return;
+  const enabled=new Set(getEnabledSvcIds());
+  host.innerHTML=SVC_CATALOG.map(s=>`<button style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:9px;border:1.5px solid ${enabled.has(s.id)?'var(--teal)':'var(--border)'};background:${enabled.has(s.id)?'var(--teal-bg)':'var(--bg)'};cursor:pointer;font-size:12px;font-weight:700;color:${enabled.has(s.id)?'var(--teal)':'var(--text2)'}" onclick="toggleSvcOffered('${s.id}',this)">${s.icon} ${s.name.split(',')[0]}</button>`).join('');
+}
+function toggleSvcOffered(id,el){
+  const enabled=new Set(getEnabledSvcIds());
+  if(enabled.has(id))enabled.delete(id);else enabled.add(id);
+  if(!enabled.size){enabled.add(id);toast('Keep at least one service enabled');}
+  saveEnabledSvcIds(Array.from(enabled));renderServicesOfferedGrid();
+}
+function selectAllServices(on){saveEnabledSvcIds(on?SVC_CATALOG.map(s=>s.id):['fence']);renderServicesOfferedGrid();}
+
+// ─── DATA EXPORT / GLOBAL ─────────────────────────────────────
+function exportAllQuotes(){
+  const blob=new Blob([JSON.stringify(S.quotes,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`ProScope-Quotes-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);toast(`Exported ${S.quotes.length} quotes`);
+}
+function clearAllData(){
+  if(!confirm('⚠ Delete ALL data? This cannot be undone.'))return;
+  Object.values(LS).forEach(k=>localStorage.removeItem(k));
+  S.quotes=[];S.contacts=[];S.appointments=[];S.canvas={sessionName:'Neighborhood Run',quotes:[]};
+  renderDashboard();renderLeadsTable();renderEstimatesTable();toast('All data cleared');
+}
+function globalSearch(q){if(!q)return;toast(`Search: found ${S.contacts.filter(c=>`${c.first} ${c.last} ${c.addr}`.toLowerCase().includes(q.toLowerCase())).length} contacts — go to Leads & CRM`);}
+function money(n){return '$'+(+(+n).toFixed(0)).toLocaleString();}
+
+// ─── INIT ─────────────────────────────────────────────────────
+(function init(){
+  renderDashboard();
+  updateSidebarCounts();
+  // Pre-fill company name in sidebar if set
+  if(S.settings.companyName){const sb=$('sbCoName');if(sb)sb.textContent=S.settings.companyName;}
+  if(S.settings.email){const tb=$('tbUserName');if(tb)tb.textContent=S.settings.email.split('@')[0];const ta=$('tbAvatarInitials');if(ta)ta.textContent=S.settings.email[0].toUpperCase();}
+  // Today greeting
+  const greetHour=new Date().getHours();
+  const greetMap={0:'Good morning',12:'Good afternoon',17:'Good evening'};
+  const greetKey=greetHour<12?0:greetHour<17?12:17;
+  const dg=$('dashGreeting');if(dg)dg.textContent=greetMap[greetKey]+' — here\'s your business at a glance.';
+})();
+</script>
+</body>
+</html>
