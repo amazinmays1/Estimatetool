@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ProScope | Book an Estimate</title>
+  <style>
+    :root{
+      --navy:#10295f;
+      --navy2:#1f4ca3;
+      --blue:#2563eb;
+      --teal:#0d9488;
+      --green:#16a34a;
+      --amber:#f59e0b;
+      --red:#dc2626;
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#172033;
+      --muted:#667085;
+      --line:#dbe4f0;
+      --soft:#eef4ff;
+      --shadow:0 18px 45px rgba(16,41,95,.13);
+      --radius:24px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+
+    .hero{
+      background:
+        radial-gradient(circle at top right, rgba(37,99,235,.35), transparent 30%),
+        linear-gradient(135deg,var(--navy),#071832 68%);
+      color:#fff;
+      padding:24px 18px 34px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .hero:after{
+      content:"";
+      position:absolute;
+      width:260px;
+      height:260px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      right:-90px;
+      bottom:-120px;
+    }
+
+    .nav{
+      max-width:1120px;
+      margin:0 auto 44px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+      position:relative;
+      z-index:2;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:900;
+      letter-spacing:-.03em;
+      font-size:22px;
+    }
+
+    .brand-mark{
+      width:38px;
+      height:38px;
+      border-radius:14px;
+      background:#fff;
+      color:var(--navy);
+      display:grid;
+      place-items:center;
+      box-shadow:0 10px 25px rgba(0,0,0,.18);
+      font-weight:900;
+    }
+
+    .nav-links{
+      display:flex;
+      gap:22px;
+      align-items:center;
+      color:rgba(255,255,255,.74);
+      font-size:14px;
+      font-weight:700;
+    }
+
+    .nav-links a{color:inherit;text-decoration:none}
+    .nav-links a:hover{color:#fff}
+
+    .hero-grid{
+      max-width:1120px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:1.05fr .95fr;
+      gap:32px;
+      align-items:center;
+      position:relative;
+      z-index:2;
+    }
+
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.12);
+      color:rgba(255,255,255,.84);
+      font-size:13px;
+      font-weight:800;
+      margin-bottom:18px;
+    }
+
+    h1{
+      margin:0;
+      font-size:clamp(38px,7vw,68px);
+      line-height:.96;
+      letter-spacing:-.065em;
+      max-width:710px;
+    }
+
+    .hero-copy{
+      margin:18px 0 0;
+      color:rgba(255,255,255,.75);
+      font-size:18px;
+      line-height:1.65;
+      max-width:620px;
+    }
+
+    .hero-actions{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:26px;
+    }
+
+    .btn{
+      border:0;
+      border-radius:15px;
+      padding:14px 18px;
+      font-weight:900;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:9px;
+      text-decoration:none;
+      transition:.18s ease;
+    }
+
+    .btn.primary{background:#fff;color:var(--navy)}
+    .btn.blue{background:var(--blue);color:#fff}
+    .btn.green{background:var(--green);color:#fff}
+    .btn.ghost{background:#f7faff;color:var(--navy);border:1px solid var(--line)}
+    .btn:hover{transform:translateY(-1px)}
+
+    .hero-card{
+      background:rgba(255,255,255,.11);
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:30px;
+      padding:18px;
+      box-shadow:0 26px 60px rgba(0,0,0,.25);
+      backdrop-filter:blur(18px);
+    }
+
+    .phone{
+      background:#fff;
+      color:var(--text);
+      border-radius:28px;
+      padding:14px;
+      min-height:520px;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);
+    }
+
+    .phone-top{
+      height:52px;
+      border-radius:19px;
+      background:linear-gradient(135deg,var(--navy),var(--navy2));
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 14px;
+      font-size:12px;
+      font-weight:900;
+    }
+
+    .mini-map{
+      height:250px;
+      border-radius:22px;
+      margin-top:12px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.65) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.65) 1px, transparent 1px),
+        linear-gradient(135deg,#b9d8a8,#d7ecf7);
+      background-size:44px 44px,44px 44px,100% 100%;
+      position:relative;
+      overflow:hidden;
+      border:1px solid #dce7ef;
+    }
+
+    .mini-map svg{position:absolute;inset:0;width:100%;height:100%}
+    .mini-stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    .mini-stat{
+      background:#f6f8fb;
+      border:1px solid #e3eaf3;
+      border-radius:18px;
+      padding:12px;
+    }
+    .mini-stat span{font-size:11px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+    .mini-stat strong{display:block;font-size:24px;margin-top:4px;color:var(--navy);letter-spacing:-.04em}
+
+    .section{
+      max-width:1120px;
+      margin:0 auto;
+      padding:64px 18px;
+    }
+
+    .section-head{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:24px;
+      margin-bottom:22px;
+    }
+
+    .section h2{
+      margin:0;
+      font-size:clamp(28px,4vw,44px);
+      letter-spacing:-.05em;
+      line-height:1.05;
+      color:#101828;
+    }
+
+    .section p.lead{
+      margin:12px 0 0;
+      color:var(--muted);
+      font-size:17px;
+      line-height:1.65;
+      max-width:700px;
+    }
+
+    .steps{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:16px;
+    }
+
+    .step-card,.form-card,.estimate-card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+
+    .step-card{padding:22px}
+    .step-icon{
+      width:46px;
+      height:46px;
+      border-radius:16px;
+      background:var(--soft);
+      color:var(--navy);
+      display:grid;
+      place-items:center;
+      font-size:22px;
+      margin-bottom:18px;
+    }
+    .step-card h3{margin:0;font-size:18px;letter-spacing:-.02em}
+    .step-card p{margin:8px 0 0;color:var(--muted);line-height:1.55;font-size:14px}
+
+    .booking-grid{
+      display:grid;
+      grid-template-columns:1fr 420px;
+      gap:18px;
+      align-items:start;
+    }
+
+    .form-card{padding:22px}
+    .form-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:18px;
+    }
+    .form-title h3{margin:0;font-size:22px;letter-spacing:-.035em}
+    .badge{
+      padding:7px 10px;
+      border-radius:999px;
+      background:#ecfdf5;
+      color:#047857;
+      font-size:12px;
+      font-weight:900;
+      white-space:nowrap;
+    }
+
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .field{margin-bottom:13px}
+    .field label{
+      display:block;
+      font-size:11px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.07em;
+      color:#7b8798;
+      margin-bottom:6px;
+    }
+    .field input,.field select,.field textarea{
+      width:100%;
+      border:1.5px solid var(--line);
+      border-radius:15px;
+      background:#fff;
+      padding:13px 14px;
+      color:var(--text);
+      outline:none;
+    }
+    .field textarea{min-height:92px;resize:vertical}
+    .field input:focus,.field select:focus,.field textarea:focus{
+      border-color:#93c5fd;
+      box-shadow:0 0 0 4px rgba(37,99,235,.10);
+    }
+
+    .service-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin-bottom:14px;
+    }
+
+    .service{
+      border:1.5px solid var(--line);
+      background:#fff;
+      border-radius:17px;
+      padding:14px;
+      text-align:left;
+      min-height:112px;
+      transition:.16s;
+      position:relative;
+    }
+
+    .service:hover{transform:translateY(-1px)}
+    .service.active{
+      background:#eff6ff;
+      border-color:#60a5fa;
+      box-shadow:0 10px 26px rgba(37,99,235,.12);
+    }
+
+    .service .check{
+      position:absolute;
+      top:10px;
+      right:10px;
+      width:22px;
+      height:22px;
+      border-radius:8px;
+      border:1.5px solid var(--line);
+      display:grid;
+      place-items:center;
+      color:transparent;
+      font-size:12px;
+      font-weight:900;
+    }
+    .service.active .check{background:var(--blue);border-color:var(--blue);color:#fff}
+    .service .emoji{font-size:26px;margin-bottom:10px}
+    .service strong{display:block;font-size:14px;margin-bottom:3px}
+    .service span{font-size:12px;color:var(--muted)}
+
+    .map-card{
+      border:1.5px solid var(--line);
+      border-radius:22px;
+      overflow:hidden;
+      background:#fff;
+      margin-top:14px;
+    }
+
+    .map-toolbar{
+      padding:12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      border-bottom:1px solid var(--line);
+      background:#f8fbff;
+    }
+
+    .map-toolbar-left{
+      min-width:0;
+    }
+
+    .map-toolbar-title{
+      font-weight:900;
+      font-size:14px;
+    }
+
+    .map-toolbar-sub{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:2px;
+    }
+
+    .tool-buttons{
+      display:flex;
+      gap:7px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .tool{
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--text);
+      border-radius:12px;
+      padding:9px 10px;
+      font-size:12px;
+      font-weight:900;
+    }
+
+    .tool.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .tool.danger{color:var(--red)}
+
+    #drawMap{
+      width:100%;
+      height:360px;
+      display:block;
+      background:
+        linear-gradient(90deg,rgba(255,255,255,.7) 1px,transparent 1px),
+        linear-gradient(rgba(255,255,255,.7) 1px,transparent 1px),
+        linear-gradient(135deg,#cfe3c1,#d8edf7);
+      background-size:50px 50px,50px 50px,100% 100%;
+      touch-action:none;
+      cursor:crosshair;
+    }
+
+    .map-help{
+      padding:12px 14px;
+      background:#fff7ed;
+      color:#9a3412;
+      font-size:13px;
+      line-height:1.45;
+      border-top:1px solid #fed7aa;
+    }
+
+    .estimate-card{
+      padding:0;
+      overflow:hidden;
+      position:sticky;
+      top:18px;
+    }
+
+    .estimate-top{
+      background:linear-gradient(135deg,var(--navy),var(--navy2));
+      color:#fff;
+      padding:22px;
+    }
+
+    .estimate-top span{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:rgba(255,255,255,.66);
+      font-weight:900;
+    }
+
+    .estimate-top strong{
+      display:block;
+      font-size:44px;
+      line-height:1;
+      letter-spacing:-.06em;
+      margin-top:8px;
+    }
+
+    .estimate-top small{
+      display:block;
+      margin-top:8px;
+      color:rgba(255,255,255,.68);
+      line-height:1.4;
+    }
+
+    .estimate-body{padding:18px 20px}
+    .summary-line{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:14px;
+      padding:12px 0;
+      border-bottom:1px solid var(--line);
+      font-size:14px;
+    }
+    .summary-line:last-child{border-bottom:0}
+    .summary-line span{color:var(--muted)}
+    .summary-line strong{text-align:right}
+
+    .disclaimer{
+      background:#f8fafc;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:13px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.55;
+      margin-top:14px;
+    }
+
+    .submit-row{
+      display:flex;
+      gap:10px;
+      margin-top:18px;
+      flex-wrap:wrap;
+    }
+
+    .submit-row .btn{flex:1;min-width:180px}
+
+    .success{
+      display:none;
+      margin-top:14px;
+      border:1px solid #bbf7d0;
+      background:#f0fdf4;
+      color:#166534;
+      border-radius:16px;
+      padding:13px 14px;
+      font-weight:800;
+      line-height:1.45;
+    }
+
+    .success.show{display:block}
+
+    .footer{
+      background:#071832;
+      color:#fff;
+      padding:34px 18px;
+      text-align:center;
+      color:rgba(255,255,255,.64);
+      font-size:14px;
+    }
+
+
+    .address-row{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:10px;
+      align-items:end;
+    }
+
+    .address-go{
+      height:47px;
+      padding:0 16px;
+      border:none;
+      border-radius:15px;
+      background:var(--navy);
+      color:#fff;
+      font-weight:900;
+      white-space:nowrap;
+    }
+
+    .service-options{
+      display:grid;
+      gap:12px;
+      margin:8px 0 14px;
+    }
+
+    .service-option-card{
+      background:#f8fbff;
+      border:1.5px solid var(--line);
+      border-radius:18px;
+      padding:14px;
+    }
+
+    .service-option-title{
+      font-size:13px;
+      font-weight:900;
+      color:var(--navy);
+      margin-bottom:10px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    #drawMap{
+      width:100%;
+      height:420px;
+      display:block;
+      touch-action:none;
+      cursor:crosshair;
+      background:#dbeafe;
+    }
+
+    .map-status{
+      padding:10px 12px;
+      background:#eef4ff;
+      color:var(--navy);
+      border-bottom:1px solid var(--line);
+      font-size:12px;
+      font-weight:800;
+      line-height:1.4;
+    }
+
+    .map-status.error{
+      background:#fef2f2;
+      color:#b91c1c;
+    }
+
+    @media(max-width:620px){
+      .address-row{grid-template-columns:1fr}
+      .address-go{width:100%}
+      #drawMap{height:360px}
+    }
+
+    @media(max-width:900px){
+      .hero-grid,.booking-grid{grid-template-columns:1fr}
+      .estimate-card{position:relative;top:auto}
+      .steps{grid-template-columns:1fr}
+      .nav-links{display:none}
+    }
+
+    @media(max-width:620px){
+      .hero{padding-top:18px}
+      .hero-actions .btn{width:100%}
+      .phone{min-height:auto}
+      .section{padding:44px 14px}
+      .section-head{display:block}
+      .grid2,.service-grid{grid-template-columns:1fr}
+      #drawMap{height:330px}
+      .map-toolbar{align-items:flex-start;flex-direction:column}
+      .tool-buttons{justify-content:flex-start}
+      .estimate-top strong{font-size:38px}
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <nav class="nav">
+      <div class="brand"><div class="brand-mark">P</div>ProScope</div>
+      <div class="nav-links">
+        <a href="#how">How it works</a>
+        <a href="#book">Book estimate</a>
+        <a href="#map">Draw your project</a>
+      </div>
+    </nav>
+
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">⚡ Fast contractor estimates before the site visit</div>
+        <h1>Book your appointment and sketch the job in minutes.</h1>
+        <p class="hero-copy">Choose what you need, draw the fence or outdoor project area, and get a potential estimate before the contractor arrives.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#book">Book an Appointment</a>
+          <a class="btn blue" href="#map">Draw Project Map</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="phone">
+          <div class="phone-top">
+            <span>Live Estimate</span>
+            <span id="phoneEstimate">$0</span>
+          </div>
+          <div class="mini-map">
+            <svg viewBox="0 0 320 250" preserveAspectRatio="none">
+              <polyline points="48,176 96,104 184,86 258,158" fill="none" stroke="#10295f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="48" cy="176" r="8" fill="#2563eb"/>
+              <circle cx="96" cy="104" r="8" fill="#2563eb"/>
+              <circle cx="184" cy="86" r="8" fill="#2563eb"/>
+              <circle cx="258" cy="158" r="8" fill="#2563eb"/>
+            </svg>
+          </div>
+          <div class="mini-stat-row">
+            <div class="mini-stat"><span>Fence Length</span><strong id="phoneFeet">0 ft</strong></div>
+            <div class="mini-stat"><span>Selected</span><strong id="phoneServices">0</strong></div>
+          </div>
+          <div style="margin-top:12px;border-radius:18px;background:#f8fafc;border:1px solid #e3eaf3;padding:14px;color:#667085;font-size:13px;line-height:1.55">
+            Customer can request a time, pick services, add notes, and send a map-based estimate request directly to your team.
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="how" class="section">
+    <div class="section-head">
+      <div>
+        <h2>Simple enough for homeowners. Useful enough for contractors.</h2>
+        <p class="lead">The goal is not to replace the final quote. It gives your team a better starting point before showing up.</p>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-icon">1</div>
+        <h3>Customer selects the job</h3>
+        <p>Fence, roof, deck, driveway, repairs, or other work can be selected before the appointment.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">2</div>
+        <h3>Customer draws the map</h3>
+        <p>They tap points to sketch the project area. The page calculates potential length and cost.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">3</div>
+        <h3>You get a cleaner lead</h3>
+        <p>Contact info, job notes, service type, appointment request, and estimate details are ready to review.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="book" class="section" style="padding-top:12px">
+    <div class="booking-grid">
+      <div class="form-card">
+        <div class="form-title">
+          <h3>Book an Appointment</h3>
+          <div class="badge">Potential estimate</div>
+        </div>
+<div class="grid2">
+          <div class="field">
+            <label>Full Name</label>
+            <input id="name" placeholder="Jane Smith" />
+          </div>
+          <div class="field">
+            <label>Phone</label>
+            <input id="phone" placeholder="(555) 555-5555" />
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label>Email</label>
+            <input id="email" type="email" placeholder="jane@email.com" />
+          </div>
+          <div class="field">
+            <label>Preferred Date</label>
+            <input id="date" type="date" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Project Address</label>
+          <div class="address-row">
+            <input id="address" placeholder="123 Main St, Little Elm, TX" />
+            <button type="button" class="address-go" id="addressGoBtn">Enter</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>What do you need?</label>
+          <div class="service-grid" id="serviceGrid">
+            <button type="button" class="service" data-service="Fence" data-rate="42">
+              <div class="check">✓</div><div class="emoji">🪵</div><strong>Fence</strong><span>$42 / ft starting point</span>
+            </button>
+            <button type="button" class="service" data-service="Roof" data-rate="650">
+              <div class="check">✓</div><div class="emoji">🏠</div><strong>Roof</strong><span>Flat project estimate</span>
+            </button>
+            <button type="button" class="service" data-service="Deck" data-rate="55">
+              <div class="check">✓</div><div class="emoji">🪚</div><strong>Deck</strong><span>$55 / sq/ft placeholder</span>
+            </button>
+            <button type="button" class="service" data-service="Driveway" data-rate="14">
+              <div class="check">✓</div><div class="emoji">🚗</div><strong>Driveway</strong><span>$14 / sq/ft placeholder</span>
+            </button>
+            <button type="button" class="service" data-service="Repairs" data-rate="350">
+              <div class="check">✓</div><div class="emoji">🔧</div><strong>Repairs</strong><span>Base visit estimate</span>
+            </button>
+            <button type="button" class="service" data-service="Other" data-rate="250">
+              <div class="check">✓</div><div class="emoji">➕</div><strong>Other</strong><span>Custom request</span>
+            </button>
+          </div>
+        </div>
+<div id="serviceOptions" class="service-options"></div>
+
+        <div class="field">
+          <label>Project Notes</label>
+          <textarea id="notes" placeholder="Tell us about repairs, access, pets, HOA, timing, or anything else we should know."></textarea>
+        </div>
+<div id="map" class="map-card">
+          <div class="map-toolbar">
+            <div class="map-toolbar-left">
+              <div class="map-toolbar-title">Draw your fence or project line</div>
+              <div class="map-toolbar-sub">Tap to add points. Drag a point to adjust. Double-click a point to remove it.</div>
+            </div>
+            <div class="tool-buttons">
+              <button type="button" class="tool active" id="drawTool">Draw</button>
+              <button type="button" class="tool" id="undoBtn">Undo</button>
+              <button type="button" class="tool danger" id="clearBtn">Clear</button>
+            </div>
+          </div>
+          <div id="mapStatus" class="map-status">Enter an address, then click Enter. The map will center on the property. Tap the map to draw the fence line.</div>
+          <div id="drawMap"></div>
+          <div class="map-help">This is a customer-provided sketch for planning only. Final measurements and quote are confirmed after review.</div>
+        </div>
+
+        <div class="submit-row">
+          <button type="button" class="btn green" id="submitBtn">Request Appointment</button>
+          <button type="button" class="btn ghost" id="copyBtn">Copy Lead Summary</button>
+        </div>
+        <div class="success" id="successBox">Appointment request captured. In a live app, this would send to your CRM, email, or calendar.</div>
+      </div>
+
+      <aside class="estimate-card">
+        <div class="estimate-top">
+          <span>Potential Estimate</span>
+          <strong id="estimateTotal">$0</strong>
+          <small>Not a final quote. This helps the contractor understand the job before the appointment.</small>
+        </div>
+        <div class="estimate-body">
+          <div class="summary-line"><span>Selected services</span><strong id="selectedServices">Fence</strong></div>
+          <div class="summary-line"><span>Drawn length</span><strong id="lengthFeet">0 ft</strong></div>
+          <div class="summary-line"><span>Fence rate</span><strong id="rateDisplay">$42 / ft</strong></div>
+          <div class="summary-line"><span>Gate add-ons</span><strong id="gateDisplay">$0</strong></div>
+          <div class="summary-line"><span>Appointment date</span><strong id="dateDisplay">Not selected</strong></div>
+          <div class="disclaimer">
+            Pricing is a placeholder for the landing page. Connect this to your real price rules later by service, material, area, urgency, and minimum job price.
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <footer class="footer">
+    © <span id="year"></span> ProScope. Built for contractors who want cleaner leads and faster estimates.
+  </footer>
+
+<script>
+  const GOOGLE_MAPS_API_KEY = "AIzaSyDv7qvvjkVxLy9etCXVVWyMm8dkKsXi5uk";
+
+  let map;
+  let geocoder;
+  let fencePath;
+  let fenceMarkers = [];
+  let selectedLatLngs = [];
+  let mapReady = false;
+
+  const serviceButtons = [...document.querySelectorAll('.service')];
+  const material = document.getElementById('material');
+  const gates = document.getElementById('gates');
+  const dateInput = document.getElementById('date');
+  const addressInput = document.getElementById('address');
+  const addressGoBtn = document.getElementById('addressGoBtn');
+  const mapStatus = document.getElementById('mapStatus');
+  const serviceOptions = document.getElementById('serviceOptions');
+
+  const estimateTotal = document.getElementById('estimateTotal');
+  const selectedServicesEl = document.getElementById('selectedServices');
+  const lengthFeetEl = document.getElementById('lengthFeet');
+  const rateDisplay = document.getElementById('rateDisplay');
+  const gateDisplay = document.getElementById('gateDisplay');
+  const dateDisplay = document.getElementById('dateDisplay');
+  const phoneEstimate = document.getElementById('phoneEstimate');
+  const phoneFeet = document.getElementById('phoneFeet');
+  const phoneServices = document.getElementById('phoneServices');
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  function setMapStatus(message, isError=false){
+    mapStatus.textContent = message;
+    mapStatus.classList.toggle('error', !!isError);
+  }
+
+  function loadGoogleMaps(){
+    if(window.google && window.google.maps){
+      initMap();
+      return;
+    }
+
+    window.initMap = initMap;
+
+    const script = document.createElement('script');
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_API_KEY}&libraries=places,geometry&callback=initMap`;
+    script.async = true;
+    script.defer = true;
+    script.onerror = () => setMapStatus('Google Maps did not load. Check that Maps JavaScript API is enabled and the key is allowed for this page.', true);
+    document.head.appendChild(script);
+  }
+
+  function initMap(){
+    geocoder = new google.maps.Geocoder();
+
+    map = new google.maps.Map(document.getElementById('drawMap'), {
+      center: { lat: 33.1626, lng: -96.9375 },
+      zoom: 18,
+      mapTypeId: 'satellite',
+      tilt: 0,
+      streetViewControl: false,
+      mapTypeControl: true,
+      fullscreenControl: true
+    });
+
+    fencePath = new google.maps.Polyline({
+      path: selectedLatLngs,
+      geodesic: true,
+      strokeColor: '#10295f',
+      strokeOpacity: 1,
+      strokeWeight: 5,
+      map
+    });
+
+    map.addListener('click', (e) => {
+      addFencePoint(e.latLng);
+    });
+
+    mapReady = true;
+    setMapStatus('Map ready. Enter an address and press Enter, then tap the map to draw the fence line.');
+  }
+
+  function geocodeAddress(){
+    const address = addressInput.value.trim();
+
+    if(!address){
+      setMapStatus('Type an address first.', true);
+      addressInput.focus();
+      return;
+    }
+
+    if(!mapReady || !geocoder){
+      setMapStatus('Map is still loading. Try again in a second.', true);
+      return;
+    }
+
+    setMapStatus('Finding property...');
+
+    geocoder.geocode({ address }, (results, status) => {
+      if(status === 'OK' && results[0]){
+        const loc = results[0].geometry.location;
+        map.setCenter(loc);
+        map.setZoom(20);
+
+        new google.maps.Marker({
+          map,
+          position: loc,
+          title: results[0].formatted_address
+        });
+
+        setMapStatus('Property loaded. Now select what they need or tap the map to draw the fence line.');
+
+        const serviceGrid = document.getElementById('serviceGrid');
+        if(serviceGrid){
+          serviceGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }else{
+        setMapStatus('Could not find that address. Try adding city and state.', true);
+      }
+    });
+  }
+
+  function addFencePoint(latLng){
+    selectedLatLngs.push(latLng);
+
+    const marker = new google.maps.Marker({
+      position: latLng,
+      map,
+      label: {
+        text: String(selectedLatLngs.length),
+        color: "#ffffff",
+        fontSize: "9px",
+        fontWeight: "700"
+      },
+      icon: {
+        path: google.maps.SymbolPath.CIRCLE,
+        scale: 6,
+        fillColor: "#2563eb",
+        fillOpacity: 1,
+        strokeColor: "#ffffff",
+        strokeWeight: 2
+      },
+      draggable: true
+    });
+
+    const markerIndex = fenceMarkers.length;
+
+    marker.addListener('drag', () => {
+      selectedLatLngs[markerIndex] = marker.getPosition();
+      redrawFence();
+    });
+
+    marker.addListener('dblclick', () => {
+      removeFencePoint(markerIndex);
+    });
+
+    fenceMarkers.push(marker);
+    redrawFence();
+  }
+
+  function removeFencePoint(index){
+    if(!fenceMarkers[index]) return;
+
+    fenceMarkers[index].setMap(null);
+    fenceMarkers.splice(index,1);
+    selectedLatLngs.splice(index,1);
+
+    fenceMarkers.forEach((m,i)=>{
+      m.setLabel(String(i+1));
+      google.maps.event.clearListeners(m, 'drag');
+      google.maps.event.clearListeners(m, 'dblclick');
+
+      m.addListener('drag', () => {
+        selectedLatLngs[i] = m.getPosition();
+        redrawFence();
+      });
+
+      m.addListener('dblclick', () => {
+        removeFencePoint(i);
+      });
+    });
+
+    redrawFence();
+  }
+
+  function redrawFence(){
+    fencePath.setPath(selectedLatLngs);
+    updateEstimate();
+  }
+
+  function undoFencePoint(){
+    const marker = fenceMarkers.pop();
+    if(marker) marker.setMap(null);
+    selectedLatLngs.pop();
+    redrawFence();
+  }
+
+  function clearFence(){
+    fenceMarkers.forEach(marker => marker.setMap(null));
+    fenceMarkers = [];
+    selectedLatLngs = [];
+    redrawFence();
+  }
+
+  function getLengthFeet(){
+    if(!window.google || !google.maps || !google.maps.geometry || selectedLatLngs.length < 2) return 0;
+
+    let meters = 0;
+    for(let i=1; i<selectedLatLngs.length; i++){
+      meters += google.maps.geometry.spherical.computeDistanceBetween(selectedLatLngs[i-1], selectedLatLngs[i]);
+    }
+
+    return Math.round(meters * 3.28084);
+  }
+
+  function selectedServices(){
+    return serviceButtons.filter(btn => btn.classList.contains('active')).map(btn => btn.dataset.service);
+  }
+
+  function renderServiceOptions(){
+    const services = selectedServices();
+    let html = '';
+
+    if(services.includes('Fence')){
+      html += `
+        <div class="service-option-card">
+          <div class="service-option-title">🪵 Fence Details</div>
+          <div class="grid2">
+            <div class="field">
+              <label>Fence Work</label>
+              <select id="fenceWork">
+                <option>New Fence</option>
+                <option>Fence Repair</option>
+                <option>Post Replacement</option>
+                <option>Gate Repair</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Fence Location</label>
+              <select id="fenceLocation">
+                <option>Backyard</option>
+                <option>Front Yard</option>
+                <option>Side Yard</option>
+                <option>Full Perimeter</option>
+              </select>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    if(services.includes('Roof')){
+      html += `
+        <div class="service-option-card">
+          <div class="service-option-title">🏠 Roof Details</div>
+          <div class="grid2">
+            <div class="field">
+              <label>Roof Request</label>
+              <select id="roofRequest">
+                <option>Roof Repair</option>
+                <option>Storm Damage Inspection</option>
+                <option>Leak Repair</option>
+                <option>Full Roof Replacement</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Roof Type</label>
+              <select id="roofType">
+                <option>Shingle</option>
+                <option>Metal</option>
+                <option>Tile</option>
+                <option>Flat Roof</option>
+              </select>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    if(services.includes('Deck')){
+      html += `
+        <div class="service-option-card">
+          <div class="service-option-title">🪚 Deck Details</div>
+          <div class="grid2">
+            <div class="field">
+              <label>Deck Request</label>
+              <select id="deckRequest">
+                <option>Deck Repair</option>
+                <option>New Deck</option>
+                <option>Staining / Sealing</option>
+                <option>Board Replacement</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Deck Material</label>
+              <select id="deckMaterial">
+                <option>Pressure Treated Wood</option>
+                <option>Cedar</option>
+                <option>Composite</option>
+              </select>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    if(services.includes('Driveway')){
+      html += `
+        <div class="service-option-card">
+          <div class="service-option-title">🚗 Driveway Details</div>
+          <div class="grid2">
+            <div class="field">
+              <label>Driveway Request</label>
+              <select id="drivewayRequest">
+                <option>Repair</option>
+                <option>New Concrete</option>
+                <option>Extension</option>
+                <option>Resurface</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Surface</label>
+              <select id="drivewaySurface">
+                <option>Concrete</option>
+                <option>Asphalt</option>
+                <option>Pavers</option>
+                <option>Gravel</option>
+              </select>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    if(services.includes('Repairs')){
+      html += `
+        <div class="service-option-card">
+          <div class="service-option-title">🔧 Repair Details</div>
+          <div class="field">
+            <label>Repair Type</label>
+            <select id="repairType">
+              <option>General Repair</option>
+              <option>Storm Damage</option>
+              <option>Rot / Water Damage</option>
+              <option>Structural Issue</option>
+            </select>
+          </div>
+        </div>`;
+    }
+
+    serviceOptions.innerHTML = html;
+
+    const dynamicFenceMaterial = document.getElementById('dynamicFenceMaterial');
+    const dynamicGates = document.getElementById('dynamicGates');
+
+    if(dynamicFenceMaterial){
+      dynamicFenceMaterial.addEventListener('input', updateEstimate);
+    }
+
+    if(dynamicGates){
+      dynamicGates.addEventListener('input', updateEstimate);
+    }
+  }
+
+  function updateEstimate(){
+    const services = selectedServices();
+    const feet = getLengthFeet();
+    const dynamicFenceMaterial = document.getElementById('dynamicFenceMaterial');
+    const dynamicGates = document.getElementById('dynamicGates');
+    const fenceRate = Number(dynamicFenceMaterial ? dynamicFenceMaterial.value : 42);
+    const gateCost = Number(dynamicGates ? dynamicGates.value : 0);
+
+    let total = 0;
+
+    if(services.includes('Fence')){
+      total += feet * fenceRate + gateCost;
+    }
+
+    services.forEach(service=>{
+      if(service === 'Roof') total += 650;
+      if(service === 'Deck') total += 1200;
+      if(service === 'Driveway') total += 900;
+      if(service === 'Repairs') total += 350;
+      if(service === 'Other') total += 250;
+    });
+
+    if(total > 0 && total < 750) total = 750;
+
+    const totalFormatted = money(total);
+    estimateTotal.textContent = totalFormatted;
+    phoneEstimate.textContent = totalFormatted;
+    selectedServicesEl.textContent = services.length ? services.join(', ') : 'None selected';
+    lengthFeetEl.textContent = feet + ' ft';
+    phoneFeet.textContent = feet + ' ft';
+    phoneServices.textContent = services.length;
+    rateDisplay.textContent = '$' + fenceRate + ' / ft';
+    gateDisplay.textContent = money(gateCost);
+    dateDisplay.textContent = dateInput.value ? new Date(dateInput.value + 'T12:00:00').toLocaleDateString() : 'Not selected';
+  }
+
+  function money(num){
+    return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(num || 0);
+  }
+
+  addressInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      geocodeAddress();
+    }
+  });
+
+  addressGoBtn.addEventListener('click', geocodeAddress);
+
+  document.getElementById('undoBtn').addEventListener('click', undoFencePoint);
+  document.getElementById('clearBtn').addEventListener('click', clearFence);
+
+  serviceButtons.forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      btn.classList.toggle('active');
+      renderServiceOptions();
+      updateEstimate();
+    });
+  });
+
+  [dateInput].forEach(el=>el.addEventListener('input',updateEstimate));
+
+  document.getElementById('submitBtn').addEventListener('click',()=>{
+    document.getElementById('successBox').classList.add('show');
+    document.getElementById('successBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+
+  document.getElementById('copyBtn').addEventListener('click',async()=>{
+    const summary = buildLeadSummary();
+    try{
+      await navigator.clipboard.writeText(summary);
+      alert('Lead summary copied.');
+    }catch(err){
+      alert(summary);
+    }
+  });
+
+  function buildLeadSummary(){
+    return [
+      'NEW APPOINTMENT REQUEST',
+      'Name: ' + (document.getElementById('name').value || ''),
+      'Phone: ' + (document.getElementById('phone').value || ''),
+      'Email: ' + (document.getElementById('email').value || ''),
+      'Address: ' + (addressInput.value || ''),
+      'Preferred Date: ' + (dateInput.value || ''),
+      'Services: ' + selectedServices().join(', '),
+      'Drawn Length: ' + getLengthFeet() + ' ft',
+      'Material Rate: $' + material.value + ' / ft',
+      'Gate Add-on: ' + gateDisplay.textContent,
+      'Potential Estimate: ' + estimateTotal.textContent,
+      'Notes: ' + (document.getElementById('notes').value || '')
+    ].join('\\n');
+  }
+
+  updateEstimate();
+  loadGoogleMaps();
+</script>
+</body>
+</html>
