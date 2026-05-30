@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>HandyPro</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --bg:#1a1a18;--bg2:#222220;--bg3:#2a2a28;--card:#242422;
+  --border:#363632;--border2:#444440;
+  --text:#e8e4dc;--muted:#8a8680;--dim:#5a5652;
+  --amber:#f59e0b;--amber2:#fbbf24;
+  --amber-dim:rgba(245,158,11,.12);--amber-glow:rgba(245,158,11,.25);
+  --red:#ef4444;--red-dim:rgba(239,68,68,.12);
+  --green:#22c55e;--green-dim:rgba(34,197,94,.12);
+  --scratch:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0,rgba(255,255,255,.015) 1px,transparent 1px,transparent 8px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{min-height:100%;background:#0d0d0b;font-family:"IBM Plex Sans",sans-serif;color:var(--text);overflow:hidden}
+button,input,textarea,select{font:inherit}
+.app{max-width:430px;width:100%;height:100dvh;margin:0 auto;background:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 80px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.04)}
+.app::before{content:"";position:absolute;inset:0;background:var(--scratch);pointer-events:none;z-index:0;opacity:.6}
+.screen{display:none;position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding-bottom:72px;z-index:1}
+.screen.active{display:block}
+.screen::-webkit-scrollbar{width:3px}
+.screen::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* TOPBAR */
+.topbar{height:66px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 11px;background:var(--bg);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;flex-shrink:0}
+.tb-logo{font-family:"Bebas Neue",cursive;font-size:26px;letter-spacing:.06em;color:var(--amber);line-height:1;text-shadow:0 0 20px var(--amber-glow)}
+.tb-sub{font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--muted);letter-spacing:.08em;margin-top:1px}
+.icon-btn{width:36px;height:36px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--muted);font-size:15px;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+.icon-btn:active{background:var(--border2)}
+
+/* BOTTOM NAV */
+.bottom-nav{position:absolute;left:0;right:0;bottom:0;height:62px;background:var(--bg);border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr 56px 1fr 1fr;align-items:center;padding:0 4px calc(4px + env(safe-area-inset-bottom));z-index:50}
+.nav-btn{background:none;border:none;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;cursor:pointer;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-family:"IBM Plex Mono",monospace;transition:.15s;width:100%}
+.nav-btn .ni{font-size:17px;line-height:1}
+.nav-btn.active{color:var(--amber)}
+.fab-wrap{display:grid;place-items:center}
+.fab{width:50px;height:50px;border-radius:50%;border:none;background:var(--amber);color:#111;font-size:22px;cursor:pointer;box-shadow:0 4px 16px var(--amber-glow),0 0 0 1px rgba(245,158,11,.4);display:grid;place-items:center;font-weight:700}
+.fab:active{transform:scale(.93)}
+
+/* STACK/CARDS */
+.stack{display:grid;gap:10px;padding:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.card-head{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+.card-head h3{font-family:"Bebas Neue",cursive;font-size:15px;letter-spacing:.06em;color:var(--text)}
+.card-body{padding:12px 14px}
+.tag{font-family:"IBM Plex Mono",monospace;padding:3px 7px;border-radius:4px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap}
+.tag.amber{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+.tag.red{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.tag.green{background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.tag.muted{background:var(--bg3);color:var(--muted);border:1px solid var(--border)}
+.tag.blue{background:rgba(96,165,250,.1);color:#60a5fa;border:1px solid rgba(96,165,250,.2)}
+
+/* METRICS */
+.metric-strip{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.metric{background:var(--card);padding:12px 10px}
+.m-lbl{font-family:"IBM Plex Mono",monospace;font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.m-val{font-family:"Bebas Neue",cursive;font-size:26px;color:var(--text);line-height:1;margin-top:3px}
+.m-val.amber{color:var(--amber)}
+.m-sub{font-size:9px;color:var(--dim);margin-top:1px}
+
+/* JOB ROWS */
+.job-row{padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer}
+.job-row:last-child{border-bottom:none}
+.job-row:active{background:var(--bg3)}
+.jr-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.jr-name{font-size:13px;font-weight:700;color:var(--text);line-height:1.25}
+.jr-addr{font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--muted);margin-top:2px}
+.jr-meta{display:flex;align-items:center;gap:5px;margin-top:5px;flex-wrap:wrap}
+.jr-amt{font-family:"Bebas Neue",cursive;font-size:16px;color:var(--amber);flex-shrink:0}
+.jr-time{font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--dim)}
+
+/* BUTTONS */
+.btn{border:none;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.1s}
+.btn:active{opacity:.8;transform:scale(.97)}
+.btn.amber{background:var(--amber);color:#111}
+.btn.ghost{background:var(--bg3);color:var(--muted);border:1px solid var(--border)}
+.btn.danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.btn.green{background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.btn.outline{background:transparent;color:var(--amber);border:1px solid rgba(245,158,11,.4)}
+.btn.full{width:100%}
+.btn.lg{padding:13px 16px;font-size:14px}
+.btn.blue{background:rgba(96,165,250,.1);color:#60a5fa;border:1px solid rgba(96,165,250,.2)}
+
+/* FIELDS */
+.field{margin-bottom:10px}
+.field label{display:block;font-family:"IBM Plex Mono",monospace;font-size:9px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:5px;font-weight:700}
+.field input,.field textarea,.field select{width:100%;padding:10px 12px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--text);font-size:14px;outline:none;transition:.15s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--amber)}
+.field textarea{min-height:70px;resize:vertical}
+.field select option{background:var(--bg2);color:var(--text)}
+.field input::placeholder,.field textarea::placeholder{color:var(--dim)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* PARTS */
+.part-row{display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid var(--border)}
+.part-row:last-child{border-bottom:none}
+.part-qty{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--amber);background:var(--amber-dim);border:1px solid rgba(245,158,11,.2);border-radius:4px;padding:2px 6px;flex-shrink:0;min-width:28px;text-align:center}
+.part-name{flex:1;font-size:12px;color:var(--text);font-weight:500}
+.part-price{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);flex-shrink:0}
+.part-del{width:22px;height:22px;border-radius:5px;border:none;background:transparent;color:var(--dim);font-size:12px;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+
+/* TIMER */
+.timer-display{font-family:"Bebas Neue",cursive;font-size:52px;letter-spacing:.04em;color:var(--text);text-align:center;line-height:1;padding:10px 0}
+.timer-display.running{color:var(--amber);text-shadow:0 0 24px var(--amber-glow)}
+
+/* BILL ROWS */
+.bill-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+.bill-row:last-child{border-bottom:none}
+.bill-desc{font-size:12px;font-weight:600;color:var(--text)}
+.bill-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.bill-amt{font-family:"Bebas Neue",cursive;font-size:17px;color:var(--amber);flex-shrink:0}
+.parts-total{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:2px solid var(--border2);margin-top:4px}
+.parts-total-lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-family:"IBM Plex Mono",monospace}
+.parts-total-val{font-family:"Bebas Neue",cursive;font-size:22px;color:var(--amber)}
+
+/* STATUS TABS */
+.status-tabs{display:flex;gap:1px;background:var(--border);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.status-tab{flex:1;padding:9px 4px;border:none;background:var(--bg3);color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;font-family:"IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+.status-tab.on{background:var(--amber);color:#111}
+
+/* PRICE HERO */
+.price-hero{background:linear-gradient(135deg,#1a1a14,#2a2412);border:1px solid rgba(245,158,11,.2);border-radius:12px;padding:16px;text-align:center;margin-bottom:10px}
+.price-hero-amt{font-family:"Bebas Neue",cursive;font-size:48px;color:var(--amber);line-height:1;text-shadow:0 0 24px var(--amber-glow)}
+.price-hero-lbl{font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
+
+/* CALLOUT */
+.callout{border-left:3px solid var(--amber);background:var(--amber-dim);border-radius:0 8px 8px 0;padding:9px 12px;font-size:12px;color:var(--text);line-height:1.6;margin-bottom:10px}
+.callout.green{border-color:var(--green);background:var(--green-dim)}
+.callout.red{border-color:var(--red);background:var(--red-dim)}
+
+/* EMPTY */
+.empty{padding:24px 16px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}
+.empty-ico{font-size:32px;margin-bottom:8px;opacity:.4}
+
+/* TOAST */
+.toast{position:absolute;top:74px;left:50%;transform:translateX(-50%);background:var(--card);color:var(--text);border:1px solid var(--border2);padding:9px 16px;border-radius:8px;font-size:12px;font-weight:700;z-index:999;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4);font-family:"IBM Plex Mono",monospace}
+.toast.show{opacity:1}
+
+/* NOTE CARD */
+.note-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.6;font-style:italic}
+
+/* STEP BANNER */
+.step-banner{background:linear-gradient(135deg,#1c1c14,#262610);border-bottom:1px solid rgba(245,158,11,.12);padding:16px;margin:-16px -16px 14px}
+.step-banner h2{font-family:"Bebas Neue",cursive;font-size:22px;letter-spacing:.06em;color:var(--amber)}
+.step-banner p{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5}
+
+/* CAT GRID */
+.cat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.cat-tile{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 8px;text-align:center;cursor:pointer}
+.cat-tile:active,.cat-tile.on{border-color:var(--amber);background:var(--amber-dim)}
+.cat-tile-ico{font-size:22px;margin-bottom:5px}
+.cat-tile-lbl{font-size:9px;font-weight:700;color:var(--muted);line-height:1.2}
+.cat-tile.on .cat-tile-lbl{color:var(--amber)}
+
+/* PILL ROW */
+.pill{padding:7px 11px;border-radius:6px;border:1px solid var(--border2);background:var(--bg3);color:var(--muted);font-size:11px;font-weight:700;cursor:pointer}
+.pill.on{border-color:var(--amber);background:var(--amber-dim);color:var(--amber)}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px}
+
+/* DETAIL OVERLAY */
+.detail-ov{position:absolute;inset:0;background:var(--bg);z-index:60;display:none;flex-direction:column;overflow:hidden}
+.detail-ov.active{display:flex}
+.detail-hdr{background:var(--bg);border-bottom:1px solid var(--border);padding:13px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.detail-hdr-title{flex:1;font-family:"Bebas Neue",cursive;font-size:18px;letter-spacing:.06em;color:var(--text)}
+.detail-body{flex:1;overflow-y:auto;padding:14px}
+
+/* JOB WIZARD */
+.wiz-overlay{position:absolute;inset:0;background:var(--bg);z-index:65;display:none;flex-direction:column}
+.wiz-overlay.active{display:flex}
+.wiz-hdr{background:var(--bg);border-bottom:1px solid var(--border);padding:13px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.wiz-title{font-family:"Bebas Neue",cursive;font-size:18px;letter-spacing:.06em;color:var(--text);flex:1}
+.wiz-step{font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--muted)}
+.wiz-progress{height:3px;background:var(--border);flex-shrink:0}
+.wiz-prog-fill{height:100%;background:var(--amber);transition:width .25s}
+.wiz-body{flex:1;overflow-y:auto;padding:16px}
+.wiz-foot{border-top:1px solid var(--border);padding:11px 14px;display:flex;gap:10px;flex-shrink:0}
+
+/* FAB MENU */
+.fab-ov{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:55;display:none}
+.fab-ov.open{display:block}
+.fab-menu{position:absolute;left:16px;right:16px;bottom:72px;z-index:56;display:none;flex-direction:column;gap:8px}
+.fab-menu.open{display:flex}
+.fab-item{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:14px 16px;font-weight:700;font-size:14px;color:var(--text);display:flex;align-items:center;gap:12px;cursor:pointer}
+.fab-item-ico{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-size:17px;flex-shrink:0}
+.fab-item-title{font-size:14px;font-weight:800;color:var(--text)}
+.fab-item-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.fab-close{width:50px;height:50px;border-radius:50%;border:none;background:var(--red);color:#fff;font-size:20px;cursor:pointer;margin:0 auto;display:block;box-shadow:0 4px 16px rgba(239,68,68,.3)}
+
+/* MAP OVERLAY */
+.map-ov{position:absolute;inset:0;background:var(--bg);z-index:70;display:none;flex-direction:column}
+.map-ov.active{display:flex}
+.map-ov-hdr{background:var(--bg);border-bottom:1px solid var(--border);padding:13px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.map-ov-title{flex:1;font-family:"Bebas Neue",cursive;font-size:18px;color:var(--text)}
+.map-ov-sub{font-size:10px;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+.map-addr-bar{display:flex;gap:8px;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.map-addr-bar input{flex:1;padding:9px 12px;border:1px solid var(--border2);border-radius:8px;font-size:13px;background:var(--bg3);color:var(--text);outline:none}
+.map-toolbar{display:flex;gap:8px;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+#mapEl{flex:1;background:#2a3a2a;min-height:160px}
+.map-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px;flex-shrink:0}
+.map-stat{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px}
+.map-stat .k{font-size:9px;text-transform:uppercase;letter-spacing:.07em;font-weight:800;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+.map-stat .v{font-family:"Bebas Neue",cursive;font-size:22px;color:var(--amber);margin-top:3px;line-height:1}
+.map-rate-row{display:flex;align-items:center;gap:10px;padding:0 12px 6px;flex-shrink:0}
+.map-rate-row label{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;font-family:"IBM Plex Mono",monospace}
+.map-rate-row input{flex:1;padding:9px 12px;border:1px solid var(--border2);border-radius:8px;font-size:14px;font-weight:700;background:var(--bg3);color:var(--text);outline:none}
+.map-apply-btn{width:calc(100% - 24px);margin:0 12px 12px;padding:13px;border:none;border-radius:10px;background:var(--green);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;flex-shrink:0}
+
+/* MODAL */
+.modal-bd{position:absolute;inset:0;background:rgba(0,0,0,.7);z-index:80;display:none;align-items:flex-end;justify-content:center}
+.modal-bd.show{display:flex}
+.modal-sht{background:var(--bg2);border-radius:16px 16px 0 0;width:100%;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;border-top:1px solid var(--border2)}
+.modal-hdl{width:36px;height:4px;border-radius:99px;background:var(--border2);margin:12px auto 0;flex-shrink:0}
+.modal-head{padding:12px 16px 10px;border-bottom:1px solid var(--border);flex-shrink:0}
+.modal-title{font-family:"Bebas Neue",cursive;font-size:18px;letter-spacing:.06em;color:var(--text)}
+.modal-body{overflow-y:auto;flex:1;padding:14px 16px}
+.modal-foot{padding:11px 16px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0}
+
+/* SOV (custom sheet overlay) */
+.sov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9000;display:none;align-items:flex-end;justify-content:center}
+.sov.show{display:flex}
+.sht{background:var(--bg2);border-radius:16px 16px 0 0;padding:16px 16px 24px;width:100%;max-width:430px;max-height:82dvh;overflow-y:auto;border-top:1px solid var(--border2)}
+.sht-hdl{width:36px;height:4px;border-radius:99px;background:var(--border2);margin:0 auto 14px}
+.sht-t{font-family:"Bebas Neue",cursive;font-size:20px;letter-spacing:.06em;color:var(--text);margin-bottom:4px}
+.sht-s{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6}
+.sht-inp{width:100%;border:1.5px solid var(--border2);border-radius:8px;padding:10px 12px;font-family:inherit;font-size:15px;outline:none;margin-bottom:10px;color:var(--text);background:var(--bg3)}
+.sht-btns{display:flex;gap:10px;margin-top:4px}
+.sht-cancel{flex:1;padding:11px;border:1.5px solid var(--border2);border-radius:8px;background:var(--bg3);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted)}
+.sht-ok{flex:2;padding:11px;border:none;border-radius:8px;background:var(--amber);color:#111;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+
+/* SVC GRID */
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:14px}
+.svc-card{background:linear-gradient(145deg,#1c1c14,#242410);border:1.5px solid var(--border);border-radius:12px;padding:11px;cursor:pointer;position:relative;text-align:left;transition:.12s}
+.svc-card:active{opacity:.82}
+.svc-card.on{outline:2px solid var(--amber);background:linear-gradient(145deg,#241f08,#2c2708)}
+.svc-icon{width:32px;height:32px;border-radius:8px;background:rgba(245,158,11,.1);display:grid;place-items:center;font-size:16px;margin-bottom:7px}
+.svc-name{font-weight:800;font-size:11px;color:var(--text);line-height:1.2}
+.svc-rate{font-size:9px;color:var(--muted);margin-top:2px;font-family:"IBM Plex Mono",monospace}
+.svc-check{position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border2);display:grid;place-items:center;font-size:9px;color:transparent}
+.svc-card.on .svc-check{background:var(--amber-dim);border-color:var(--amber);color:var(--amber)}
+
+/* FULL QUOTE WIZARD */
+.fq-wizard{position:absolute;inset:0;background:var(--bg);z-index:66;display:none;flex-direction:column}
+.fq-wizard.active{display:flex}
+
+/* AI BAR */
+.ai-bar{display:none;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.6;margin-bottom:10px;border:1px solid transparent}
+.ai-bar.loading{display:flex;flex-direction:column;gap:4px;background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.25);color:var(--amber)}
+.ai-bar.done{display:block;background:var(--green-dim);border-color:rgba(34,197,94,.25);color:var(--green)}
+.ai-bar.err{display:block;background:var(--red-dim);border-color:rgba(239,68,68,.2);color:var(--red)}
+.ai-prog{height:3px;border-radius:99px;background:rgba(245,158,11,.15);overflow:hidden;margin-top:4px}
+.ai-prog-b{height:100%;width:30%;border-radius:99px;background:var(--amber);animation:aprg 1.2s linear infinite}
+@keyframes aprg{0%{transform:translateX(-100%)}100%{transform:translateX(440%)}}
+
+/* TIMER INLINE */
+.timer-inline{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
+.timer-big{font-family:"Bebas Neue",cursive;font-size:46px;letter-spacing:.04em;color:var(--text);line-height:1}
+.timer-big.running{color:var(--amber);text-shadow:0 0 20px var(--amber-glow)}
+.timer-row{display:flex;justify-content:center;gap:8px;margin-top:8px}
+
+/* CANVAS MODE */
+.canvas-stat{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.15);border-radius:8px;padding:10px;text-align:center}
+.canvas-stat .k{font-family:"IBM Plex Mono",monospace;font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.canvas-stat .v{font-family:"Bebas Neue",cursive;font-size:22px;color:var(--amber)}
+
+/* MENU DROP */
+.menu-drop{position:absolute;right:14px;top:62px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;z-index:90;overflow:hidden;min-width:160px;display:none}
+.menu-drop.open{display:block}
+.menu-item{display:block;width:100%;padding:11px 16px;border:none;background:transparent;text-align:left;font:inherit;font-size:13px;font-weight:700;color:var(--text);cursor:pointer;border-bottom:1px solid var(--border)}
+.menu-item:last-child{border-bottom:none}
+.menu-item:active{background:var(--border)}
+.menu-item.danger{color:var(--red)}
+
+input[type=range]{width:100%;accent-color:var(--amber);background:transparent}
+input[type=file]{display:none}
+.hidden{display:none!important}
+@media(max-width:360px){.cat-grid{grid-template-columns:1fr 1fr}.svc-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="toast" id="toast"></div>
+<input type="file" id="fqCamIn" accept="image/*" capture="environment" onchange="handleFQFiles(event)">
+<input type="file" id="fqGalIn" accept="image/*" multiple onchange="handleFQFiles(event)">
+<input type="file" id="canvasPhotoInput" accept="image/*" multiple onchange="handleCanvasFiles(event)">
+
+<!-- ═══ HOME ═══ -->
+<div id="homeScreen" class="screen active">
+  <div class="topbar">
+    <div><div class="tb-logo">HandyPro</div><div class="tb-sub" id="dateLabel">Loading...</div></div>
+    <div style="display:flex;gap:8px">
+      <button class="icon-btn" onclick="showScreen('settingsScreen')" title="Settings">⚙</button>
+      <button class="icon-btn" style="color:var(--amber)" onclick="showScreen('scheduleScreen')" title="Schedule">📅</button>
+    </div>
+  </div>
+  <div class="stack">
+    <div id="homeTimerBanner" class="callout" style="display:none"></div>
+    <div class="metric-strip">
+      <div class="metric"><div class="m-lbl">This Week</div><div class="m-val amber" id="mWeek">$0</div><div class="m-sub">billed</div></div>
+      <div class="metric"><div class="m-lbl">Open Jobs</div><div class="m-val" id="mOpen">0</div><div class="m-sub">active</div></div>
+      <div class="metric"><div class="m-lbl">Hr Rate</div><div class="m-val" id="mRate">$65</div><div class="m-sub">/hr</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="btn amber lg full" onclick="openFab()">+ New Job</button>
+      <button class="btn outline lg full" onclick="showScreen('quotesScreen')">📋 Quotes</button>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Today's Board</h3><span class="tag amber" id="todayCount">0 jobs</span></div>
+      <div id="todayList"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Recent</h3><span class="tag muted">Last 7 days</span></div>
+      <div id="recentList"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Parts to Get</h3><button class="btn ghost" style="padding:4px 9px;font-size:11px" onclick="showScreen('partsScreen')">All</button></div>
+      <div class="card-body" id="partsNeededList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ JOBS ═══ -->
+<div id="jobsScreen" class="screen">
+  <div class="topbar">
+    <div><div class="tb-logo">Jobs</div><div class="tb-sub">All work orders</div></div>
+    <button class="icon-btn" style="color:var(--amber)" onclick="openFab()">+</button>
+  </div>
+  <div style="padding:12px 12px 4px">
+    <div class="status-tabs">
+      <button class="status-tab on" id="jTab-active" onclick="setJobTab('active')">Active</button>
+      <button class="status-tab" id="jTab-pending" onclick="setJobTab('pending')">Pending</button>
+      <button class="status-tab" id="jTab-done" onclick="setJobTab('done')">Done</button>
+      <button class="status-tab" id="jTab-all" onclick="setJobTab('all')">All</button>
+    </div>
+  </div>
+  <div id="jobList" style="padding:0 12px 12px"></div>
+</div>
+
+<!-- ═══ CANVAS ═══ -->
+<div id="canvasScreen" class="screen">
+  <div class="topbar">
+    <button class="icon-btn" onclick="showScreen('homeScreen')">‹</button>
+    <div><div class="tb-logo">Canvas</div><div class="tb-sub">Street quotes · rapid mode</div></div>
+    <button class="icon-btn" onclick="renderCanvasMode()">↺</button>
+  </div>
+  <div id="canvasModeRoot"></div>
+</div>
+
+<!-- ═══ TASKS / REMINDERS ═══ -->
+<div id="tasksScreen" class="screen">
+  <div class="topbar">
+    <button class="icon-btn" onclick="showScreen('homeScreen')">‹</button>
+    <div><div class="tb-logo">Tasks</div><div class="tb-sub">Follow-ups & reminders</div></div>
+    <span class="tag amber" id="reminderCount">0</span>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><h3>Add Task</h3></div>
+      <div class="card-body">
+        <div class="field"><label>Task</label><input id="reminderText" placeholder="Call customer, order parts..."></div>
+        <div class="grid2">
+          <div class="field"><label>Date</label><input type="date" id="reminderDate"></div>
+          <div class="field"><label>Priority</label>
+            <select id="reminderPriority" style="width:100%;padding:10px 12px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--text)">
+              <option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn amber full" onclick="addReminder()">Add Task</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Open Tasks</h3></div>
+      <div class="card-body" id="reminderList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCHEDULE ═══ -->
+<div id="scheduleScreen" class="screen">
+  <div class="topbar">
+    <button class="icon-btn" onclick="showScreen('homeScreen')">‹</button>
+    <div><div class="tb-logo">Schedule</div><div class="tb-sub">Jobs & site visits</div></div>
+    <span class="tag amber" id="scheduleCount">0</span>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><h3>Today</h3></div>
+      <div id="scheduleList" style="padding:0"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PARTS ═══ -->
+<div id="partsScreen" class="screen">
+  <div class="topbar">
+    <button class="icon-btn" onclick="showScreen('homeScreen')">‹</button>
+    <div><div class="tb-logo">Parts</div><div class="tb-sub">Materials & supplies</div></div>
+    <button class="icon-btn" style="color:var(--amber)" onclick="openAddPart()">+</button>
+  </div>
+  <div class="stack">
+    <div class="pill-row" style="margin-bottom:4px">
+      <button class="pill on" id="pTab-needed" onclick="setPartsTab('needed')">Needed</button>
+      <button class="pill" id="pTab-got" onclick="setPartsTab('got')">Got It</button>
+      <button class="pill" id="pTab-all2" onclick="setPartsTab('all2')">All</button>
+    </div>
+    <div id="partsByJob"></div>
+    <div class="card">
+      <div class="card-head"><h3>Unassigned</h3><button class="btn ghost" style="padding:4px 9px;font-size:11px" onclick="openAddPart()">+ Add</button></div>
+      <div class="card-body" id="quickPartsList"></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <div style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:11px;text-align:center">
+        <div style="font-size:9px;font-family:'IBM Plex Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Est. Cost Needed</div>
+        <div style="font-family:'Bebas Neue',cursive;font-size:26px;color:var(--amber);margin-top:3px" id="partsTotalAmt">$0</div>
+      </div>
+      <button class="btn ghost" style="flex:1;padding:11px" onclick="clearGotParts()">🗑 Clear Got-Its</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ QUOTES ═══ -->
+<div id="quotesScreen" class="screen">
+  <div class="topbar">
+    <button class="icon-btn" onclick="showScreen('homeScreen')">‹</button>
+    <div><div class="tb-logo">Quotes</div><div class="tb-sub">Saved estimates</div></div>
+    <button class="icon-btn" style="color:var(--amber)" onclick="openFab()">+</button>
+  </div>
+  <div class="stack">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <div class="canvas-stat"><div class="k">Revenue</div><div class="v" id="qStatsRev">$0</div></div>
+      <div class="canvas-stat"><div class="k">Open</div><div class="v" id="qStatsOpen">0</div></div>
+      <div class="canvas-stat"><div class="k">Win %</div><div class="v" id="qStatsRatio">0%</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>All Quotes</h3><button class="btn amber" style="padding:6px 12px;font-size:12px" onclick="openFab()">+ New</button></div>
+      <div id="quoteListBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CALCULATOR ═══ -->
+<div id="calcScreen" class="screen">
+  <div class="topbar">
+    <button class="icon-btn" onclick="showScreen('homeScreen')">‹</button>
+    <div><div class="tb-logo">Calculator</div></div>
+    <div style="width:36px"></div>
+  </div>
+  <div style="padding:14px;max-width:380px;margin:0 auto">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 14px 12px;margin-bottom:12px">
+      <div id="calcExpr" style="font-size:12px;color:var(--dim);min-height:16px;text-align:right;margin-bottom:3px;font-family:'IBM Plex Mono',monospace">&nbsp;</div>
+      <div id="calcDisplay" style="font-family:'Bebas Neue',cursive;font-size:42px;font-weight:800;color:var(--amber);text-align:right;letter-spacing:.02em">0</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--bg3);color:var(--muted)" onclick="calcFn('C')">C</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--bg3);color:var(--muted)" onclick="calcFn('+/-')">&plusmn;</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--bg3);color:var(--muted)" onclick="calcFn('%')">%</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--amber);color:#111" onclick="calcOp('/')">÷</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--card);color:var(--text)" onclick="calcNum('7')">7</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--card);color:var(--text)" onclick="calcNum('8')">8</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--card);color:var(--text)" onclick="calcNum('9')">9</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--amber);color:#111" onclick="calcOp('*')">&times;</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--card);color:var(--text)" onclick="calcNum('4')">4</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--card);color:var(--text)" onclick="calcNum('5')">5</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--card);color:var(--text)" onclick="calcNum('6')">6</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--amber);color:#111" onclick="calcOp('-')">&minus;</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--card);color:var(--text)" onclick="calcNum('1')">1</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--card);color:var(--text)" onclick="calcNum('2')">2</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--card);color:var(--text)" onclick="calcNum('3')">3</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--amber);color:#111" onclick="calcOp('+')">+</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--card);color:var(--text);grid-column:span 2" onclick="calcNum('0')">0</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--card);color:var(--text)" onclick="calcNum('.')">.</button>
+      <button style="padding:16px 8px;border-radius:10px;border:none;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:var(--amber);color:#111" onclick="calcEq()">=</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SETTINGS ═══ -->
+<div id="settingsScreen" class="screen">
+  <div class="topbar">
+    <button class="icon-btn" onclick="showScreen('homeScreen')">‹</button>
+    <div><div class="tb-logo">Settings</div><div class="tb-sub">Your setup</div></div>
+    <button class="icon-btn" onclick="showScreen('calcScreen')">🧮</button>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><h3>Your Info</h3></div>
+      <div class="card-body">
+        <div class="field"><label>Your Name</label><input id="sName" placeholder="Mike Thompson" oninput="saveSettings()"></div>
+        <div class="field"><label>Trade / Title</label><input id="sTrade" placeholder="Handyman · Plumbing & Electrical" oninput="saveSettings()"></div>
+        <div class="field"><label>Phone</label><input id="sPhone" type="tel" placeholder="(555) 555-5555" oninput="saveSettings()"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Billing Defaults</h3></div>
+      <div class="card-body">
+        <div class="field"><label>Labor Rate ($/hr)</label><input id="sRate" type="number" value="65" min="1" oninput="saveSettings()"></div>
+        <div class="field"><label>Default Markup %</label><input id="sMarkup" type="number" value="20" min="0" max="100" oninput="saveSettings()"></div>
+        <div class="field"><label>Tax Rate %</label><input id="sTax" type="number" value="8.25" min="0" step=".01" oninput="saveSettings()"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>AI & API</h3></div>
+      <div class="card-body">
+        <div id="keyBanner" style="padding:9px 12px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:10px;font-family:'IBM Plex Mono',monospace">⚠ No API key — AI disabled</div>
+        <div class="field"><label>Anthropic API Key</label><input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." autocomplete="off" spellcheck="false"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn amber" style="flex:1" onclick="saveKey()">Save Key</button>
+          <button class="btn ghost" onclick="clearKey()">Clear</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Quick Tools</h3></div>
+      <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn ghost full" onclick="showScreen('calcScreen')">🧮 Calculator</button>
+        <button class="btn ghost full" onclick="showScreen('scheduleScreen')">📅 Schedule</button>
+        <button class="btn ghost full" onclick="showScreen('canvasScreen');renderCanvasMode()">🏘 Canvas Mode</button>
+        <button class="btn ghost full" onclick="showScreen('tasksScreen')">✅ Tasks</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Data</h3></div>
+      <div class="card-body">
+        <button class="btn danger full" onclick="confirmClearAll()">⚠ Clear All Data</button>
+        <div style="font-size:10px;color:var(--dim);text-align:center;margin-top:8px;font-family:'IBM Plex Mono',monospace">HandyPro · All data stored locally</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BOTTOM NAV ═══ -->
+<div class="bottom-nav">
+  <button class="nav-btn active" data-screen="homeScreen" onclick="showScreen('homeScreen')"><span class="ni">🏠</span>Home</button>
+  <button class="nav-btn" data-screen="jobsScreen" onclick="showScreen('jobsScreen')"><span class="ni">🔧</span>Jobs</button>
+  <div class="fab-wrap"><button class="fab" onclick="openFab()">+</button></div>
+  <button class="nav-btn" data-screen="canvasScreen" onclick="showScreen('canvasScreen');renderCanvasMode()"><span class="ni">🏘</span>Canvas</button>
+  <button class="nav-btn" data-screen="tasksScreen" onclick="showScreen('tasksScreen')"><span class="ni">✅</span>Tasks</button>
+</div>
+
+<!-- ═══ FAB MENU ═══ -->
+<div class="fab-ov" id="fabOv" onclick="closeFab()"></div>
+<div class="fab-menu" id="fabMenu">
+  <button class="fab-item" onclick="closeFab();openJobWizard()">
+    <div class="fab-item-ico" style="background:var(--amber-dim)">🔧</div>
+    <div><div class="fab-item-title">New Job</div><div class="fab-item-sub">Track hours, parts, status</div></div>
+  </button>
+  <button class="fab-item" onclick="closeFab();openFullQuote({})">
+    <div class="fab-item-ico" style="background:rgba(96,165,250,.1)">📋</div>
+    <div><div class="fab-item-title">Full Quote</div><div class="fab-item-sub">Services · AI inspection · PDF</div></div>
+  </button>
+  <button class="fab-item" onclick="closeFab();openAddPart()">
+    <div class="fab-item-ico" style="background:var(--green-dim)">🛒</div>
+    <div><div class="fab-item-title">Add Part</div><div class="fab-item-sub">Add to shopping list</div></div>
+  </button>
+  <button class="fab-close" onclick="closeFab()">✕</button>
+</div>
+
+<!-- ═══ JOB WIZARD ═══ -->
+<div id="jobWizard" class="wiz-overlay">
+  <div class="wiz-hdr">
+    <button class="icon-btn" onclick="closeJobWizard()">✕</button>
+    <div class="wiz-title" id="jwTitle">New Job</div>
+    <div class="wiz-step" id="jwStepLbl">1 / 3</div>
+  </div>
+  <div class="wiz-progress"><div class="wiz-prog-fill" id="jwProg" style="width:33%"></div></div>
+  <div class="wiz-body" id="jwBody"></div>
+  <div class="wiz-foot">
+    <button class="btn ghost" id="jwBack" onclick="jwPrev()" style="display:none">← Back</button>
+    <button class="btn amber full" id="jwNext" onclick="jwNext()">Next →</button>
+  </div>
+</div>
+
+<!-- ═══ JOB DETAIL ═══ -->
+<div id="jobDetail" class="detail-ov">
+  <div class="detail-hdr">
+    <button class="icon-btn" onclick="closeJobDetail()">‹</button>
+    <div class="detail-hdr-title" id="detailTitle">Job Detail</div>
+    <button class="icon-btn" id="detailMenuBtn" onclick="toggleDetailMenu()">⋮</button>
+  </div>
+  <div id="detailMenuDrop" class="menu-drop">
+    <button class="menu-item" onclick="setJobStatus('done');closeDetailMenu()">✓ Mark Complete</button>
+    <button class="menu-item" onclick="duplicateJob();closeDetailMenu()">⎘ Duplicate</button>
+    <button class="menu-item danger" onclick="deleteCurrentJob()">✕ Delete Job</button>
+  </div>
+  <div class="detail-body" id="detailBody"></div>
+</div>
+
+<!-- ═══ FULL QUOTE WIZARD ═══ -->
+<div id="fqWizard" class="fq-wizard">
+  <div class="wiz-hdr">
+    <button class="icon-btn" onclick="closeFQ()">✕</button>
+    <div class="wiz-title" id="fqWizTitle">Full Quote</div>
+    <div class="wiz-step" id="fqStepLbl">Step 1 of 4</div>
+  </div>
+  <div class="wiz-progress"><div class="wiz-prog-fill" id="fqProgBar" style="width:25%"></div></div>
+  <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch" id="fqBody">
+    <!-- Step 0: Customer + Services -->
+    <div id="fqStep0">
+      <div class="step-banner"><h2>Customer + Services</h2><p>Enter customer info and pick services to quote.</p></div>
+      <div style="padding:0 14px 14px">
+        <div class="grid2">
+          <div class="field"><label>Name</label><input id="fqName" placeholder="Jane Smith"></div>
+          <div class="field"><label>Phone</label><input id="fqPhone" type="tel" placeholder="555-1234"></div>
+        </div>
+        <div class="field"><label>Email</label><input id="fqEmail" type="email" placeholder="jane@email.com"></div>
+        <div class="field"><label>Property Address</label><input id="fqAddress" placeholder="123 Main St, Little Elm TX"></div>
+        <div class="field"><label>Notes</label><textarea id="fqNotes" placeholder="Scope, urgency, access, concerns..." rows="3"></textarea></div>
+      </div>
+      <div style="background:linear-gradient(135deg,var(--bg),#1c1c10);padding:14px 14px 4px;border-top:1px solid var(--border)">
+        <div style="font-family:'Bebas Neue',cursive;font-size:18px;letter-spacing:.06em;color:var(--amber);margin-bottom:3px">Select Services</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:12px">Pick one or more. Each gets its own scope + photo step.</div>
+      </div>
+      <div class="svc-grid" id="fqServiceGrid"></div>
+    </div>
+    <!-- Step 1: Scope -->
+    <div id="fqStep1" style="display:none">
+      <div class="step-banner" id="fqScopeBanner"><h2>Scope &amp; Measure</h2><p>Materials, sections, quantities.</p></div>
+      <div style="padding:0 14px 14px" id="fqScopeContent"></div>
+    </div>
+    <!-- Step 2: Photos + AI -->
+    <div id="fqStep2" style="display:none">
+      <div class="step-banner" id="fqPhotoBanner"><h2>Photos &amp; AI Inspection</h2><p>Up to 8 photos. AI at 85%+ confidence.</p></div>
+      <div style="padding:0 14px 14px" id="fqPhotoContent"></div>
+    </div>
+    <!-- Step 3: Summary + Timer/Labor -->
+    <div id="fqStep3" style="display:none">
+      <div class="step-banner"><h2>Quote Summary</h2><p>Review pricing, add labor time, send.</p></div>
+      <div class="stack" style="padding-top:4px">
+        <!-- Timer / Labor Hours section -->
+        <div class="card">
+          <div class="card-head"><h3>⏱ Labor Time</h3><span class="tag amber" id="fqTimerStatus">Stopped</span></div>
+          <div class="card-body">
+            <div class="timer-inline" style="margin-bottom:10px">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px" id="fqTimerJobLbl">No job selected</div>
+              <div class="timer-big" id="fqTimerDisplay">00:00:00</div>
+              <div class="timer-row">
+                <button class="btn amber" id="fqTimerBtn" onclick="toggleFQTimer()">▶ Start</button>
+                <button class="btn ghost" onclick="resetFQTimer()">↺ Reset</button>
+                <button class="btn green" id="fqTimerLogBtn" onclick="logFQTimer()" style="display:none">✓ Log</button>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field" style="margin:0"><label>Labor Hours</label><input type="number" id="fqLaborHrs" value="0" min="0" step=".25" oninput="renderFQSummary()"></div>
+              <div class="field" style="margin:0"><label>Rate ($/hr)</label><input type="number" id="fqLaborRate" value="65" min="0" oninput="renderFQSummary()"></div>
+            </div>
+            <div id="fqTimeLogList" style="margin-top:10px"></div>
+          </div>
+        </div>
+        <div id="fqSvcBreakdowns"></div>
+        <div class="card">
+          <div class="card-head"><h3>Pricing</h3></div>
+          <div class="card-body">
+            <div class="bill-row"><span>Base scope</span><strong id="fqBaseScope">$0</strong></div>
+            <div class="bill-row"><span>Repairs / defects</span><strong id="fqIssueScope">$0</strong></div>
+            <div class="bill-row"><span>Labor</span><strong id="fqLaborScope">$0</strong></div>
+            <div class="bill-row" style="flex-direction:column;align-items:flex-start;gap:6px">
+              <div style="display:flex;justify-content:space-between;width:100%"><span>Markup</span><strong id="fqMarkupScope">$0</strong></div>
+              <div style="display:flex;align-items:center;gap:8px;width:100%">
+                <input type="range" id="fqMarkupSlider" min="0" max="50" value="15" oninput="onFQMarkupChange(this.value)">
+                <span id="fqMarkupPct" style="font-size:11px;font-weight:800;color:var(--amber);width:30px;font-family:'IBM Plex Mono',monospace">15%</span>
+              </div>
+            </div>
+            <div class="bill-row"><span>Tax (8.25%)</span><strong id="fqTaxScope">$0</strong></div>
+          </div>
+        </div>
+        <div class="price-hero">
+          <div class="price-hero-lbl">Grand Total</div>
+          <div class="price-hero-amt" id="fqGrandTotal">$0</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-top:6px" id="fqDepositMeta">Deposit $0 · Balance $0</div>
+        </div>
+        <div class="card"><div class="card-head"><h3>Customer</h3></div><div class="card-body" id="fqCustPreview"></div></div>
+        <div class="card"><div class="card-head"><h3>Photos</h3></div><div class="card-body"><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px" id="fqPhotoStrip"><div style="font-size:12px;color:var(--dim)">No photos added.</div></div></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button class="btn ghost" style="padding:14px;font-size:13px" onclick="generateFQPDF()">📄 PDF</button>
+          <button class="btn amber" style="padding:14px;font-size:13px" onclick="saveFQ()">💾 Save Quote</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wiz-foot" style="padding:11px 14px">
+    <button class="btn ghost hidden" id="fqBack" onclick="fqPrev()">← Back</button>
+    <button class="btn amber full" id="fqNext" onclick="fqNext()">Next →</button>
+  </div>
+</div>
+
+<!-- ═══ MAP OVERLAY ═══ -->
+<div id="mapOv" class="map-ov">
+  <div class="map-ov-hdr">
+    <button class="icon-btn" onclick="closeMapOv()">✕</button>
+    <div style="flex:1;min-width:0;margin:0 8px">
+      <div class="map-ov-title" id="mapOvTitle">Measure</div>
+      <div class="map-ov-sub" id="mapOvAddrSub">No address entered</div>
+    </div>
+    <button class="btn amber" style="padding:8px 13px;font-size:13px;flex-shrink:0" onclick="applyMeasure()">✓ Apply</button>
+  </div>
+  <div class="map-addr-bar">
+    <input id="mapAddrInput" type="text" placeholder="Property address" onkeydown="if(event.key==='Enter'){geocodeMapAddr();event.preventDefault()}">
+    <button class="btn amber" style="padding:8px 12px;font-size:13px;flex-shrink:0" onclick="geocodeMapAddr()">Go</button>
+  </div>
+  <div class="map-toolbar">
+    <button class="btn ghost" id="mapDrawBtn" style="padding:8px 12px" onclick="setMapMode('draw')">✏ Draw</button>
+    <button class="btn ghost" id="mapPanBtn" style="padding:8px 12px" onclick="setMapMode('pan')">✋ Pan</button>
+    <button class="btn danger" style="padding:8px 12px" onclick="clearMap()">🗑 Clear</button>
+  </div>
+  <div id="mapEl" style="flex:1;min-height:160px"><div id="mapLoading" style="padding:24px;text-align:center;font-size:13px;color:var(--muted)">Loading satellite map…</div></div>
+  <div style="padding:4px 12px 2px;font-size:11px;color:var(--muted);font-style:italic;flex-shrink:0">Tap Draw, then click along the fence/roof edge to measure.</div>
+  <div class="map-rate-row"><label>Rate / <span id="mapRateUnit">LF</span> ($)</label><input type="number" id="mapRateInput" value="45" min="1" oninput="refreshMapCalc()"></div>
+  <div class="map-stats">
+    <div class="map-stat"><div class="k" id="mapStatLbl">Linear Feet</div><div class="v" id="measuredFeet">0</div></div>
+    <div class="map-stat"><div class="k">Est. Cost</div><div class="v" id="mapDollars">$0</div></div>
+  </div>
+  <button class="map-apply-btn" onclick="applyMeasure()">Apply Measurement to Quote ✓</button>
+</div>
+
+<!-- ═══ ADD PART MODAL ═══ -->
+<div class="modal-bd" id="partModal">
+  <div class="modal-sht">
+    <div class="modal-hdl"></div>
+    <div class="modal-head"><div class="modal-title">Add Part / Material</div></div>
+    <div class="modal-body">
+      <div class="field"><label>Part Name</label><input id="pmName" placeholder="1/2&quot; PVC elbow, door hinge, caulk..."></div>
+      <div class="grid2">
+        <div class="field"><label>Qty</label><input type="number" id="pmQty" value="1" min="1"></div>
+        <div class="field"><label>Unit Cost ($)</label><input type="number" id="pmCost" value="0" min="0" step=".01"></div>
+      </div>
+      <div class="field"><label>Store / Source</label><input id="pmStore" placeholder="Home Depot, Lowe's, Amazon..."></div>
+      <div class="field" style="margin:0"><label>Attach to Job</label><select id="pmJob" style="width:100%;padding:10px 12px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--text)"><option value="">— No job —</option></select></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" style="flex:1" onclick="closePartModal()">Cancel</button>
+      <button class="btn amber" style="flex:2" onclick="confirmAddPart()">Add to List</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CUSTOM ISSUE SHEET ═══ -->
+<div class="sov" id="custSov">
+  <div class="sht">
+    <div class="sht-hdl"></div>
+    <div class="sht-t">Custom Issue</div>
+    <div class="sht-s">Name the issue and set repair cost</div>
+    <label style="font-size:9px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);display:block;margin-bottom:4px">Issue Name</label>
+    <input class="sht-inp" id="custNm" placeholder="Broken board, rust, damage...">
+    <label style="font-size:9px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);display:block;margin-bottom:4px">Fix Cost ($)</label>
+    <input class="sht-inp" type="number" id="custCost" placeholder="0">
+    <div class="sht-btns"><button class="sht-cancel" onclick="closeCust()">Cancel</button><button class="sht-ok" onclick="confirmCust()">Add Issue</button></div>
+  </div>
+</div>
+
+
+<script>
+'use strict';
+const GMAP_KEY='AIzaSyDv7qvvjkVxLy9etCXVVWyMm8dkKsXi5uk';
+const AI_MODEL='claude-sonnet-4-20250514';
+const MAX_PHOTOS=8;
+const AI_THRESH=0.85;
+const $id=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+function money(n){return '$'+(+(+n).toFixed(0)).toLocaleString();}
+function htmlSafe(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function setText(id,v){const e=$id(id);if(e)e.textContent=v;}
+let _toastT=null;
+function toast(msg,dur=2300){const e=$id('toast');if(!e)return;e.textContent=msg;e.classList.add('show');clearTimeout(_toastT);_toastT=setTimeout(()=>e.classList.remove('show'),dur);}
+
+// ═══ SERVICE CATALOG ═══
+const SVC_CATALOG=[
+  {id:'fence',name:'Fence & Gates',icon:'🪵',unit:'LF',rate:45,hasMap:true,materials:['Wood Privacy','Cedar','Horizontal Wood','Chain Link','Vinyl','Wrought Iron','Aluminum','Composite'],defects:[{name:'Broken Board',cost:280},{name:'Leaning Post',cost:320},{name:'Gate Misalignment',cost:195},{name:'Rust/Corrosion',cost:180},{name:'Missing Boards',cost:150},{name:'Post/Footing Failure',cost:420},{name:'Loose Hardware',cost:80},{name:'Storm Damage',cost:380}]},
+  {id:'roofing',name:'Roofing',icon:'🏠',unit:'SQ',rate:180,hasMap:true,materials:['Architectural Shingles','3-Tab Shingles','Metal/Standing Seam','TPO/Flat','Clay Tile','Cedar Shake'],defects:[{name:'Missing Shingles',cost:350},{name:'Hail Damage',cost:680},{name:'Active Leak',cost:450},{name:'Flashing Failure',cost:280},{name:'Granule Loss',cost:220},{name:'Sagging/Structural',cost:850},{name:'Gutter Damage',cost:180}]},
+  {id:'concrete',name:'Concrete',icon:'🧱',unit:'SF',rate:8,hasMap:false,materials:['Broom Finish','Stamped','Exposed Aggregate','Asphalt','Pavers'],defects:[{name:'Crack Repair',cost:180},{name:'Heaving/Settlement',cost:420},{name:'Spalling Surface',cost:280},{name:'Joint Failure',cost:150},{name:'Drainage Issue',cost:380}]},
+  {id:'plumbing',name:'Plumbing',icon:'🔧',unit:'EA',rate:350,hasMap:false,materials:['PVC/CPVC','Copper','PEX','Water Heater','Sewer Line'],defects:[{name:'Active Leak',cost:380},{name:'Pipe Corrosion',cost:520},{name:'Drain Blockage',cost:220},{name:'Water Heater Failure',cost:850},{name:'Low Pressure',cost:180}]},
+  {id:'electrical',name:'Electrical',icon:'⚡',unit:'EA',rate:280,hasMap:false,materials:['Outlets/Switches','Panel Work','Lighting','Ceiling Fans','Low Voltage'],defects:[{name:'Faulty Outlet',cost:120},{name:'Tripping Breaker',cost:280},{name:'Lighting Failure',cost:150},{name:'Panel Issues',cost:650},{name:'Wiring Damage',cost:420}]},
+  {id:'drywall',name:'Drywall',icon:'🏗',unit:'SF',rate:4.5,hasMap:false,materials:['1/2" Standard','5/8" Fire','Moisture Resistant','Ceiling Board'],defects:[{name:'Hole/Crack',cost:180},{name:'Water Damage',cost:320},{name:'Tape/Mud Failure',cost:150},{name:'Impact Damage',cost:220}]},
+  {id:'painting',name:'Painting',icon:'🎨',unit:'SF',rate:4,hasMap:false,materials:['Interior Flat','Interior Eggshell','Exterior Flat','Exterior Satin','Primer'],defects:[{name:'Peeling/Flaking',cost:180},{name:'Mold/Mildew',cost:280},{name:'Water Staining',cost:220},{name:'Cracks/Holes',cost:150}]},
+  {id:'hvac',name:'HVAC',icon:'❄️',unit:'EA',rate:2800,hasMap:false,materials:['Split System A/C','Package Unit','Mini-Split','Heat Pump','Ductwork'],defects:[{name:'Not Cooling/Heating',cost:480},{name:'Refrigerant Leak',cost:380},{name:'Ductwork Damage',cost:520},{name:'Compressor Failure',cost:1200},{name:'Drain Line Block',cost:150}]},
+  {id:'carpentry',name:'Carpentry',icon:'🪚',unit:'HR',rate:95,hasMap:false,materials:['Trim/Molding','Door Frames','Cabinets','Shelving','Structural'],defects:[{name:'Rot/Decay',cost:280},{name:'Broken Frame',cost:220},{name:'Loose Hardware',cost:80},{name:'Structural Damage',cost:520}]},
+  {id:'flooring',name:'Flooring',icon:'🪵',unit:'SF',rate:7,hasMap:false,materials:['Hardwood','LVP/Laminate','Tile','Carpet','Epoxy'],defects:[{name:'Water Damage',cost:380},{name:'Warping/Buckling',cost:280},{name:'Cracked Tile',cost:180},{name:'Subfloor Damage',cost:420}]},
+  {id:'maint',name:'Maintenance',icon:'🧹',unit:'HR',rate:95,hasMap:false,materials:['Pressure Washing','Gutter Cleaning','General Repairs'],defects:[{name:'Deferred Maintenance',cost:180},{name:'Clogged Gutters',cost:220},{name:'Surface Staining',cost:120}]},
+  {id:'deck',name:'Decks',icon:'🏡',unit:'SF',rate:22,hasMap:true,materials:['Pressure Treated','Cedar','Composite/Trex','Vinyl'],defects:[{name:'Rot/Decay',cost:220},{name:'Loose Hardware',cost:80},{name:'Railing Failure',cost:260},{name:'Post/Footing Failure',cost:420}]},
+];
+
+// ═══ STATE ═══
+const S={
+  jobs:[],parts:[],timeLogs:[],quotes:[],reminders:[],
+  settings:{name:'',trade:'',phone:'',rate:65,markup:20,tax:8.25},
+  timer:{running:false,elapsed:0,startedAt:null,jobId:null},
+  fqTimer:{running:false,elapsed:0,startedAt:null,logs:[]},
+  _jobTab:'active',_partsTab:'needed',_currentJobId:null,_addPartJobId:null,
+  _jwStep:0,_jwData:{},
+  selSvcIds:[],activeSvcIdx:0,activeSvcId:null,svcData:{},
+  inspPhotoIdx:0,aiResults:{},markupPct:15,
+  canvasMode:{currentAddress:'',currentServiceId:'fence',currentQuoteType:'quick_fix',currentPresetId:'',currentNotes:'',currentPhotos:[],quotes:[]},
+  appointments:[
+    {id:'apt1',time:'9:00 AM',title:'Fence repair',customerName:'Townsend Residence',phone:'(214) 555-1212',address:'1257 Willow Bend Dr, Plano TX',notes:'Backyard fence leaning near gate.',serviceIds:['fence'],status:'confirmed'},
+    {id:'apt2',time:'1:30 PM',title:'Roof walkthrough',customerName:'Legacy Retail',phone:'(972) 555-3488',address:'4821 Legacy Dr, Plano TX',notes:'Commercial walkthrough.',serviceIds:['roofing'],status:'pending'},
+    {id:'apt3',time:'4:00 PM',title:'Concrete estimate',customerName:'Miller Backyard',phone:'(469) 555-8844',address:'8032 Preston Rd, Frisco TX',notes:'Patio extension and crack repair.',serviceIds:['concrete'],status:'needs_call'}
+  ],
+};
+
+// ═══ PERSIST ═══
+function save(){try{localStorage.setItem('hp_state',JSON.stringify({jobs:S.jobs,parts:S.parts,timeLogs:S.timeLogs,quotes:S.quotes,reminders:S.reminders,settings:S.settings,canvasModeQuotes:S.canvasMode.quotes}));}catch(e){}}
+function load(){try{const raw=localStorage.getItem('hp_state');if(!raw)return;const d=JSON.parse(raw);if(d.jobs)S.jobs=d.jobs;if(d.parts)S.parts=d.parts;if(d.timeLogs)S.timeLogs=d.timeLogs;if(d.quotes)S.quotes=d.quotes;if(d.reminders)S.reminders=d.reminders;if(d.settings)Object.assign(S.settings,d.settings);if(d.canvasModeQuotes)S.canvasMode.quotes=d.canvasModeQuotes;}catch(e){}}
+function getApiKey(){return(localStorage.getItem('hp_api_key')||'').trim();}
+
+// ═══ NAVIGATION ═══
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=$id(id);if(el)el.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));
+  if(id==='homeScreen')renderHome();
+  if(id==='jobsScreen')renderJobs();
+  if(id==='partsScreen')renderParts();
+  if(id==='tasksScreen')renderReminders();
+  if(id==='scheduleScreen')renderSchedule();
+  if(id==='quotesScreen')renderSavedQuotes();
+  if(id==='settingsScreen'){renderSettings();updateKeyBanner();}
+  if(id==='canvasScreen')renderCanvasMode();
+}
+
+// ═══ FAB ═══
+function openFab(){$id('fabOv').classList.add('open');$id('fabMenu').classList.add('open');}
+function closeFab(){$id('fabOv').classList.remove('open');$id('fabMenu').classList.remove('open');}
+
+// ═══ HOME ═══
+const JOB_CATS=[{id:'plumbing',ico:'🚿',lbl:'Plumbing'},{id:'electrical',ico:'⚡',lbl:'Electrical'},{id:'drywall',ico:'🧱',lbl:'Drywall'},{id:'painting',ico:'🎨',lbl:'Painting'},{id:'carpentry',ico:'🪚',lbl:'Carpentry'},{id:'flooring',ico:'🪵',lbl:'Flooring'},{id:'hvac',ico:'❄️',lbl:'HVAC'},{id:'exterior',ico:'🌿',lbl:'Exterior'},{id:'appliance',ico:'🔌',lbl:'Appliance'},{id:'other',ico:'🔩',lbl:'Other'}];
+
+function renderHome(){
+  const dl=$id('dateLabel');if(dl)dl.textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+  const weekAgo=Date.now()-7*86400000;
+  const weekBilled=S.timeLogs.filter(l=>l.at>=weekAgo).reduce((s,l)=>s+l.earned,0);
+  setText('mWeek',money(weekBilled));
+  setText('mOpen',S.jobs.filter(j=>j.status!=='done').length);
+  setText('mRate','$'+(S.settings.rate||65));
+  const todayJobs=S.jobs.filter(j=>j.status!=='done');
+  setText('todayCount',todayJobs.length+' job'+(todayJobs.length!==1?'s':''));
+  const tl=$id('todayList');
+  if(tl)tl.innerHTML=todayJobs.length?todayJobs.slice(0,5).map(j=>jobRow(j)).join(''):'<div class="empty"><div class="empty-ico">🔧</div>Nothing active. Tap + to add a job.</div>';
+  const rl=$id('recentList');
+  if(rl)rl.innerHTML=S.jobs.length?S.jobs.slice(0,4).map(j=>jobRow(j)).join(''):'<div class="empty"><div class="empty-ico">📋</div>No jobs yet.</div>';
+  const needed=S.parts.filter(p=>!p.got);
+  const pnl=$id('partsNeededList');
+  if(pnl){if(!needed.length)pnl.innerHTML='<div style="font-size:12px;color:var(--dim)">All parts accounted for.</div>';else pnl.innerHTML=needed.slice(0,3).map(p=>`<div class="part-row"><span class="part-qty">${p.qty}x</span><span class="part-name">${p.name}</span><span class="part-price">${money(p.qty*p.cost)}</span></div>`).join('')+(needed.length>3?`<div style="font-size:10px;color:var(--dim);padding:5px 0;font-family:'IBM Plex Mono',monospace">+${needed.length-3} more</div>`:'');}
+  const banner=$id('homeTimerBanner');
+  if(banner){if(S.timer.running){const job=S.jobs.find(j=>j.id===S.timer.jobId);banner.style.display='block';banner.innerHTML=`⏱ Timer running: <strong>${job?job.title:'unnamed'}</strong> — ${formatTime(getElapsed())}`;}else banner.style.display='none';}
+}
+
+function jobRow(j){
+  const sc=j.status==='active'?'green':j.status==='done'?'muted':'amber';
+  const sl={active:'Active',pending:'Pending',done:'Done'}[j.status]||j.status;
+  const cat=JOB_CATS.find(c=>c.id===j.category);
+  return `<div class="job-row" onclick="openJobDetail('${j.id}')"><div class="jr-top"><div><div class="jr-name">${cat?cat.ico+' ':''}${j.title}</div><div class="jr-addr">${j.address||'No address'}</div><div class="jr-meta"><span class="tag ${sc}">${sl}</span>${j.customer?`<span class="tag muted">${j.customer}</span>`:''}</div></div><div style="text-align:right;flex-shrink:0"><div class="jr-amt">${money(j.estimate||0)}</div><div class="jr-time">${j.createdAt?new Date(j.createdAt).toLocaleDateString():''}</div></div></div></div>`;
+}
+
+// ═══ JOBS ═══
+function renderJobs(){
+  const tab=S._jobTab;
+  ['active','pending','done','all'].forEach(t=>{const el=$id('jTab-'+t);if(el)el.classList.toggle('on',t===tab);});
+  let jobs=tab==='all'?S.jobs:S.jobs.filter(j=>j.status===tab);
+  const list=$id('jobList');if(!list)return;
+  if(!jobs.length){list.innerHTML=`<div class="empty"><div class="empty-ico">🔧</div>No ${tab==='all'?'':tab+' '}jobs yet.</div>`;return;}
+  list.innerHTML=`<div class="card">${jobs.map(j=>jobRow(j)).join('')}</div>`;
+}
+function setJobTab(t){S._jobTab=t;renderJobs();}
+
+// ═══ JOB WIZARD ═══
+const JW_STEPS=[{title:'Job Details'},{title:'Category & Estimate'},{title:'Parts & Notes'}];
+function openJobWizard(){S._jwData={status:'active',category:'other',title:'',customer:'',address:'',phone:'',estimate:0,notes:'',parts:[]};S._jwStep=0;$id('jobWizard').classList.add('active');renderJWStep();}
+function closeJobWizard(){$id('jobWizard').classList.remove('active');}
+function renderJWStep(){
+  const step=S._jwStep,total=JW_STEPS.length;
+  setText('jwTitle',JW_STEPS[step].title);setText('jwStepLbl',(step+1)+' / '+total);
+  const prog=$id('jwProg');if(prog)prog.style.width=((step+1)/total*100)+'%';
+  const back=$id('jwBack');if(back)back.style.display=step>0?'block':'none';
+  const next=$id('jwNext');if(next)next.textContent=step===total-1?'✓ Save Job':'Next →';
+  const body=$id('jwBody');if(!body)return;
+  if(step===0){
+    body.innerHTML=`<div class="step-banner"><h2>Who & Where</h2><p>Title is required.</p></div>
+      <div class="field"><label>Job Title</label><input id="jwTitle2" placeholder="Fix leaking sink, install fan..." value="${S._jwData.title||''}"></div>
+      <div class="field"><label>Customer Name</label><input id="jwCustomer" placeholder="Jane Smith" value="${S._jwData.customer||''}"></div>
+      <div class="grid2"><div class="field"><label>Phone</label><input id="jwPhone" type="tel" placeholder="555-1234" value="${S._jwData.phone||''}"></div>
+      <div class="field"><label>Status</label><select id="jwStatus" style="width:100%;padding:10px 12px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--text)"><option value="pending" ${S._jwData.status==='pending'?'selected':''}>Pending</option><option value="active" ${S._jwData.status==='active'?'selected':''}>Active</option></select></div></div>
+      <div class="field"><label>Address</label><input id="jwAddress" placeholder="123 Main St" value="${S._jwData.address||''}"></div>`;
+  }else if(step===1){
+    const cats=JOB_CATS.map(c=>`<div class="cat-tile ${S._jwData.category===c.id?'on':''}" onclick="setJWCat('${c.id}')"><div class="cat-tile-ico">${c.ico}</div><div class="cat-tile-lbl">${c.lbl}</div></div>`).join('');
+    body.innerHTML=`<div class="step-banner"><h2>Type of Work</h2><p>Pick category and estimate.</p></div>
+      <div class="cat-grid">${cats}</div>
+      <div class="grid2"><div class="field"><label>Estimated Total ($)</label><input type="number" id="jwEstimate" value="${S._jwData.estimate||''}" min="0" placeholder="0"></div>
+      <div class="field"><label>Scheduled Date</label><input type="date" id="jwDate" value="${S._jwData.date||''}"></div></div>`;
+  }else if(step===2){
+    const partsHTML=(S._jwData.parts||[]).map((p,i)=>`<div class="part-row"><span class="part-qty">${p.qty}x</span><span class="part-name">${p.name}</span><span class="part-price">${money(p.cost)}</span><button class="part-del" onclick="removeJWPart(${i})">✕</button></div>`).join('');
+    body.innerHTML=`<div class="step-banner"><h2>Parts & Notes</h2><p>Materials you'll need to grab.</p></div>
+      <div class="card" style="margin-bottom:12px"><div class="card-head"><h3>Parts List</h3></div><div class="card-body">
+      <div id="jwPartsList">${partsHTML||'<div style="font-size:12px;color:var(--dim)">No parts added.</div>'}</div>
+      <div style="display:grid;grid-template-columns:1fr .6fr .7fr auto;gap:6px;margin-top:10px;align-items:end">
+        <div class="field" style="margin:0"><label>Name</label><input id="jwpName" placeholder="Part name"></div>
+        <div class="field" style="margin:0"><label>Qty</label><input type="number" id="jwpQty" value="1" min="1" style="text-align:center"></div>
+        <div class="field" style="margin:0"><label>Cost $</label><input type="number" id="jwpCost" value="0" min="0" step=".01"></div>
+        <button class="btn amber" style="padding:10px;align-self:flex-end;height:40px" onclick="addJWPart()">+</button>
+      </div></div></div>
+      <div class="field"><label>Notes / Scope</label><textarea id="jwNotes" rows="4" placeholder="Access instructions, what to bring...">${S._jwData.notes||''}</textarea></div>`;
+  }
+}
+function setJWCat(id){S._jwData.category=id;renderJWStep();}
+function addJWPart(){const nm=$id('jwpName')?.value?.trim();if(!nm){toast('Enter part name');return;}S._jwData.parts=S._jwData.parts||[];S._jwData.parts.push({id:uid(),name:nm,qty:+($id('jwpQty')?.value)||1,cost:+($id('jwpCost')?.value)||0,got:false});renderJWStep();}
+function removeJWPart(i){S._jwData.parts.splice(i,1);renderJWStep();}
+function jwCollect(){
+  const step=S._jwStep;
+  if(step===0){S._jwData.title=$id('jwTitle2')?.value?.trim()||'';S._jwData.customer=$id('jwCustomer')?.value?.trim()||'';S._jwData.phone=$id('jwPhone')?.value?.trim()||'';S._jwData.address=$id('jwAddress')?.value?.trim()||'';S._jwData.status=$id('jwStatus')?.value||'active';if(!S._jwData.title){toast('Enter a job title');return false;}}
+  else if(step===1){S._jwData.estimate=+($id('jwEstimate')?.value)||0;S._jwData.date=$id('jwDate')?.value||'';}
+  else if(step===2){S._jwData.notes=$id('jwNotes')?.value?.trim()||'';}
+  return true;
+}
+function jwNext(){if(!jwCollect())return;if(S._jwStep<JW_STEPS.length-1){S._jwStep++;renderJWStep();}else saveNewJob();}
+function jwPrev(){jwCollect();if(S._jwStep>0){S._jwStep--;renderJWStep();}}
+function saveNewJob(){const job={...S._jwData,id:uid(),createdAt:Date.now(),photoPaths:[],timeLogged:0};S.jobs.unshift(job);(job.parts||[]).forEach(p=>S.parts.push({...p,jobId:job.id,jobTitle:job.title}));save();closeJobWizard();renderHome();renderJobs();renderParts();toast('Job saved ✓');}
+
+// ═══ JOB DETAIL ═══
+function openJobDetail(id){S._currentJobId=id;$id('detailMenuDrop').classList.remove('open');$id('jobDetail').classList.add('active');renderJobDetail();}
+function closeJobDetail(){$id('jobDetail').classList.remove('active');$id('detailMenuDrop').classList.remove('open');renderHome();renderJobs();}
+function toggleDetailMenu(){$id('detailMenuDrop').classList.toggle('open');}
+function closeDetailMenu(){$id('detailMenuDrop').classList.remove('open');}
+
+function renderJobDetail(){
+  const job=S.jobs.find(j=>j.id===S._currentJobId);if(!job)return;
+  setText('detailTitle',job.title);
+  const cat=JOB_CATS.find(c=>c.id===job.category);
+  const jobParts=S.parts.filter(p=>p.jobId===job.id);
+  const jobLogs=S.timeLogs.filter(l=>l.jobId===job.id);
+  const timeTotal=jobLogs.reduce((s,l)=>s+l.mins,0);
+  const earnedTotal=jobLogs.reduce((s,l)=>s+l.earned,0);
+  const sc=job.status==='active'?'green':job.status==='done'?'muted':'amber';
+  let html=`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <div><div style="font-size:13px;font-weight:700">${cat?cat.ico+' ':''}${job.title}</div>
+      ${job.customer?`<div style="font-size:12px;color:var(--muted);margin-top:3px">👤 ${job.customer}${job.phone?' · '+job.phone:''}</div>`:''}
+      ${job.address?`<div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--dim);margin-top:3px">📍 ${job.address}</div>`:''}
+      <div style="margin-top:8px"><span class="tag ${sc}">${job.status}</span></div></div>
+      <div style="text-align:right"><div style="font-family:'Bebas Neue',cursive;font-size:26px;color:var(--amber)">${money(job.estimate||0)}</div><div style="font-size:9px;color:var(--dim);font-family:'IBM Plex Mono',monospace">estimate</div></div>
+    </div></div>`;
+  if(job.notes)html+=`<div class="note-card" style="margin-bottom:12px">${job.notes}</div>`;
+  // Timer section
+  html+=`<div class="card" style="margin-bottom:10px"><div class="card-head"><h3>⏱ Timer</h3><span class="tag ${S.timer.running&&S.timer.jobId===job.id?'amber':'muted'}">${S.timer.running&&S.timer.jobId===job.id?'Running':'Stopped'}</span></div><div class="card-body">`;
+  html+=`<div style="text-align:center;margin-bottom:10px"><div id="dtTimerDisplay" style="font-family:'Bebas Neue',cursive;font-size:44px;color:${S.timer.running&&S.timer.jobId===job.id?'var(--amber)':'var(--text)'};line-height:1">${formatTime(S.timer.jobId===job.id?getElapsed():0)}</div></div>`;
+  html+=`<div style="display:flex;gap:8px;justify-content:center">`;
+  if(S.timer.running&&S.timer.jobId===job.id){html+=`<button class="btn amber" onclick="pauseJobTimer()">⏸ Pause</button><button class="btn green" onclick="logJobTimer('${job.id}')">✓ Log Time</button>`;}
+  else{html+=`<button class="btn amber" onclick="startJobTimer('${job.id}')">▶ Start Timer</button>`;}
+  html+=`<button class="btn ghost" onclick="resetJobTimer()">↺ Reset</button></div>`;
+  if(!jobLogs.length)html+=`<div style="font-size:12px;color:var(--dim);margin-top:10px">No time logged yet.</div>`;
+  else{html+=`<div style="margin-top:10px">`+jobLogs.map(l=>`<div class="bill-row"><div><div class="bill-desc">${l.mins} min</div><div class="bill-sub">${new Date(l.at).toLocaleDateString()} @ $${l.rate}/hr</div></div><div class="bill-amt">${money(l.earned)}</div></div>`).join('');html+=`<div class="parts-total"><span class="parts-total-lbl">${(timeTotal/60).toFixed(1)} hr logged</span><span class="parts-total-val">${money(earnedTotal)}</span></div></div>`;}
+  html+=`</div></div>`;
+  // Parts
+  html+=`<div class="card" style="margin-bottom:10px"><div class="card-head"><h3>Parts List</h3><button class="btn ghost" style="padding:4px 9px;font-size:11px" onclick="openAddPartForJob()">+ Add</button></div><div class="card-body">`;
+  if(!jobParts.length)html+=`<div style="font-size:12px;color:var(--dim)">No parts added.</div>`;
+  else{html+=jobParts.map(p=>`<div class="part-row"><span class="part-qty">${p.qty}x</span><span class="part-name" style="${p.got?'text-decoration:line-through;color:var(--dim)':''}">${p.name}</span><span class="part-price">${money(p.qty*p.cost)}</span><button class="part-del" onclick="togglePartGot('${p.id}')" style="color:${p.got?'var(--green)':'var(--dim)'}">${p.got?'✓':'○'}</button></div>`).join('');html+=`<div class="parts-total"><span class="parts-total-lbl">Parts Cost</span><span class="parts-total-val">${money(jobParts.reduce((s,p)=>s+p.qty*p.cost,0))}</span></div>`;}
+  html+=`</div></div>`;
+  // Status + Notes
+  html+=`<div class="card" style="margin-bottom:10px"><div class="card-head"><h3>Status</h3></div><div class="card-body"><div class="pill-row">${['pending','active','done'].map(s=>`<button class="pill ${job.status===s?'on':''}" onclick="setJobStatus('${s}')">${s.charAt(0).toUpperCase()+s.slice(1)}</button>`).join('')}</div></div></div>`;
+  html+=`<div class="field"><label>Notes (editable)</label><textarea id="detailNotes" rows="3" oninput="updateJobNotes(this.value)">${job.notes||''}</textarea></div>`;
+  $id('detailBody').innerHTML=html;
+}
+
+// Job timer controls from detail
+let _jobTimerInterval=null;
+function startJobTimer(jobId){S.timer.jobId=jobId;S.timer.running=true;S.timer.startedAt=Date.now();clearInterval(_jobTimerInterval);_jobTimerInterval=setInterval(()=>{const el=$id('dtTimerDisplay');if(el)el.textContent=formatTime(getElapsed());renderHome();},1000);renderJobDetail();}
+function pauseJobTimer(){S.timer.elapsed=getElapsed();S.timer.running=false;clearInterval(_jobTimerInterval);renderJobDetail();renderHome();}
+function resetJobTimer(){S.timer.elapsed=0;S.timer.running=false;clearInterval(_jobTimerInterval);renderJobDetail();}
+function logJobTimer(jobId){const mins=Math.round(getElapsed()/60);if(mins<1){toast('No time to log');return;}const rate=S.settings.rate||65,earned=(mins/60)*rate;const job=S.jobs.find(j=>j.id===jobId);S.timeLogs.unshift({id:uid(),jobId,jobTitle:job?job.title:'No job',mins,rate,earned,at:Date.now()});if(job)job.timeLogged=(job.timeLogged||0)+mins;S.timer.elapsed=0;S.timer.running=false;S.timer.startedAt=null;clearInterval(_jobTimerInterval);save();renderJobDetail();renderHome();toast(`Logged ${mins} min (${money(earned)}) ✓`);}
+
+function getElapsed(){if(!S.timer.running)return S.timer.elapsed;return S.timer.elapsed+Math.floor((Date.now()-S.timer.startedAt)/1000);}
+function formatTime(secs){return pad(Math.floor(secs/3600))+':'+pad(Math.floor((secs%3600)/60))+':'+pad(secs%60);}
+
+function setJobStatus(status){const job=S.jobs.find(j=>j.id===S._currentJobId);if(!job)return;job.status=status;save();renderJobDetail();toast('Status: '+status);}
+function duplicateJob(){const job=S.jobs.find(j=>j.id===S._currentJobId);if(!job)return;const nj={...JSON.parse(JSON.stringify(job)),id:uid(),createdAt:Date.now(),status:'pending',title:job.title+' (copy)'};S.jobs.unshift(nj);save();renderJobs();renderHome();toast('Duplicated');}
+function deleteCurrentJob(){if(!confirm('Delete this job?'))return;S.jobs=S.jobs.filter(j=>j.id!==S._currentJobId);S.parts=S.parts.filter(p=>p.jobId!==S._currentJobId);save();closeJobDetail();toast('Deleted');}
+function updateJobNotes(val){const job=S.jobs.find(j=>j.id===S._currentJobId);if(job){job.notes=val;save();}}
+function togglePartGot(id){const p=S.parts.find(x=>x.id===id);if(p){p.got=!p.got;save();renderJobDetail();renderParts();}}
+function openAddPartForJob(){S._addPartJobId=S._currentJobId;openAddPart();}
+
+// ═══ PARTS ═══
+function openAddPart(){
+  const modal=$id('partModal');if(!modal)return;
+  const sel=$id('pmJob');if(sel)sel.innerHTML=`<option value="">— No job —</option>`+S.jobs.filter(j=>j.status!=='done').map(j=>`<option value="${j.id}" ${j.id===S._addPartJobId?'selected':''}>${j.title}</option>`).join('');
+  ['pmName','pmStore'].forEach(id=>{const el=$id(id);if(el)el.value='';});
+  $id('pmQty').value=1;$id('pmCost').value=0;
+  modal.classList.add('show');setTimeout(()=>$id('pmName')?.focus(),100);
+}
+function closePartModal(){$id('partModal').classList.remove('show');S._addPartJobId=null;}
+function confirmAddPart(){const name=$id('pmName')?.value?.trim();if(!name){toast('Enter a part name');return;}const qty=+($id('pmQty')?.value)||1,cost=+($id('pmCost')?.value)||0,store=$id('pmStore')?.value?.trim()||'',jobId=$id('pmJob')?.value||null,job=S.jobs.find(j=>j.id===jobId);S.parts.push({id:uid(),name,qty,cost,store,jobId,jobTitle:job?job.title:'',got:false,addedAt:Date.now()});save();closePartModal();renderParts();if(S._currentJobId)renderJobDetail();toast('Part added ✓');}
+function setPartsTab(t){S._partsTab=t;renderParts();}
+function renderParts(){
+  const tab=S._partsTab;
+  ['needed','got','all2'].forEach(t=>{const el=$id('pTab-'+t);if(el)el.classList.toggle('on',t===tab);});
+  let parts=S.parts;if(tab==='needed')parts=parts.filter(p=>!p.got);if(tab==='got')parts=parts.filter(p=>p.got);
+  setText('partsTotalAmt',money(S.parts.filter(p=>!p.got).reduce((s,p)=>s+p.qty*p.cost,0)));
+  const byJobEl=$id('partsByJob');
+  if(byJobEl){const jobIds=[...new Set(parts.filter(p=>p.jobId).map(p=>p.jobId))];byJobEl.innerHTML=jobIds.map(jid=>{const job=S.jobs.find(j=>j.id===jid),ps=parts.filter(p=>p.jobId===jid);return `<div class="card" style="margin-bottom:10px"><div class="card-head"><h3>${job?job.title:'Unknown'}</h3><span class="tag amber">${money(ps.reduce((s,p)=>s+p.qty*p.cost,0))}</span></div><div class="card-body">${ps.map(p=>`<div class="part-row"><span class="part-qty">${p.qty}x</span><span class="part-name" style="${p.got?'text-decoration:line-through;color:var(--dim)':''}">${p.name}</span>${p.store?`<span class="part-price" style="font-size:9px;color:var(--dim)">${p.store}</span>`:''}<span class="part-price">${money(p.qty*p.cost)}</span><button class="part-del" onclick="togglePartGot('${p.id}')" style="color:${p.got?'var(--green)':'var(--dim)'}">${p.got?'✓':'○'}</button><button class="part-del" onclick="deletePart('${p.id}')">✕</button></div>`).join('')}</div></div>`;}).join('');}
+  const free=parts.filter(p=>!p.jobId);const qpl=$id('quickPartsList');
+  if(qpl){if(!free.length)qpl.innerHTML='<div style="font-size:12px;color:var(--dim)">No unassigned parts.</div>';else qpl.innerHTML=free.map(p=>`<div class="part-row"><span class="part-qty">${p.qty}x</span><span class="part-name" style="${p.got?'text-decoration:line-through;color:var(--dim)':''}">${p.name}</span>${p.store?`<span class="part-price" style="font-size:9px;color:var(--dim)">${p.store}</span>`:''}<span class="part-price">${money(p.qty*p.cost)}</span><button class="part-del" onclick="togglePartGot('${p.id}')" style="color:${p.got?'var(--green)':'var(--dim)'}">${p.got?'✓':'○'}</button><button class="part-del" onclick="deletePart('${p.id}')">✕</button></div>`).join('');}
+}
+function deletePart(id){S.parts=S.parts.filter(p=>p.id!==id);save();renderParts();renderHome();}
+function clearGotParts(){S.parts=S.parts.filter(p=>!p.got);save();renderParts();toast('Cleared');}
+
+// ═══ REMINDERS ═══
+function addReminder(){const txt=$id('reminderText')?.value?.trim();if(!txt){toast('Enter a task');return;}if(!S.reminders)S.reminders=[];S.reminders.unshift({id:uid(),text:txt,date:$id('reminderDate')?.value,priority:$id('reminderPriority')?.value||'normal',done:false,created:Date.now()});if($id('reminderText'))$id('reminderText').value='';save();renderReminders();toast('Task added ✓');}
+function toggleReminder(id){const r=(S.reminders||[]).find(x=>x.id===id);if(!r)return;r.done=!r.done;save();renderReminders();}
+function deleteReminder(id){S.reminders=(S.reminders||[]).filter(x=>x.id!==id);save();renderReminders();}
+function renderReminders(){
+  const list=$id('reminderList'),cnt=$id('reminderCount');if(!list)return;
+  const items=S.reminders||[];if(cnt)cnt.textContent=items.filter(r=>!r.done).length;
+  if(!items.length){list.innerHTML='<div style="font-size:12px;color:var(--muted)">No tasks yet.</div>';return;}
+  list.innerHTML=items.map(r=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);opacity:${r.done?'.45':'1'}">
+    <button onclick="toggleReminder('${r.id}')" style="width:22px;height:22px;border-radius:50%;border:2px solid ${r.done?'var(--green)':'var(--border2)'};background:${r.done?'var(--green-dim)':'transparent'};color:var(--green);font-size:11px;cursor:pointer;flex-shrink:0;display:grid;place-items:center">${r.done?'✓':''}</button>
+    <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;text-decoration:${r.done?'line-through':'none'}">${r.text}</div>${r.date?`<div style="font-size:10px;color:var(--muted);margin-top:2px">📅 ${r.date}</div>`:''}</div>
+    ${r.priority==='high'?'<span class="tag amber">High</span>':''}
+    <button onclick="deleteReminder('${r.id}')" style="width:24px;height:24px;border-radius:6px;border:none;background:var(--red-dim);color:var(--red);font-weight:800;cursor:pointer;font-size:10px">✕</button>
+  </div>`).join('');
+}
+
+// ═══ SCHEDULE ═══
+function renderSchedule(){
+  const list=$id('scheduleList'),cnt=$id('scheduleCount');if(!list)return;
+  const appts=S.appointments||[];if(cnt)cnt.textContent=appts.length;
+  if(!appts.length){list.innerHTML='<div class="empty"><div class="empty-ico">📅</div>No scheduled jobs.</div>';return;}
+  list.innerHTML=appts.map(a=>{const sc=a.status==='confirmed'?' green':a.status==='needs_call'?' amber':'';const sl=a.status==='needs_call'?'Needs Call':a.status==='confirmed'?'Confirmed':'Pending';return `<div style="padding:12px 14px;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div style="font-size:13px;font-weight:700">${a.title}</div><div style="font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-top:2px">${a.time} · ${a.customerName}</div><div style="font-size:11px;color:var(--dim);margin-top:2px">${a.address}</div>${a.notes?`<div style="font-size:11px;color:var(--muted);margin-top:5px">${a.notes}</div>`:''}</div><span class="tag${sc}">${sl}</span></div><button class="btn amber full" style="margin-top:10px;padding:9px;font-size:12px" onclick="startQuoteFromAppt('${a.id}')">Start Quote →</button></div>`;}).join('');
+}
+function startQuoteFromAppt(id){const a=(S.appointments||[]).find(x=>x.id===id);if(!a)return;openFullQuote({name:a.customerName,phone:a.phone,address:a.address,notes:a.notes,serviceIds:a.serviceIds||[]});toast('Client loaded ✓');}
+
+// ═══ CALCULATOR ═══
+const _calc={expr:'',justCalc:false};
+function calcNum(n){if(_calc.justCalc){_calc.expr='';_calc.justCalc=false;}if(n==='.'&&_calc.expr.split(/[+\-*/]/).pop().includes('.'))return;_calc.expr+=n;$id('calcDisplay').textContent=_calc.expr||'0';}
+function calcOp(op){_calc.justCalc=false;if(_calc.expr&&'+-*/'.includes(_calc.expr.slice(-1)))_calc.expr=_calc.expr.slice(0,-1);if(!_calc.expr)_calc.expr='0';_calc.expr+=op;$id('calcDisplay').textContent=op;$id('calcExpr').textContent=_calc.expr.slice(0,-1);}
+function calcEq(){try{const r=Function('"use strict";return ('+_calc.expr+')')();$id('calcExpr').textContent=_calc.expr+' =';$id('calcDisplay').textContent=+r.toFixed(8);_calc.expr=String(+r.toFixed(8));_calc.justCalc=true;}catch(e){$id('calcDisplay').textContent='Error';}}
+function calcFn(fn){if(fn==='C'){_calc.expr='';$id('calcDisplay').textContent='0';$id('calcExpr').textContent=' ';}else if(fn==='+/-'){const c=parseFloat(_calc.expr||'0');_calc.expr=String(-c);$id('calcDisplay').textContent=_calc.expr;}else if(fn==='%'){const c=parseFloat(_calc.expr||'0');_calc.expr=String(c/100);$id('calcDisplay').textContent=_calc.expr;}}
+
+// ═══ SETTINGS ═══
+function renderSettings(){const f=(id,val)=>{const el=$id(id);if(el)el.value=val;};f('sName',S.settings.name||'');f('sTrade',S.settings.trade||'');f('sPhone',S.settings.phone||'');f('sRate',S.settings.rate||65);f('sMarkup',S.settings.markup||20);f('sTax',S.settings.tax||8.25);}
+function saveSettings(){S.settings.name=$id('sName')?.value||'';S.settings.trade=$id('sTrade')?.value||'';S.settings.phone=$id('sPhone')?.value||'';S.settings.rate=+($id('sRate')?.value)||65;S.settings.markup=+($id('sMarkup')?.value)||20;S.settings.tax=+($id('sTax')?.value)||8.25;save();}
+function updateKeyBanner(){const el=$id('keyBanner');if(!el)return;const k=getApiKey();if(k){el.style.background='var(--green-dim)';el.style.color='var(--green)';el.style.border='1px solid rgba(34,197,94,.2)';el.textContent='✓ API key set — AI enabled';}else{el.style.background='var(--red-dim)';el.style.color='var(--red)';el.style.border='1px solid rgba(239,68,68,.2)';el.textContent='⚠ No API key — AI disabled';}}
+function saveKey(){const raw=($id('apiKeyInput')?.value||'').replace(/\s/g,'');if(!raw){toast('Paste your key first');return;}localStorage.setItem('hp_api_key',raw);$id('apiKeyInput').value='';updateKeyBanner();toast('API key saved ✓');}
+function clearKey(){localStorage.removeItem('hp_api_key');const i=$id('apiKeyInput');if(i)i.value='';updateKeyBanner();toast('Key removed');}
+function confirmClearAll(){if(!confirm('Delete ALL data?'))return;S.jobs=[];S.parts=[];S.timeLogs=[];S.quotes=[];S.reminders=[];save();renderHome();toast('All data cleared');}
+
+// ═══════════════════════════════════
+// FULL QUOTE WIZARD
+// ═══════════════════════════════════
+function getSvcData(id){if(!S.svcData[id]){const s=SVC_CATALOG.find(x=>x.id===id);S.svcData[id]={areas:[{id:uid(),material:s?s.materials[0]||'':'',jobType:'New',qty:0,rate:s?s.rate:0,location:''}],photos:[],measFt:0};}return S.svcData[id];}
+function curSvc(){return SVC_CATALOG.find(s=>s.id===S.selSvcIds[S.activeSvcIdx]);}
+function curData(){const s=curSvc();if(!s)return null;return getSvcData(s.id);}
+
+function openFullQuote(prefill){
+  S.selSvcIds=[];S.activeSvcIdx=0;S.activeSvcId=null;S.svcData={};S.inspPhotoIdx=0;S.aiResults={};S.markupPct=S.settings.markup||15;S.fqTimer={running:false,elapsed:0,startedAt:null,logs:[]};
+  ['fqName','fqPhone','fqEmail','fqAddress','fqNotes'].forEach(id=>{const el=$id(id);if(el)el.value='';});
+  if(prefill){if(prefill.name)$id('fqName').value=prefill.name||'';if(prefill.phone)$id('fqPhone').value=prefill.phone||'';if(prefill.address)$id('fqAddress').value=prefill.address||'';if(prefill.notes)$id('fqNotes').value=prefill.notes||'';if(prefill.serviceIds)S.selSvcIds=[...prefill.serviceIds];}
+  $id('fqWizard').classList.add('active');setFQStep(0);
+}
+function closeFQ(){$id('fqWizard').classList.remove('active');if(S.fqTimer.running){S.fqTimer.running=false;S.fqTimer.startedAt=null;clearInterval(_fqTimerInt);}}
+
+function setFQStep(n){
+  ['fqStep0','fqStep1','fqStep2','fqStep3'].forEach((id,i)=>{const el=$id(id);if(el)el.style.display=i===n?'block':'none';});
+  const shown=[1,2,3,4][n]||1;setText('fqStepLbl','Step '+shown+' of 4');
+  const pb=$id('fqProgBar');if(pb)pb.style.width=((shown/4)*100)+'%';
+  const back=$id('fqBack');if(back)back.classList.toggle('hidden',n===0);
+  const next=$id('fqNext');if(next){next.classList.toggle('hidden',n===3);next.textContent=n===2&&S.activeSvcIdx<S.selSvcIds.length-1?'Next Service →':'Next →';}
+  const wb=$id('fqBody');if(wb)wb.scrollTop=0;
+  if(n===0)renderFQServiceGrid();
+  if(n===1){S.activeSvcId=S.selSvcIds[S.activeSvcIdx];renderFQScope();}
+  if(n===2){S.activeSvcId=S.selSvcIds[S.activeSvcIdx];renderFQPhotos();}
+  if(n===3)renderFQSummary();
+}
+function fqNext(){const n=S._fqStep||0;if(n===0){if(!S.selSvcIds.length){toast('Select at least one service');return;}S.activeSvcIdx=0;S._fqStep=1;setFQStep(1);}else if(n===1){S._fqStep=2;setFQStep(2);}else if(n===2){if(S.activeSvcIdx<S.selSvcIds.length-1){S.activeSvcIdx++;S._fqStep=1;setFQStep(1);}else{S._fqStep=3;setFQStep(3);}}else{saveFQ();}}
+function fqPrev(){const n=S._fqStep||0;if(n===1&&S.activeSvcIdx>0){S.activeSvcIdx--;S._fqStep=2;setFQStep(2);}else if(n===1){S._fqStep=0;setFQStep(0);}else if(n===2){S._fqStep=1;setFQStep(1);}else if(n===3){S._fqStep=2;setFQStep(2);}}
+// Fix: track step properly
+function setFQStep(n){
+  S._fqStep=n;
+  ['fqStep0','fqStep1','fqStep2','fqStep3'].forEach((id,i)=>{const el=$id(id);if(el)el.style.display=i===n?'block':'none';});
+  const shown=[1,2,3,4][n]||1;setText('fqStepLbl','Step '+shown+' of 4');
+  const pb=$id('fqProgBar');if(pb)pb.style.width=((shown/4)*100)+'%';
+  const back=$id('fqBack');if(back)back.classList.toggle('hidden',n===0);
+  const next=$id('fqNext');if(next)next.classList.toggle('hidden',n===3);
+  const wb=$id('fqBody');if(wb)wb.scrollTop=0;
+  if(n===0)renderFQServiceGrid();
+  if(n===1){S.activeSvcId=S.selSvcIds[S.activeSvcIdx];renderFQScope();}
+  if(n===2){S.activeSvcId=S.selSvcIds[S.activeSvcIdx];renderFQPhotos();}
+  if(n===3)renderFQSummary();
+}
+
+function renderFQServiceGrid(){
+  const el=$id('fqServiceGrid');if(!el)return;
+  el.innerHTML=SVC_CATALOG.map(s=>`<button class="svc-card${S.selSvcIds.includes(s.id)?' on':''}" onclick="toggleFQSvc('${s.id}')"><div class="svc-icon">${s.icon}</div><div class="svc-name">${s.name}</div><div class="svc-rate">${money(s.rate)} / ${s.unit}</div><div class="svc-check">${S.selSvcIds.includes(s.id)?'✓':''}</div></button>`).join('');
+}
+function toggleFQSvc(id){const i=S.selSvcIds.indexOf(id);if(i>=0)S.selSvcIds.splice(i,1);else S.selSvcIds.push(id);renderFQServiceGrid();}
+
+function renderFQScope(){
+  const wrap=$id('fqScopeContent');if(!wrap)return;
+  const svc=curSvc(),data=curData();if(!svc||!data){wrap.innerHTML='';return;}
+  const banner=$id('fqScopeBanner');if(banner){banner.querySelector('h2').textContent=svc.icon+' '+svc.name;banner.querySelector('p').textContent=(S.activeSvcIdx+1)+' of '+S.selSvcIds.length+' services';}
+  const gt=data.areas.reduce((t,a)=>t+(Number(a.qty||0)*Number(a.rate||0)),0);
+  const locs=['Front Yard','Back Yard','Left Side','Right Side','Driveway','Patio','Roof Front','Roof Rear','Interior','Exterior','Perimeter','Other'];
+  wrap.innerHTML=`<div style="background:linear-gradient(135deg,#1c1c14,#262610);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Service Total</div><div style="font-family:'Bebas Neue',cursive;font-size:28px;color:var(--amber)">${money(gt)}</div></div><div style="font-size:28px">${svc.icon}</div></div>
+  ${data.areas.map((a,idx)=>`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div style="font-family:'Bebas Neue',cursive;font-size:13px;letter-spacing:.06em">Section ${idx+1}</div><div style="display:flex;align-items:center;gap:8px"><div style="font-family:'Bebas Neue',cursive;font-size:15px;color:var(--amber)">${money(Number(a.qty||0)*Number(a.rate||0))}</div>${data.areas.length>1?`<button onclick="removeScopeArea('${a.id}')" style="width:22px;height:22px;border-radius:5px;border:none;background:var(--red-dim);color:var(--red);font-weight:800;cursor:pointer;font-size:9px">✕</button>`:''}</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px">
+      <button onclick="setFQAreaType('${a.id}','New')" class="btn ${a.jobType==='New'?'amber':'ghost'}" style="padding:7px;font-size:11px">New</button>
+      <button onclick="setFQAreaType('${a.id}','Repair')" class="btn ${a.jobType==='Repair'?'amber':'ghost'}" style="padding:7px;font-size:11px">Repair</button>
+      <button onclick="setFQAreaType('${a.id}','Replace')" class="btn ${a.jobType==='Replace'?'amber':'ghost'}" style="padding:7px;font-size:11px">Replace</button>
+    </div>
+    <div class="grid2" style="margin-bottom:8px">
+      <div class="field" style="margin:0"><label>Material</label><select onchange="setFQAreaField('${a.id}','material',this.value)" style="width:100%;padding:9px 11px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--text);font-size:12px">${(svc.materials||[]).map(m=>`<option value="${m}" ${a.material===m?'selected':''}>${m}</option>`).join('')}</select></div>
+      <div class="field" style="margin:0"><label>Location</label><select onchange="setFQAreaField('${a.id}','location',this.value)" style="width:100%;padding:9px 11px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--text);font-size:12px"><option value="">Select…</option>${locs.map(l=>`<option value="${l}" ${a.location===l?'selected':''}>${l}</option>`).join('')}</select></div>
+    </div>
+    <div class="grid2">
+      <div class="field" style="margin:0"><label>${svc.unit} qty</label><input type="number" inputmode="decimal" min="0" step="any" value="${a.qty||''}" placeholder="0" oninput="setFQAreaField('${a.id}','qty',+this.value||0)" style="width:100%;padding:9px 11px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--amber);text-align:right;font-family:'Bebas Neue',cursive;font-size:17px"></div>
+      <div class="field" style="margin:0"><label>$ / ${svc.unit}</label><input type="number" inputmode="decimal" min="0" step="any" value="${a.rate||svc.rate}" oninput="setFQAreaField('${a.id}','rate',+this.value||0)" style="width:100%;padding:9px 11px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--text);text-align:right;font-family:'Bebas Neue',cursive;font-size:17px"></div>
+    </div>
+    ${svc.hasMap?`<button class="btn ghost full" style="padding:9px;margin-top:8px;font-size:11px" onclick="openMapForArea('${a.id}')">🗺 Measure on Satellite Map</button>`:''}
+  </div>`).join('')}
+  <button onclick="addFQScopeArea()" class="btn ghost full" style="padding:11px;border:1.5px dashed var(--border2)">+ Add Section</button>`;
+}
+function addFQScopeArea(){const d=curData(),svc=curSvc();if(!d||!svc)return;d.areas.push({id:uid(),material:svc.materials[0]||'',jobType:'New',qty:0,rate:svc.rate,location:''});renderFQScope();}
+function removeScopeArea(id){const d=curData();if(!d)return;if(d.areas.length<=1){toast('Need at least one section');return;}d.areas=d.areas.filter(a=>a.id!==id);renderFQScope();}
+function setFQAreaField(id,field,val){const d=curData();if(!d)return;const a=d.areas.find(x=>x.id===id);if(!a)return;a[field]=val;renderFQScope();}
+function setFQAreaType(id,type){const d=curData(),svc=curSvc();if(!d||!svc)return;const a=d.areas.find(x=>x.id===id);if(!a)return;a.jobType=type;a.rate=type==='Repair'?Math.round((svc.rate||0)*.55):svc.rate;renderFQScope();}
+function openMapForArea(id){const d=curData();if(!d)return;d._activeAreaId=id;S.activeSvcId=S.selSvcIds[S.activeSvcIdx];openMapOv();}
+
+function renderFQPhotos(){
+  const wrap=$id('fqPhotoContent');if(!wrap)return;
+  const svc=curSvc(),data=curData();if(!svc||!data){wrap.innerHTML='';return;}
+  const banner=$id('fqPhotoBanner');if(banner){banner.querySelector('h2').textContent='Photos: '+svc.icon+' '+svc.name;banner.querySelector('p').textContent='Up to '+MAX_PHOTOS+' per service. AI inspection at 85%+.';}
+  const photos=data.photos||[];
+  const allIssues=photos.flatMap(p=>(p.issues||[]).filter(i=>i.accepted));
+  const issueTot=allIssues.reduce((t,i)=>t+Number(i.cost||0),0);
+  let h=`<div style="background:var(--amber-dim);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:11px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Defect Total</div><div style="font-family:'Bebas Neue',cursive;font-size:22px;color:var(--amber)">${money(issueTot)}</div></div><div style="font-size:11px;color:var(--muted)">${allIssues.length} defect${allIssues.length!==1?'s':''}</div></div>`;
+  h+=`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden">`;
+  if(photos.length){const ap=photos[S.inspPhotoIdx];h+=`<div style="position:relative;background:#000;min-height:160px;display:grid;place-items:center"><img src="${ap.dataUrl}" style="width:100%;max-height:50vh;object-fit:contain;display:block">${ap.analyzed?'<div style="position:absolute;top:7px;left:7px;background:rgba(34,197,94,.9);color:#fff;font-size:8px;font-weight:800;padding:2px 6px;border-radius:4px;font-family:\'IBM Plex Mono\',monospace">AI ✓</div>':''}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:9px">`;
+  photos.forEach((p,i)=>{const iss=(p.issues||[]).filter(x=>x.accepted).length;h+=`<div style="position:relative;border-radius:6px;overflow:hidden;aspect-ratio:1;cursor:pointer;border:2px solid ${i===S.inspPhotoIdx?'var(--amber)':'transparent'}" onclick="fqSelectPhoto(${i})"><img src="${p.dataUrl}" style="width:100%;height:100%;object-fit:cover">${iss?`<div style="position:absolute;bottom:2px;right:2px;background:rgba(239,68,68,.9);color:#fff;font-size:7px;font-weight:800;padding:1px 3px;border-radius:3px">${iss}</div>`:''}${p.analyzed?`<div style="position:absolute;top:2px;left:2px;background:rgba(34,197,94,.9);color:#fff;font-size:6px;font-weight:800;padding:1px 3px;border-radius:3px">AI</div>`:''}</div>`;});
+  if(photos.length<MAX_PHOTOS)h+=`<div style="border-radius:6px;border:1.5px dashed var(--border2);cursor:pointer;aspect-ratio:1;display:grid;place-items:center;font-size:18px;color:var(--dim)" onclick="trigFQCam()">+</div>`;
+  h+=`</div>`;}else{h+=`<div style="padding:28px;text-align:center;cursor:pointer" onclick="trigFQCam()"><div style="font-size:36px;opacity:.4">📸</div><div style="font-size:13px;font-weight:700;color:var(--muted);margin-top:8px">Add photos to inspect</div></div>`;}
+  h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:9px"><button class="btn ghost" style="padding:9px;font-size:11px" onclick="trigFQCam()">📷 Camera</button><button class="btn ghost" style="padding:9px;font-size:11px" onclick="trigFQGal()">🗂 Upload</button></div>`;
+  if(photos.length)h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 9px 9px"><button class="btn ghost" style="padding:9px;font-size:11px;color:var(--green);border-color:rgba(34,197,94,.2)" onclick="runFQAI(false)">🤖 Analyze Photo</button><button class="btn ghost" style="padding:9px;font-size:11px;color:#a78bfa;border-color:rgba(167,139,250,.2)" onclick="runFQAI(true)">🤖 Analyze All</button></div>`;
+  h+=`</div><div class="ai-bar" id="fqAiBar"></div>`;
+  if(photos.length){const ap=photos[S.inspPhotoIdx];const results=(S.aiResults&&S.aiResults[ap.id])||[];
+    if(results.length){h+=`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:11px;margin-bottom:10px"><div style="font-family:'Bebas Neue',cursive;font-size:13px;letter-spacing:.06em;margin-bottom:9px">AI Results — Photo ${S.inspPhotoIdx+1}</div>`;
+    results.forEach(def=>{const acc=def.accepted===true,rej=def.accepted===false;h+=`<div style="border:1px solid ${acc?'rgba(34,197,94,.3)':rej?'rgba(239,68,68,.2)':'var(--border)'};border-radius:8px;padding:9px;margin-bottom:7px;opacity:${rej?'.55':'1'}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700">${htmlSafe(def.name)}</div><div style="font-size:10px;color:var(--muted);margin-top:2px">${htmlSafe(def.description||'')}</div><div style="font-size:9px;color:var(--amber);font-family:'IBM Plex Mono',monospace;margin-top:3px">${Math.round((def.confidence||0)*100)}% conf</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><div style="display:flex;align-items:center;background:var(--bg);border:1px solid var(--border2);border-radius:6px;padding:0 5px"><span style="color:var(--dim);font-size:11px">$</span><input type="number" value="${def.cost||0}" style="width:52px;background:transparent;border:none;color:var(--amber);font-family:'Bebas Neue',cursive;font-size:15px;padding:4px 3px;text-align:right;outline:none" oninput="setFQAICost('${ap.id}','${def.id}',this.value)"></div><div style="display:flex;gap:4px"><button class="btn" style="padding:5px 8px;font-size:10px;background:${acc?'var(--green-dim)':'var(--bg)'};color:${acc?'var(--green)':'var(--dim)'};border:1px solid ${acc?'rgba(34,197,94,.3)':'var(--border)'}" onclick="acceptFQAIDef('${ap.id}','${def.id}')">✓</button><button class="btn" style="padding:5px 8px;font-size:10px;background:${rej?'var(--red-dim)':'var(--bg)'};color:${rej?'var(--red)':'var(--dim)'};border:1px solid ${rej?'rgba(239,68,68,.2)':'var(--border)'}" onclick="rejectFQAIDef('${ap.id}','${def.id}')">✕</button></div></div></div></div>`;});
+    h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px"><button class="btn green" style="padding:8px;font-size:11px" onclick="acceptAllFQAI('${ap.id}')">Accept All</button><button class="btn danger" style="padding:8px;font-size:11px" onclick="rejectAllFQAI('${ap.id}')">Reject All</button></div></div>`;}}
+  h+=`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:11px"><div style="font-family:'Bebas Neue',cursive;font-size:13px;letter-spacing:.06em;margin-bottom:9px">Issues Found</div>`;
+  if(!allIssues.length)h+=`<div style="font-size:11px;color:var(--dim)">Analyze photos or add from defect picker.</div>`;
+  else{h+=allIssues.map(iss=>`<div style="display:grid;grid-template-columns:1fr auto auto;gap:5px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)"><div style="font-size:11px;font-weight:700">${iss.name}</div><div style="display:flex;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:0 4px"><span style="font-size:9px;color:var(--dim)">$</span><input type="number" value="${iss.cost||0}" style="width:48px;background:transparent;border:none;color:var(--amber);font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;padding:4px 3px;text-align:right;outline:none" onchange="updFQIssCost('${iss.id}',+this.value)"></div><button style="width:22px;height:22px;border-radius:4px;border:none;background:var(--red-dim);color:var(--red);font-weight:800;cursor:pointer;font-size:9px" onclick="delFQIss('${iss.id}')">✕</button></div>`).join('');h+=`<div style="display:flex;justify-content:space-between;padding:6px 0 2px"><span style="font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace">${allIssues.length} defect${allIssues.length!==1?'s':''}</span><span style="font-family:'Bebas Neue',cursive;font-size:17px;color:var(--red)">${money(issueTot)}</span></div>`;}
+  h+=`<div style="margin-top:9px;display:flex;gap:6px;align-items:center"><select id="fqDSel" style="flex:1;padding:8px 10px;border:1px solid var(--border2);border-radius:7px;background:var(--bg3);color:var(--text);font-size:12px;min-width:0"><option value="">— Defect type —</option>${(svc.defects||[]).map(d=>`<option value="${d.name}" data-cost="${d.cost}">${d.name} — $${d.cost}</option>`).join('')}<option value="__custom__">✏ Custom…</option></select><button class="btn amber" style="padding:8px 11px;font-size:11px;flex-shrink:0" onclick="addFQDefect()">+ Add</button></div></div>`;
+  wrap.innerHTML=h;
+}
+function fqSelectPhoto(idx){S.inspPhotoIdx=idx;renderFQPhotos();}
+function trigFQCam(){const i=$id('fqCamIn');if(i){i.value='';i.click();}}
+function trigFQGal(){const i=$id('fqGalIn');if(i){i.value='';i.click();}}
+function handleFQFiles(e){const files=Array.from(e.target.files||[]);if(!files.length)return;const d=curData();if(!d){toast('Open a quote first');return;}const remain=MAX_PHOTOS-d.photos.length;const toAdd=files.slice(0,remain);if(!toAdd.length){toast('Max '+MAX_PHOTOS+' photos');return;}let done=0;toAdd.forEach(file=>{const reader=new FileReader();reader.onload=ev=>{d.photos.push({id:uid(),dataUrl:ev.target.result,analyzed:false,issues:[]});done++;if(done===toAdd.length){S.inspPhotoIdx=d.photos.length-1;renderFQPhotos();}};reader.readAsDataURL(file);});}
+function addFQDefect(){const sel=$id('fqDSel');if(!sel||!sel.value)return;if(sel.value==='__custom__'){$id('custSov').classList.add('show');setTimeout(()=>$id('custNm')?.focus(),80);return;}const opt=sel.options[sel.selectedIndex];addFQIssue(sel.value,Number(opt.dataset.cost)||0);sel.value='';}
+function addFQIssue(name,cost){const d=curData();if(!d)return;const ph=d.photos[S.inspPhotoIdx]||null;if(ph){ph.issues=ph.issues||[];if(!ph.issues.find(i=>i.name===name&&i.accepted))ph.issues.push({id:uid(),name,cost:+cost||0,accepted:true});}else{d._extraIssues=d._extraIssues||[];d._extraIssues.push({id:uid(),name,cost:+cost||0,accepted:true});}renderFQPhotos();}
+function delFQIss(id){const d=curData();if(!d)return;d.photos.forEach(p=>{p.issues=(p.issues||[]).filter(i=>i.id!==id);});renderFQPhotos();}
+function updFQIssCost(id,val){const d=curData();if(!d)return;d.photos.forEach(p=>{const i=(p.issues||[]).find(x=>x.id===id);if(i)i.cost=+val||0;});renderFQPhotos();}
+function closeCust(){$id('custSov').classList.remove('show');}
+function confirmCust(){const nm=$id('custNm')?.value.trim();const cost=+$id('custCost')?.value||0;if(!nm){closeCust();return;}addFQIssue(nm,cost);closeCust();$id('custNm').value='';$id('custCost').value='0';}
+function setFQAICost(pid,did,val){const list=S.aiResults?.[pid]||[];const def=list.find(x=>x.id===did);if(!def)return;def.cost=Number(val)||0;const ph=curData()?.photos?.find(p=>p.id===pid);const iss=ph?.issues?.find(i=>i.id===did);if(iss)iss.cost=def.cost;}
+function acceptFQAIDef(pid,did){const def=(S.aiResults?.[pid]||[]).find(x=>x.id===did);if(!def)return;def.accepted=true;const ph=curData()?.photos?.find(p=>p.id===pid);if(ph){ph.issues=ph.issues||[];ph.issues=ph.issues.filter(i=>i.id!==did);ph.issues.push({id:did,name:def.name,cost:Number(def.cost||0),accepted:true,source:'ai'});}renderFQPhotos();}
+function rejectFQAIDef(pid,did){const def=(S.aiResults?.[pid]||[]).find(x=>x.id===did);if(!def)return;def.accepted=false;const ph=curData()?.photos?.find(p=>p.id===pid);if(ph)ph.issues=(ph.issues||[]).filter(i=>i.id!==did);renderFQPhotos();}
+function acceptAllFQAI(pid){(S.aiResults?.[pid]||[]).forEach(def=>{if(def.accepted!==false)acceptFQAIDef(pid,def.id);});}
+function rejectAllFQAI(pid){(S.aiResults?.[pid]||[]).forEach(def=>rejectFQAIDef(pid,def.id));}
+
+async function runFQAI(batchAll){
+  const key=getApiKey();if(!key){toast('Add API key in Settings');showScreen('settingsScreen');return;}
+  const svc=curSvc(),d=curData();if(!svc||!d||!d.photos.length){toast('Add a photo first');return;}
+  const bar=$id('fqAiBar');if(!bar)return;
+  if(batchAll){
+    bar.className='ai-bar loading';bar.innerHTML='<div style="font-weight:700;color:var(--amber)">🤖 Analyzing all '+d.photos.length+' photos…</div><div class="ai-prog"><div class="ai-prog-b"></div></div>';
+    await Promise.all(d.photos.map(ph=>analyzeOnePh(ph,svc,key).then(r=>{const defs=(r.defects||[]).filter(x=>(x.confidence||0)>=AI_THRESH);ph.analyzed=true;S.aiResults[ph.id]=defs.map(x=>({id:uid(),name:x.name||'Defect',description:x.description||'',confidence:Number(x.confidence||0),cost:Number(x.repair_cost||x.cost||0),accepted:null}));}).catch(()=>{})));
+    renderFQPhotos();const nb=$id('fqAiBar');if(nb){nb.className='ai-bar done';nb.innerHTML='✓ All photos analyzed';}return;
+  }
+  const idx=S.inspPhotoIdx>=0?S.inspPhotoIdx:0;const ph=d.photos[idx];if(!ph)return;
+  bar.className='ai-bar loading';bar.innerHTML='<div style="font-weight:700;color:var(--amber)">🤖 Analyzing photo '+(idx+1)+'…</div><div class="ai-prog"><div class="ai-prog-b"></div></div>';
+  try{const r=await analyzeOnePh(ph,svc,key);const defs=(r.defects||[]).filter(x=>(x.confidence||0)>=AI_THRESH);ph.analyzed=true;S.aiResults[ph.id]=defs.map(x=>({id:uid(),name:x.name||'Defect',description:x.description||'',confidence:Number(x.confidence||0),cost:Number(x.repair_cost||x.cost||0),accepted:null}));renderFQPhotos();const nb=$id('fqAiBar');if(nb){nb.className='ai-bar done';nb.innerHTML='✓ Photo '+(idx+1)+' analyzed';}}
+  catch(err){bar.className='ai-bar err';bar.innerHTML='✕ '+err.message;}
+}
+async function analyzeOnePh(ph,svc,key){
+  const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI_MODEL,max_tokens:1500,system:'You are a field inspection API. Output ONLY valid raw JSON.',messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:ph.dataUrl.split(',')[1]}},{type:'text',text:'Inspect this '+svc.name+' photo. Known defects: '+svc.defects.map(d=>d.name).join(', ')+'. Return ONLY JSON: {"defects":[{"name":"string","description":"one sentence","repair_cost":250,"confidence":0.92}],"summary":"one sentence"}'}]}]})});
+  if(!resp.ok){const ej=await resp.json().catch(()=>({}));throw new Error(ej.error?.message||'HTTP '+resp.status);}
+  const data=await resp.json();const txt=(data.content||[]).map(x=>x.text||'').join('').trim().replace(/```json|```/g,'').trim();const j1=txt.indexOf('{'),j2=txt.lastIndexOf('}');if(j1<0)throw new Error('No JSON in response');return JSON.parse(txt.slice(j1,j2+1).replace(/,\s*}/g,'}').replace(/,\s*]/g,']'));
+}
+
+// ═══ FQ TIMER (in quote summary) ═══
+let _fqTimerInt=null;
+function getFQElapsed(){if(!S.fqTimer.running)return S.fqTimer.elapsed;return S.fqTimer.elapsed+Math.floor((Date.now()-S.fqTimer.startedAt)/1000);}
+function toggleFQTimer(){
+  if(S.fqTimer.running){S.fqTimer.elapsed=getFQElapsed();S.fqTimer.running=false;clearInterval(_fqTimerInt);const btn=$id('fqTimerBtn');if(btn)btn.textContent='▶ Resume';const log=$id('fqTimerLogBtn');if(log)log.style.display=S.fqTimer.elapsed>0?'inline-flex':'none';setText('fqTimerStatus','Paused');$id('fqTimerDisplay')?.classList.remove('running');}
+  else{S.fqTimer.running=true;S.fqTimer.startedAt=Date.now();clearInterval(_fqTimerInt);_fqTimerInt=setInterval(()=>{const el=$id('fqTimerDisplay');if(el)el.textContent=formatTime(getFQElapsed());},1000);const btn=$id('fqTimerBtn');if(btn)btn.textContent='⏸ Pause';const log=$id('fqTimerLogBtn');if(log)log.style.display='none';setText('fqTimerStatus','Running');$id('fqTimerDisplay')?.classList.add('running');}
+}
+function resetFQTimer(){S.fqTimer.running=false;S.fqTimer.elapsed=0;S.fqTimer.startedAt=null;clearInterval(_fqTimerInt);const el=$id('fqTimerDisplay');if(el){el.textContent='00:00:00';el.classList.remove('running');}const btn=$id('fqTimerBtn');if(btn)btn.textContent='▶ Start';const log=$id('fqTimerLogBtn');if(log)log.style.display='none';setText('fqTimerStatus','Stopped');}
+function logFQTimer(){const mins=Math.round(getFQElapsed()/60);if(mins<1){toast('No time to log');return;}const rate=+($id('fqLaborRate')?.value)||S.settings.rate||65;S.fqTimer.logs.push({id:uid(),mins,rate,earned:(mins/60)*rate,at:Date.now()});const hrs=$id('fqLaborHrs');if(hrs)hrs.value=((parseFloat(hrs.value)||0)+(mins/60)).toFixed(2);resetFQTimer();renderFQSummary();const ll=$id('fqTimeLogList');if(ll)ll.innerHTML=S.fqTimer.logs.map(l=>`<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:4px 0;border-bottom:1px solid var(--border)"><span>${l.mins} min @ $${l.rate}/hr</span><span style="color:var(--amber)">${money(l.earned)}</span></div>`).join('');}
+
+// ═══ FQ SUMMARY ═══
+function getFQTotals(){
+  let base=0,issues=0;
+  S.selSvcIds.forEach(id=>{const d=getSvcData(id);d.areas.forEach(a=>base+=Number(a.qty||0)*Number(a.rate||0));d.photos.forEach(p=>(p.issues||[]).filter(i=>i.accepted).forEach(i=>issues+=Number(i.cost||0)));(d._extraIssues||[]).filter(i=>i.accepted).forEach(i=>issues+=Number(i.cost||0));});
+  const hrs=+($id('fqLaborHrs')?.value)||0,lrate=+($id('fqLaborRate')?.value)||S.settings.rate||65;
+  const labor=hrs*lrate;
+  const markupPct=(S.markupPct!==undefined?S.markupPct:15)/100,sub=base+issues+labor,markup=sub*markupPct,tax=(sub+markup)*((S.settings.tax||8.25)/100),grand=sub+markup+tax;
+  return{base,issues,labor,markup,tax,grand};
+}
+function renderFQSummary(){
+  const tots=getFQTotals();
+  const set=(id,v)=>{const el=$id(id);if(el)el.textContent=v;};
+  set('fqBaseScope',money(tots.base));set('fqIssueScope',money(tots.issues));set('fqLaborScope',money(tots.labor));set('fqMarkupScope',money(tots.markup));set('fqTaxScope',money(tots.tax));set('fqGrandTotal',money(tots.grand));set('fqDepositMeta','Deposit '+money(tots.grand*.3)+' · Balance '+money(tots.grand*.7));
+  const ms=$id('fqMarkupSlider');if(ms)ms.value=S.markupPct!==undefined?S.markupPct:15;
+  const mp=$id('fqMarkupPct');if(mp)mp.textContent=(S.markupPct!==undefined?S.markupPct:15)+'%';
+  const lr=$id('fqLaborRate');if(lr)lr.value=S.settings.rate||65;
+  // timer display
+  const td=$id('fqTimerDisplay');if(td)td.textContent=formatTime(getFQElapsed());
+  setText('fqTimerJobLbl','Timer ready — tap Start to track on-site time');
+  // Breakdowns
+  const bd=$id('fqSvcBreakdowns');
+  if(bd&&S.selSvcIds.length>1)bd.innerHTML=S.selSvcIds.map(id=>{const svc=SVC_CATALOG.find(s=>s.id===id),data=getSvcData(id);const base=data.areas.reduce((s,a)=>s+a.qty*a.rate,0),iss=data.photos.flatMap(p=>(p.issues||[]).filter(x=>x.accepted)).reduce((s,i)=>s+i.cost,0);return `<div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:11px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-family:'Bebas Neue',cursive;font-size:13px;letter-spacing:.06em">${svc?svc.icon+' '+svc.name:id}</div><div style="font-family:'Bebas Neue',cursive;font-size:17px;color:var(--amber)">${money(base+iss)}</div></div></div>`;}).join('');else if(bd)bd.innerHTML='';
+  // Customer preview
+  const cp=$id('fqCustPreview');if(cp){const name=$id('fqName')?.value||'Customer',addr=$id('fqAddress')?.value||'No address',phone=$id('fqPhone')?.value||'';cp.innerHTML=`<div style="font-size:13px;font-weight:700">${name}</div><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-top:3px">${addr}</div>${phone?`<div style="font-size:11px;color:var(--muted);margin-top:2px">${phone}</div>`:''}`;}
+  // Photo strip
+  const ps=$id('fqPhotoStrip');if(ps){const photos=S.selSvcIds.flatMap(id=>getSvcData(id).photos);if(!photos.length)ps.innerHTML='<div style="font-size:11px;color:var(--dim)">No photos added.</div>';else ps.innerHTML=photos.map(p=>`<div style="width:56px;height:56px;border-radius:8px;overflow:hidden;border:1px solid var(--border);flex-shrink:0"><img src="${p.dataUrl}" style="width:100%;height:100%;object-fit:cover"></div>`).join('');}
+}
+function onFQMarkupChange(v){S.markupPct=Number(v);renderFQSummary();}
+function saveFQ(){
+  const tots=getFQTotals(),name=$id('fqName')?.value||'Customer',services=S.selSvcIds.map(id=>SVC_CATALOG.find(s=>s.id===id)?.name).join(', ');
+  S.quotes.unshift({id:uid(),name,services,total:tots.grand,date:Date.now(),status:'sent',svcIds:[...S.selSvcIds],addr:$id('fqAddress')?.value||'',phone:$id('fqPhone')?.value||''});
+  save();closeFQ();renderSavedQuotes();showScreen('quotesScreen');toast('Quote saved ✓');
+}
+function generateFQPDF(){
+  if(typeof window.jspdf==='undefined'&&typeof window.jsPDF==='undefined'){toast('PDF loading — try again');return;}
+  const{jsPDF}=window.jspdf||window;const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'letter'});
+  const tots=getFQTotals(),name=$id('fqName')?.value||'Customer',addr=$id('fqAddress')?.value||'',phone=$id('fqPhone')?.value||'',date=new Date().toLocaleDateString(),qn='QT-'+uid().toUpperCase().slice(0,6);
+  let y=20;doc.setFillColor(26,26,22);doc.rect(0,0,216,30,'F');doc.setTextColor(245,158,11);doc.setFont('helvetica','bold');doc.setFontSize(22);doc.text('HandyPro',15,20);doc.setFontSize(10);doc.setTextColor(180,180,170);doc.text('Professional Estimate',15,27);doc.text(qn,190,20,{align:'right'});doc.text(date,190,27,{align:'right'});
+  y=45;doc.setTextColor(30,30,28);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('CUSTOMER',15,y);y+=6;doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(name,15,y);y+=5;if(addr){doc.text(addr,15,y);y+=5;}if(phone){doc.text(phone,15,y);y+=5;}
+  y+=5;doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('SCOPE',15,y);y+=6;
+  S.selSvcIds.forEach(id=>{const svc=SVC_CATALOG.find(s=>s.id===id),data=getSvcData(id),base=data.areas.reduce((s,a)=>s+a.qty*a.rate,0),iss=data.photos.flatMap(p=>(p.issues||[]).filter(x=>x.accepted)).reduce((s,i)=>s+Number(i.cost||0),0);if(y>230){doc.addPage();y=20;}doc.setFillColor(240,238,230);doc.rect(15,y-4,180,8,'F');doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(30,30,28);doc.text(svc?svc.name:id,17,y);doc.text(money(base+iss),190,y,{align:'right'});y+=6;doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(100,100,95);data.areas.forEach(a=>{doc.text('  '+(a.jobType||'')+' '+a.material+' '+a.qty+' '+(svc?svc.unit:''),17,y);doc.text(money(a.qty*a.rate),190,y,{align:'right'});y+=4;});y+=3;});
+  y+=3;doc.setFillColor(26,26,22);doc.rect(15,y-1,180,.5,'F');y+=5;doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(30,30,28);[['Scope',money(tots.base)],['Repairs',money(tots.issues)],['Labor',money(tots.labor)],['Markup ('+(S.markupPct||15)+'%)',money(tots.markup)],['Tax ('+(S.settings.tax||8.25)+'%)',money(tots.tax)]].forEach(([l,v])=>{doc.text(l,15,y);doc.text(v,190,y,{align:'right'});y+=6;});
+  y+=2;doc.setFillColor(26,26,22);doc.rect(15,y,180,12,'F');doc.setTextColor(245,158,11);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('TOTAL',17,y+8);doc.text(money(tots.grand),193,y+8,{align:'right'});
+  doc.save('HandyPro-'+name.replace(/\s+/g,'-')+'-'+qn+'.pdf');toast('PDF downloaded ✓');
+}
+function renderSavedQuotes(){
+  const list=$id('quoteListBody');if(!list)return;
+  const rev=S.quotes.reduce((a,b)=>a+b.total,0);setText('qStatsRev',money(rev));setText('qStatsOpen',S.quotes.filter(q=>q.status!=='won').length);
+  const sent=S.quotes.filter(q=>q.status==='sent'||q.status==='won').length,won=S.quotes.filter(q=>q.status==='won').length;setText('qStatsRatio',sent?Math.round(won/sent*100)+'%':'0%');
+  if(!S.quotes.length){list.innerHTML='<div class="empty"><div class="empty-ico">📋</div>No quotes yet.</div>';return;}
+  list.innerHTML=S.quotes.map(q=>{const sc=q.status==='won'?' green':q.status==='sent'?' amber':' muted';return `<div class="job-row" onclick="void(0)"><div class="jr-top"><div><div class="jr-name">${q.name||'Unknown'}</div><div class="jr-addr">${q.services||''}</div><div class="jr-meta"><span class="tag${sc}">${q.status||'Draft'}</span>${q.addr?`<span class="tag muted">${q.addr.split(',')[0]}</span>`:''}</div></div><div style="text-align:right;flex-shrink:0"><div class="jr-amt">${money(q.total)}</div><div class="jr-time">${new Date(q.date).toLocaleDateString()}</div></div></div></div>`;}).join('');
+}
+
+// ═══ MAP ═══
+function openMapOv(){if(!S.activeSvcId){toast('No service selected');return;}$id('mapOv').classList.add('active');const svc=SVC_CATALOG.find(s=>s.id===S.activeSvcId);if(svc){setText('mapOvTitle','Measure — '+svc.name);const ru=$id('mapRateUnit');if(ru)ru.textContent=svc.unit;const ri=$id('mapRateInput');if(ri)ri.value=svc.rate;const sl=$id('mapStatLbl');if(sl)sl.textContent=svc.unit==='LF'?'Linear Feet':svc.unit==='SF'?'Sq Ft':'Squares';}const addr=$id('fqAddress')?.value||'';const sub=$id('mapOvAddrSub');if(sub)sub.textContent=addr||'No address';const inp=$id('mapAddrInput');if(inp)inp.value=addr;if(!S.mapGoogle)loadGoogleMaps();else{setTimeout(()=>{google.maps.event.trigger(S.mapGoogle,'resize');if(addr)geocodeMapAddr();},200);}}
+function closeMapOv(){$id('mapOv').classList.remove('active');}
+function applyMeasure(){const ft=Number($id('measuredFeet')?.textContent||0);if(!ft){toast('Draw a measurement first');return;}const d=S.activeSvcId?getSvcData(S.activeSvcId):curData();if(!d){toast('No active service');return;}if(d.areas.length)d.areas[0].qty=ft;d.measFt=ft;closeMapOv();renderFQScope();toast('Measurement applied ✓');}
+function loadGoogleMaps(){if($id('gmapsScript'))return;const s=document.createElement('script');s.id='gmapsScript';s.src=`https://maps.googleapis.com/maps/api/js?key=${GMAP_KEY}&libraries=drawing,geometry&callback=initGMap`;s.async=true;s.defer=true;document.head.appendChild(s);}
+window.initGMap=function(){const mapEl=$id('mapEl');mapEl.innerHTML='';const defaultCenter={lat:33.1694,lng:-97.0923};const init=(center)=>{const map=new google.maps.Map(mapEl,{center,zoom:19,mapTypeId:google.maps.MapTypeId.SATELLITE,disableDefaultUI:false,zoomControl:true,mapTypeControl:false,streetViewControl:false,fullscreenControl:false});S.mapGoogle=map;const dm=new google.maps.drawing.DrawingManager({drawingMode:google.maps.drawing.OverlayType.POLYLINE,drawingControl:false,polylineOptions:{strokeColor:'#f59e0b',strokeWeight:3,clickable:false}});dm.setMap(map);S.mapDrawMgr=dm;google.maps.event.addListener(dm,'polylinecomplete',poly=>{S.mapPolylines.push(poly);recalcMap();dm.setDrawingMode(null);});};const addr=$id('fqAddress')?.value;if(addr)new google.maps.Geocoder().geocode({address:addr},(res,st)=>{if(st==='OK')init(res[0].geometry.location);else init(defaultCenter);});else init(defaultCenter);};
+function setMapMode(mode){const dm=S.mapDrawMgr;if(!dm)return;dm.setDrawingMode(mode==='draw'?google.maps.drawing.OverlayType.POLYLINE:null);}
+function clearMap(){S.mapPolylines.forEach(p=>p.setMap(null));S.mapPolylines=[];S.mapTotalFt=0;setText('measuredFeet','0');setText('mapDollars','$0');}
+function recalcMap(){if(!window.google)return;let totalM=0;S.mapPolylines.forEach(poly=>{const path=poly.getPath();for(let i=0;i<path.getLength()-1;i++)totalM+=google.maps.geometry.spherical.computeDistanceBetween(path.getAt(i),path.getAt(i+1));});const svc=curSvc();let val=0;if(svc){if(svc.unit==='LF')val=Math.round(totalM*3.28084);else if(svc.unit==='SF')val=Math.round(totalM*totalM/10);else if(svc.unit==='SQ')val=Math.round(totalM*totalM/929);else val=Math.round(totalM*3.28084);}S.mapTotalFt=val;setText('measuredFeet',val.toLocaleString());refreshMapCalc();}
+function refreshMapCalc(){const rate=Number($id('mapRateInput')?.value)||45;setText('mapDollars',money(S.mapTotalFt*rate));}
+function geocodeMapAddr(){const addr=($id('mapAddrInput')?.value||$id('fqAddress')?.value||'').trim();if(!addr){toast('Enter address first');return;}const sub=$id('mapOvAddrSub');if(sub)sub.textContent=addr;if(!S.mapGoogle||!window.google){toast('Map loading…');return;}new google.maps.Geocoder().geocode({address:addr},(res,st)=>{if(st==='OK'){S.mapGoogle.setCenter(res[0].geometry.location);S.mapGoogle.setZoom(19);}else toast('Address not found');});}
+
+// ═══ CANVAS MODE ═══
+const CANVAS_PRESETS={fence:{quick_fix:[{id:'fqf1',label:'Quick Fix · Minor',amount:350},{id:'fqf2',label:'Quick Fix · Medium',amount:850},{id:'fqf3',label:'Quick Fix · Heavy',amount:1450}],new:[{id:'fnw1',label:'New · Small Run',amount:2800},{id:'fnw2',label:'New · Medium Run',amount:5200},{id:'fnw3',label:'New · Full Yard',amount:8400}]},roofing:{quick_fix:[{id:'rqf1',label:'Repair · Minor',amount:650},{id:'rqf2',label:'Repair · Medium',amount:1800},{id:'rqf3',label:'Repair · Major',amount:4200}],new:[{id:'rnw1',label:'Replace · Small',amount:7800},{id:'rnw2',label:'Replace · Mid',amount:12500},{id:'rnw3',label:'Replace · Large',amount:18600}]},concrete:{quick_fix:[{id:'cqf1',label:'Patch',amount:450},{id:'cqf2',label:'Section',amount:1200},{id:'cqf3',label:'Major',amount:2600}],new:[{id:'cnw1',label:'Pour · Small',amount:2200},{id:'cnw2',label:'Pour · Med',amount:4800},{id:'cnw3',label:'Pour · Large',amount:8500}]}};
+function getCanvasBase(svcId){const s=SVC_CATALOG.find(x=>x.id===svcId)||SVC_CATALOG[0];return{LF:1800,SQ:8500,SF:3200,EA:1200,HR:650}[s.unit]||2000;}
+function getCanvasPresets(svcId,qt){const pg=CANVAS_PRESETS[svcId]||{};if(pg[qt])return pg[qt];const b=getCanvasBase(svcId);return qt==='new'?[{id:svcId+'-n1',label:'New · Small',amount:Math.round(b*1.5)},{id:svcId+'-n2',label:'New · Medium',amount:Math.round(b*2.4)},{id:svcId+'-n3',label:'New · Large',amount:Math.round(b*3.4)}]:[{id:svcId+'-r1',label:'Fix · Minor',amount:Math.round(b*.35)},{id:svcId+'-r2',label:'Fix · Medium',amount:Math.round(b*.7)},{id:svcId+'-r3',label:'Fix · Heavy',amount:Math.round(b*1.1)}];}
+function ensureCanvasPreset(){const cm=S.canvasMode;const ps=getCanvasPresets(cm.currentServiceId,cm.currentQuoteType);if(!ps.find(p=>p.id===cm.currentPresetId))cm.currentPresetId=ps[0]?.id||'';}
+function getCanvasAmount(){ensureCanvasPreset();const cm=S.canvasMode;const p=getCanvasPresets(cm.currentServiceId,cm.currentQuoteType).find(p=>p.id===cm.currentPresetId);return Number((p?.amount||getCanvasBase(cm.currentServiceId))+(cm.currentPhotos.length*85));}
+function setCanvasStatus(idx,val){const q=S.canvasMode.quotes[idx];if(!q)return;q.status=val;save();renderCanvasMode();}
+function openCanvasPhotoPicker(){const i=$id('canvasPhotoInput');if(i){i.value='';i.click();}}
+function handleCanvasFiles(e){const files=Array.from(e.target.files||[]);if(!files.length)return;let left=files.length;files.forEach(file=>{const reader=new FileReader();reader.onload=ev=>{S.canvasMode.currentPhotos.push({id:uid(),dataUrl:ev.target.result});left--;if(left===0)renderCanvasMode();};reader.readAsDataURL(file);});}
+function removeCanvasPhoto(id){S.canvasMode.currentPhotos=S.canvasMode.currentPhotos.filter(p=>p.id!==id);renderCanvasMode();}
+function saveCanvasQuote(next){
+  const cm=S.canvasMode;if(!cm.currentAddress.trim()){toast('Enter an address');return;}
+  const svc=SVC_CATALOG.find(s=>s.id===cm.currentServiceId)||SVC_CATALOG[0];ensureCanvasPreset();
+  const preset=getCanvasPresets(cm.currentServiceId,cm.currentQuoteType).find(p=>p.id===cm.currentPresetId);
+  cm.quotes.unshift({id:uid(),address:cm.currentAddress.trim(),serviceId:cm.currentServiceId,serviceName:svc.name,quoteTypeLabel:preset?.label||'Repair',amount:getCanvasAmount(),photoCount:cm.currentPhotos.length,notes:cm.currentNotes.trim(),createdAt:new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),status:'Not Knocked'});
+  if(next){cm.currentAddress='';cm.currentNotes='';cm.currentPhotos=[];cm.currentQuoteType='quick_fix';cm.currentPresetId='';}
+  save();toast('Quote saved');renderCanvasMode();
+}
+function sendCanvasToFullQuote(idx){const q=S.canvasMode.quotes[idx];if(!q)return;closeFab();openFullQuote({address:q.address,notes:q.notes,serviceIds:[q.serviceId]});}
+function renderCanvasMode(){
+  const host=$id('canvasModeRoot');if(!host)return;
+  const cm=S.canvasMode;if(!SVC_CATALOG.find(s=>s.id===cm.currentServiceId))cm.currentServiceId='fence';ensureCanvasPreset();
+  const total=cm.quotes.reduce((s,q)=>s+Number(q.amount||0),0);
+  const hot=cm.quotes.filter(q=>q.status==='Interested'||q.status==='Booked').length;
+  const presets=getCanvasPresets(cm.currentServiceId,cm.currentQuoteType);
+  host.innerHTML=`<div class="stack">
+    <div style="background:linear-gradient(135deg,#1c1c14,#262610);border:1px solid rgba(245,158,11,.2);border-radius:12px;padding:14px">
+      <div style="font-family:'Bebas Neue',cursive;font-size:20px;letter-spacing:.06em;color:var(--amber)">Canvas Mode</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px">Walk the street. Price visible work fast.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:10px">
+        <div class="canvas-stat"><div class="k">Quotes</div><div class="v">${cm.quotes.length}</div></div>
+        <div class="canvas-stat"><div class="k">Pipeline</div><div class="v">${money(total)}</div></div>
+        <div class="canvas-stat" style="background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.15)"><div class="k">Hot</div><div class="v" style="color:var(--green)">${hot}</div></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-head"><h3>This Address</h3><span class="tag amber">Rapid</span></div><div class="card-body">
+      <div class="field"><label>Address</label><input value="${cm.currentAddress}" oninput="S.canvasMode.currentAddress=this.value" placeholder="123 Oak St, Frisco TX"></div>
+      <div class="grid2">
+        <div class="field"><label>Service</label><select onchange="S.canvasMode.currentServiceId=this.value;renderCanvasMode()" style="width:100%;padding:9px 11px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--text);font-size:12px">${SVC_CATALOG.map(s=>`<option value="${s.id}" ${cm.currentServiceId===s.id?'selected':''}>${s.icon} ${s.name.split(' &')[0]}</option>`).join('')}</select></div>
+        <div class="field"><label>Type</label><select onchange="S.canvasMode.currentQuoteType=this.value;S.canvasMode.currentPresetId='';renderCanvasMode()" style="width:100%;padding:9px 11px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--text);font-size:12px"><option value="quick_fix" ${cm.currentQuoteType==='quick_fix'?'selected':''}>Repair</option><option value="new" ${cm.currentQuoteType==='new'?'selected':''}>New Install</option></select></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Preset</label><select onchange="S.canvasMode.currentPresetId=this.value;renderCanvasMode()" style="width:100%;padding:9px 11px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--text);font-size:12px">${presets.map(p=>`<option value="${p.id}" ${cm.currentPresetId===p.id?'selected':''}>${p.label}</option>`).join('')}</select></div>
+        <div class="field"><label>Est.</label><div style="padding:9px 11px;border:1px solid rgba(245,158,11,.2);border-radius:8px;font-family:'Bebas Neue',cursive;font-size:18px;color:var(--amber);background:var(--amber-dim)">${money(getCanvasAmount())}</div></div>
+      </div>
+      <div class="field"><label>Notes</label><textarea oninput="S.canvasMode.currentNotes=this.value" rows="2" placeholder="Visible damage, notes...">${cm.currentNotes}</textarea></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px">
+        <button class="btn ghost" style="padding:9px;font-size:11px" onclick="openCanvasPhotoPicker()">📷 Photos${cm.currentPhotos.length?' ('+cm.currentPhotos.length+')':''}</button>
+        <button class="btn amber" style="padding:9px;font-size:11px" onclick="saveCanvasQuote(false)">Save Quote</button>
+      </div>
+      <button class="btn green full" style="padding:10px;font-size:12px" onclick="saveCanvasQuote(true)">Save & Next House ›</button>
+      ${cm.currentPhotos.length?`<div style="display:flex;gap:6px;overflow-x:auto;margin-top:9px">${cm.currentPhotos.map(p=>`<div style="position:relative;width:56px;height:56px;border-radius:7px;overflow:hidden;flex-shrink:0;border:1px solid var(--border)"><img src="${p.dataUrl}" style="width:100%;height:100%;object-fit:cover"><button style="position:absolute;top:2px;right:2px;width:15px;height:15px;border-radius:50%;border:none;background:rgba(239,68,68,.9);color:#fff;font-size:7px;font-weight:800;cursor:pointer;display:grid;place-items:center" onclick="removeCanvasPhoto('${p.id}')">✕</button></div>`).join('')}</div>`:''}
+    </div></div>
+    <div class="card"><div class="card-head"><h3>Street Board</h3><span class="tag muted">${cm.quotes.length} saved</span></div><div class="card-body">
+      ${cm.quotes.length?cm.quotes.map((q,idx)=>`<div style="padding:10px 0;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:7px"><div><div style="font-size:12px;font-weight:700">${q.address}</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px"><span class="tag muted">${q.serviceName.split(' &')[0]}</span><span class="tag muted">${q.quoteTypeLabel||'Repair'}</span>${q.photoCount?`<span class="tag muted">${q.photoCount}📷</span>`:''}</div></div><div style="font-family:'Bebas Neue',cursive;font-size:16px;color:var(--amber);flex-shrink:0">${money(q.amount)}</div></div><div style="display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center"><select onchange="setCanvasStatus(${idx},this.value)" style="padding:7px 9px;border:1px solid var(--border2);border-radius:7px;background:var(--bg3);color:var(--text);font-size:11px;width:100%">${['Not Knocked','Knocked','Interested','Follow Up','Booked'].map(s=>`<option ${q.status===s?'selected':''}>${s}</option>`).join('')}</select><button class="btn ghost" style="padding:7px 10px;font-size:10px;white-space:nowrap" onclick="sendCanvasToFullQuote(${idx})">Full Quote</button></div></div>`).join(''):`<div class="empty"><div class="empty-ico">🏘</div>No street quotes yet.</div>`}
+    </div></div>
+  </div>`;
+}
+
+// ═══ SEED + INIT ═══
+function seedIfEmpty(){
+  if(S.jobs.length>0)return;
+  const now=Date.now();
+  S.jobs=[
+    {id:uid(),title:'Fix leaking kitchen faucet',customer:'Johnson Residence',address:'142 Elm St, Frisco TX',phone:'(214) 555-0182',status:'active',category:'plumbing',estimate:185,notes:'Drip under sink. Possible supply line. Check shutoffs.',createdAt:now-86400000,timeLogged:0,photoPaths:[]},
+    {id:uid(),title:'Replace bathroom exhaust fan',customer:'Torres Home',address:'857 Maple Ave, Allen TX',phone:'(972) 555-3344',status:'pending',category:'electrical',estimate:240,notes:'Fan is loud. Customer picked replacement at Lowe\'s.',createdAt:now-3*86400000,timeLogged:0,photoPaths:[]},
+    {id:uid(),title:'Patch drywall — TV mount holes',customer:'Chen Property',address:'2031 Oak Blvd, McKinney TX',phone:'(469) 555-7701',status:'done',category:'drywall',estimate:320,notes:'Two holes from previous TV mount.',createdAt:now-7*86400000,timeLogged:90,photoPaths:[]},
+  ];
+  const jids=S.jobs.map(j=>j.id);
+  S.parts=[
+    {id:uid(),name:'Supply line 3/8"',qty:2,cost:4.50,store:'Home Depot',jobId:jids[0],jobTitle:S.jobs[0].title,got:false,addedAt:now},
+    {id:uid(),name:'Teflon tape',qty:1,cost:1.25,store:'Home Depot',jobId:jids[0],jobTitle:S.jobs[0].title,got:true,addedAt:now},
+    {id:uid(),name:'Exhaust fan 110 CFM',qty:1,cost:42.00,store:"Lowe's",jobId:jids[1],jobTitle:S.jobs[1].title,got:false,addedAt:now},
+    {id:uid(),name:'Drywall patch kit',qty:1,cost:8.00,store:'Home Depot',jobId:jids[2],jobTitle:S.jobs[2].title,got:true,addedAt:now},
+  ];
+  S.timeLogs=[{id:uid(),jobId:jids[2],jobTitle:S.jobs[2].title,mins:90,rate:65,earned:97.50,at:now-7*86400000}];
+  S.reminders=[{id:uid(),text:'Call Johnson — faucet follow-up',date:new Date(Date.now()+86400000).toISOString().slice(0,10),priority:'high',done:false,created:now},{id:uid(),text:"Pick up exhaust fan at Lowe's",date:'',priority:'normal',done:false,created:now}];
+  save();
+}
+
+load();seedIfEmpty();
+renderHome();renderReminders();updateKeyBanner();
+</script>
+</body>
+</html>
+
